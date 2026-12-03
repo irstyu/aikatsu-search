@@ -1,4 +1,7 @@
 (function(){
+// 管理画面(manage.html)は、管理者キー(OWNER_KEY)で別に認証するので、利用者用のアクセスコードの入口は出さない。
+// (ここで止めると、コードを発行できる管理画面に入れず、誰も入れなくなる)
+if(/\/manage(\.html)?\/?$/.test(location.pathname))return;
 // 個別アクセスコード方式。コードの確認はサーバー(/api/auth/check)で行う。
 // サーバーの設定が済んでいない間(503)だけ、これまでの共通コード(config.js)で入れる。
 var C=window.SITE_CONFIG||{mode:"open"},K="aikatsu_access_v1",KC="aikatsu_code_v2";
