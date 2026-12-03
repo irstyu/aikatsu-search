@@ -421,7 +421,7 @@ function classify(hist,th){
 // 候補リストの一番上(連続→順番→部分の先頭)と、その配列でパラレル枠を通過したか
 function topCandidate(hist){
  if(!hist||!hist.length)return null;
- const c=classify(hist,partTh()),x=c.cont[0]||c.ord[0]||c.part[0];
+ const c=classify(hist,partTh()),x=c.cont[0]||c.ord.filter(o=>o.match.gaps<=ORD_FAR)[0]||c.ord[0]||c.part[0];
  if(!x)return null;
  const pi=parInfo(x.slots);
  return{no:x.no,last:x.match.last,passed:!!(pi&&pi.p<=x.match.last)}
@@ -450,8 +450,13 @@ function cardResultHtml(x,hist){
     <div class="rares"><b>この先の高レア枠</b>${rr.main.length?rr.main.map(rareLineHtml).join(''):'<div class="meta">この先に高レア枠はありません</div>'}${restHtml}</div>
   </div></div>`;
 }
-function sectionHtml(cls,title,list,hist,extra,note){
-  return `<div class="sect sect-${cls}"><div class="secthead"><h3>${title}</h3><span class="sectcnt">${list.length}件</span>${extra||''}</div>${note?`<div class="sectnote">${note}</div>`:''}${list.length?list.map(x=>cardResultHtml(x,hist)).join(''):'<div class="sectnone">該当なし</div>'}</div>`;
+// far=間が大きい候補(順番一致で間が20枠を超えるもの)。消さずに、初期状態では畳んでおく
+const ORD_FAR=20;
+function sectionHtml(cls,title,list,hist,extra,note,far){
+  far=far||[];
+  const farHtml=far.length?`<button type="button" class="restbtn farbtn" data-open="間が大きい候補(${far.length}件)を表示" data-close="間が大きい候補をたたむ" onclick="event.stopPropagation();toggleColl(this)">間が大きい候補(${far.length}件)を表示</button><div class="coll"><div class="colli">${far.map(x=>cardResultHtml(x,hist)).join('')}</div></div>`:'';
+  const none=(!list.length&&!far.length)?'<div class="sectnone">該当なし</div>':(!list.length?'<div class="sectnone">間が近い候補はありません</div>':'');
+  return `<div class="sect sect-${cls}"><div class="secthead"><h3>${title}</h3><span class="sectcnt">${list.length+far.length}件</span>${extra||''}</div>${note?`<div class="sectnote">${note}</div>`:''}${list.map(x=>cardResultHtml(x,hist)).join('')}${none}${farHtml}</div>`;
 }
 
 function render(){
@@ -464,7 +469,7 @@ function render(){
  const ctl=`<span class="thctl" onclick="event.stopPropagation()"><span>一致率</span><button type="button" onclick="event.stopPropagation();setPartTh(-10)" aria-label="しきい値を下げる">−</button><b>${th}%以上</b><button type="button" onclick="event.stopPropagation();setPartTh(10)" aria-label="しきい値を上げる">＋</button></span>`;
  $('results').innerHTML=(total?'':'<div class="empty" style="margin-bottom:10px">一致する配列が見つかりません。カードの入力間違いがないか確認してね。</div>')+
   sectionHtml('cont','連続一致の配列',c.cont,hist,'','入力した順番どおりに、間を空けずに並んでいる配列です。')+
-  sectionHtml('ord','順番一致の配列',c.ord,hist,'','間を飛ばしていても、カードの順番が一致している配列です。')+
+  sectionHtml('ord','順番一致の配列',c.ord.filter(x=>x.match.gaps<=ORD_FAR),hist,'','間を飛ばしていても、カードの順番が一致している配列です。間が'+ORD_FAR+'枠を超える候補は、現場では使いにくいため、畳んでおきます。',c.ord.filter(x=>x.match.gaps>ORD_FAR))+
   sectionHtml('part','部分一致の配列',c.part,hist,ctl,'入力と同じ長さの窓を配列の上でずらし(100枠→1枠の周回も含む)、位置ごとに一致した枚数が多い順に出します。登録外のカードが混ざっていても、一致率がしきい値以上なら表示します(2枚以上一致)。');
 }
 

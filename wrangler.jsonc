@@ -1,11 +1,21 @@
 {
-  // Cloudflare の設定ファイル(このファイルは公開されません)
+  // Cloudflare の設定ファイル(このファイルは公開されません。公開されるのは public/ の中身だけです)
   "name": "aikatsu-search",
   "main": "worker.js",
   "compatibility_date": "2026-11-01",
   "assets": {
-    "directory": ".",
+    "directory": "./public",
     "binding": "ASSETS",
-    "html_handling": "none"
-  }
+    // 「/」を開けるように auto-trailing-slash(2026-11-09 に本人の許可を得て none から変更済みの設定のまま)
+    "html_handling": "auto-trailing-slash",
+    // /api/ だけ先に Worker を動かす(それ以外の静的ファイルは Worker を通らず、無料・無制限で配信される)
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aikatsu-search-db",
+      "database_id": "50cfe0f5-6a89-4acb-abaf-e87534700c76"
+    }
+  ]
 }

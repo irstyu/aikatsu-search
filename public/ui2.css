@@ -475,3 +475,5 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 
 .saved-item .ncount{white-space:nowrap}
 .starlegend .slitem{display:block}
+/* v41: 順番一致の「間が大きい候補」の折りたたみボタン */
+.restbtn.farbtn{margin:8px 0 12px;background:#fff7d6;border-color:#ecc95c;color:#6b4e00}

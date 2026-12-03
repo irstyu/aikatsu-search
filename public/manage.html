@@ -1,0 +1,255 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>管理画面</title><link rel="icon" href="./favicon.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet"><script src="config.js"></script><script src="collect.js"></script><script src="gate.js"></script><link rel="stylesheet" href="ui2.css"><style>body{margin:0;color:#573647;font-family:"Zen Maru Gothic",system-ui,-apple-system,"Noto Sans JP",sans-serif;background-color:#fff6fa;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Crect width='60' height='104' fill='%23fff6fa'/%3E%3Cpath d='M30 0L60 52L30 104L0 52Z' fill='%23ffeaf3'/%3E%3C/svg%3E");background-size:24px 41.6px;background-attachment:fixed}
+:root{--hfont:"LINE Seed JP","Zen Maru Gothic",sans-serif}
+h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:10px 28px;border:3px solid #ee3f8e;border-radius:18px;background:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px #f8a5c9;font-family:var(--hfont);font-size:1.25rem;color:#ee3f8e;letter-spacing:.12em;text-align:center}
+.box{margin:0 14px;padding:22px 16px;background:#fff;border:2px solid #ee3f8e;border-radius:20px;text-align:center;font-weight:700}
+.chev{display:inline-block;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor}
+#menuBtn{position:fixed;top:12px;right:12px;z-index:950;width:56px;height:56px;border-radius:50%;border:3px solid #fff;background:#ec3f8c;color:#fff;box-shadow:0 0 0 3px #f06aa4,0 6px 14px rgba(232,63,140,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-size:9.5px;font-weight:800;letter-spacing:.05em;gap:3px;font-family:inherit}#menuBtn .bars{display:block;width:20px;height:3px;border-radius:2px;background:#fff;box-shadow:0 -6px 0 #fff,0 6px 0 #fff;margin:5px 0 3px}#menuBtn .x{font-size:34px;line-height:1;font-weight:400;margin-top:-3px}
+#menuOv{position:fixed;inset:0;z-index:900;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;background-image:radial-gradient(circle at 20% 15%,#ffe0ee 0,transparent 40%),radial-gradient(circle at 85% 85%,#e9dcff 0,transparent 40%)}#menuOv.show{display:flex}#menuOv nav{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}#menuOv nav a{font-family:var(--hfont);font-size:1.5rem;color:#ee3f8e;padding:14px 20px;letter-spacing:.08em;text-decoration:none}#menuClose{display:none}
+#homeFloat{position:fixed;top:12px;left:12px;z-index:880;width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid #ee3f8e;box-shadow:0 0 0 3px #fff,0 0 0 5px #f8a5c9,0 6px 14px rgba(232,63,140,.3);display:flex;opacity:0;pointer-events:none;transform:translateY(-10px);transition:opacity .35s ease,transform .35s ease;align-items:center;justify-content:center;padding:0}
+
+.wrap{margin:0 14px 40px;display:flex;flex-direction:column;gap:14px}
+.card2{background:#fff;border:2px solid #ee3f8e;border-radius:18px;padding:14px}
+.card2 h2{margin:0 0 10px;font-size:1rem;color:#ee3f8e;font-family:var(--hfont)}
+.row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.row2 label{font-size:13px;font-weight:800;color:#ee3f8e}
+.card2 input,.card2 select,.card2 textarea{font-size:16px;padding:10px 12px;border:1.5px solid #ee3f8e;border-radius:12px;background:#fff;color:#573647;font-family:inherit;box-sizing:border-box}
+.card2 input.num{width:96px}.card2 input[type=password]{flex:1;min-width:0}.card2 input.wide{flex:1;min-width:0}
+.btn{border:1.5px solid #ee3f8e;background:#fff;color:#ee3f8e;border-radius:99px;padding:9px 16px;font-weight:800;font-family:inherit;font-size:14px}
+.btn.fill{background:#ee3f8e;color:#fff}.btn.blue{background:#e4f8ff;border-color:#94dced;color:#075b70}.btn.red{background:#fff;border-color:#e0b4ae;color:#d32f2f}.btn:disabled{opacity:.45}
+.tabs{display:flex;gap:8px}.tabs button{flex:1;padding:11px 6px;border-radius:14px;border:1.5px solid #f8a5c9;background:#fff;color:#ee3f8e;font-weight:800;font-family:inherit;font-size:14px}.tabs button.on{background:#ee3f8e;color:#fff;border-color:#ee3f8e}
+.note2{font-size:.8rem;color:#70778c;line-height:1.6}
+.msg{padding:9px 12px;border-radius:12px;font-size:.85rem;font-weight:700;display:none}.msg.show{display:block}.msg.err{background:#ffe9e7;color:#b3261e;border:1.5px solid #e0b4ae}.msg.ok{background:#dff3e4;color:#1f7a45;border:1.5px solid #8fd0a2}
+.cl{display:flex;flex-direction:column;gap:0;margin-top:8px}
+.crow{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff7fb;border:1.5px solid #f8a5c9;border-radius:12px}
+.crow .no{flex:none;min-width:24px;text-align:center;font-weight:900;color:#ee3f8e}
+.crow .nm{flex:1;min-width:0;font-weight:700;word-break:break-all}.crow .nm small{display:block;color:#70778c;font-weight:600}
+.crow .st{flex:none;padding:1px 8px;border-radius:99px;background:#ee3f8e;color:#fff;font-size:.72rem;font-weight:800}
+.crow .x{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #e0b4ae;background:#fff;color:#d32f2f;padding:0;font-size:1.1rem;line-height:1}
+.gap{display:flex;justify-content:center;padding:3px 0}.gap select{font-size:13px;padding:4px 10px;border-radius:99px;background:#fff7d6;border-color:#ecc95c;color:#6b4e00}
+.sl{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.sr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1.5px solid #f8a5c9;border-radius:12px;background:#fff}
+.sr .t{flex:1;min-width:0;font-size:.85rem;font-weight:700}.sr .t small{display:block;color:#70778c;font-weight:600}
+.badge2{padding:1px 8px;border-radius:99px;font-size:.72rem;font-weight:800}.badge2.d{background:#fff4c9;color:#7a5a00}.badge2.s{background:#dff3e4;color:#1f7a45}
+#ovc{position:fixed;inset:0;z-index:1500;background:rgba(255,246,250,.97);display:none;align-items:center;justify-content:center;padding:16px}#ovc.show{display:flex}
+#ovc .pn{width:100%;max-width:420px;max-height:88vh;overflow:auto;background:#fff;border:2px solid #ee3f8e;border-radius:18px;padding:16px}
+
+
+.pill2{padding:1px 8px;border-radius:99px;font-size:.72rem;font-weight:800;white-space:nowrap}.pill2.ok{background:#dff3e4;color:#1f7a45}.pill2.part{background:#fff4c9;color:#7a5a00}.pill2.ng{background:#ffe9e7;color:#b3261e}.pill2.na{background:#eee;color:#666}.pill2.dr{background:#e4f8ff;color:#075b70}
+.tabs button{font-size:13px}.filt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filt label{display:block;font-size:12px;font-weight:800;color:#ee3f8e;margin-bottom:2px}.filt select,.filt input{width:100%}
+.big{font-size:1.5rem;letter-spacing:.12em;font-weight:900;color:#ee3f8e;text-align:center;padding:12px;border:2px dashed #ee3f8e;border-radius:14px;background:#fff7fb;word-break:break-all}
+.edrow{border:1.5px solid #f8a5c9;border-radius:14px;padding:10px;margin-top:8px}.edrow .row2{margin:4px 0}
+textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
+.runs{margin-top:10px}.runs .sr{display:block}.miss{color:#9a5a00;font-weight:700}
+</style></head><body class="sub"><button id="homeFloat" type="button" title="配列サーチへ" onclick="location.href='./'"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuBtn" type="button"><span class="bars"></span><span>MENU</span></button><div id="menuOv"><button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><div class="menupanel"><nav><a href="./#search">配列サーチ</a><a href="./#arrays">配列詳細</a><a href="./#db">配列データ</a><a href="./cards.html">カードリスト</a><a href="./collect.html">データ収集状況</a><a href="./submit.html" id="menuX">データ投稿</a><a href="./updates.html">更新履歴</a></nav></div></div><header class="top"><div class="topin"><div class="brand" id="brandTop" title="配列サーチへ"><div class="mark">A!</div><div><strong>アイカツ！アンコール</strong><small>配列サーチ・カード配列データ収集</small></div></div></div></header>
+<h1>管理画面</h1>
+<div class="wrap" id="app">
+ <div class="card2" id="auth"><h2>管理者キー</h2>
+  <div class="note2">管理者用のキー(Cloudflareに設定した OWNER_KEY)を入力してください。このタブを閉じると、キーは消えます。</div>
+  <div class="row2"><input id="key" type="password" placeholder="管理者キー" autocomplete="off"><button id="keyOk" type="button" class="btn fill">確認</button></div>
+  <div class="msg" id="amsg"></div></div>
+ <div id="main" style="display:none">
+  <div class="tabs"><button id="b1" class="on" type="button">投稿</button><button id="b2" type="button">コード</button><button id="b3" type="button">弾・カード</button><button id="b4" type="button">書き出し</button></div>
+  <div class="msg" id="msg" style="margin-top:10px"></div>
+
+  <div class="card2" id="p1" style="margin-top:12px"><h2>投稿の一覧と判定</h2>
+   <div class="filt">
+    <div><label>弾</label><select id="fEd"></select></div><div><label>左右</label><select id="fSide"><option value="">すべて</option><option value="left">左</option><option value="right">右</option></select></div>
+    <div><label>状態</label><select id="fSt"><option value="submitted">提出済み</option><option value="draft">下書き</option><option value="">すべて</option></select></div><div><label>投稿者</label><select id="fUser"></select></div>
+    <div><label>カード番号</label><input id="fCard" inputmode="numeric" placeholder="例: 24"></div><div><label>判定</label><select id="fJ"><option value="">すべて</option><option value="ng">一致なしのみ</option><option value="ok">一致ありのみ</option></select></div>
+    <div><label>期間(から)</label><input id="fFrom" type="date"></div><div><label>期間(まで)</label><input id="fTo" type="date"></div>
+   </div>
+   <div class="row2" style="margin-top:10px"><button id="go" type="button" class="btn fill">検索</button><span class="note2" id="total"></span></div>
+   <div class="note2">判定は、第1弾の既知の12配列に対して行います(連続で出たカードの並びが3枚以上ある部分だけ)。第1弾以外は、既知の配列が無いので判定しません。</div>
+   <div class="sl" id="list"></div>
+   <div class="row2"><button id="prev" type="button" class="btn">前へ</button><button id="next" type="button" class="btn">次へ</button><span class="note2" id="pg"></span></div>
+  </div>
+
+  <div class="card2" id="p2" style="display:none;margin-top:12px"><h2>アクセスコードの発行と失効</h2>
+   <div class="row2"><input id="ulabel" class="wide" maxlength="40" placeholder="呼び名(例: 友達A)。本人が分かる名前は付けないでください"><button id="uMake" type="button" class="btn fill">コードを発行</button></div>
+   <div id="newcode" style="display:none;margin-top:10px"><div class="big" id="codeTxt"></div><div class="row2" style="justify-content:center"><button id="codeCopy" type="button" class="btn blue">コピー</button></div><div class="note2" style="text-align:center">このコードは今回だけ表示されます。必ず控えて、本人に渡してください。</div></div>
+   <div class="sl" id="ulist"></div></div>
+
+  <div class="card2" id="p3" style="display:none;margin-top:12px"><h2>弾の設定</h2><div id="eds"></div>
+   <div class="row2" style="margin-top:12px"><input id="newId" class="num" inputmode="numeric" placeholder="弾の番号"><input id="newLabel" class="wide" placeholder="名前(例: 第3弾)"><button id="newEd" type="button" class="btn fill">弾を追加</button></div>
+   <h2 style="margin-top:18px">カード登録</h2>
+   <div class="note2">1行に1枚、「番号,カード名,レアリティ,タイプ,パラレル」の形で入力します。レアリティは N / R / PR / ER、タイプは cute / cool / sexy / pop、パラレルは 1(★)か空欄です。例: <b>12,ドリーミースターパンプス,R,cute,</b></div>
+   <div class="row2"><label>弾</label><select id="cEd"></select><button id="cLoad" type="button" class="btn blue">いまの登録を表示</button></div>
+   <textarea id="cText" class="t card2" placeholder="1,カード名,N,cute,"></textarea>
+   <div class="row2"><button id="cSave" type="button" class="btn fill">登録(同じ番号は上書き)</button></div></div>
+
+  <div class="card2" id="p4" style="display:none;margin-top:12px"><h2>書き出し(バックアップ)</h2>
+   <div class="note2">投稿・投稿者の呼び名・弾の設定を、JSONで書き出します(アクセスコードは含まれません)。こまめに保管してください。</div>
+   <div class="row2"><select id="xEd"></select><button id="xGo" type="button" class="btn blue">書き出す</button></div></div>
+  <div class="row2" style="margin-top:10px"><button id="logout" type="button" class="btn red">キーを消して閉じる</button></div>
+ </div>
+</div>
+<div id="ovc"><div class="pn" id="pn"></div></div>
+<script>var MB=document.getElementById("menuBtn"),MO=document.getElementById("menuOv");function setMenu(on){MO.classList.toggle("show",on);MB.innerHTML=on?'<span class="x">×</span>':'<span class="bars"></span><span>MENU</span>'}MB.onclick=function(){setMenu(!MO.classList.contains("show"))};document.getElementById("menuBack").onclick=function(){location.href="./"};document.getElementById("brandTop").onclick=function(){location.href="./"};if(window.IntersectionObserver)new IntersectionObserver(function(es){document.getElementById("homeFloat").classList.toggle("show",!es[0].isIntersecting)},{threshold:0.05}).observe(document.querySelector("header.top"));</script>
+<script>
+(function(){
+ var $=function(i){return document.getElementById(i)},E=AK.esc;
+ var SN={left:'左',right:'右'},ST={collecting:'収集中',provisional:'仮確定あり',confirmed:'確定済み'};
+ var editions=[],users=[],ARR=null,rows=[],offset=0,LIMIT=50,total=0;
+ function msg(t,k){var m=$('msg');m.textContent=t||'';m.className='msg'+(t?' show '+(k||'err'):'');m.style.marginTop='10px'}
+ function A(m,p,b){return AK.api(m,p,b,true)}
+ // ================= 既知の配列との突き合わせ(第1弾) =================
+ async function loadArrays(){
+  if(ARR)return;
+  var t=await (await fetch('index.html',{cache:'no-cache'})).text(),i=t.indexOf('const arrays=');
+  if(i<0)throw new Error('配列データを読み込めませんでした');
+  var j=t.indexOf(';\n',i);ARR=JSON.parse(t.slice(i+13,j));
+ }
+ function has(slot,c){return slot.options.some(function(o){return o.id===c.n&&!!o.star===!!c.s})}
+ // 順番一致: 順番どおりに並んでいる(間は飛んでよい)。同じ位置に着く最小の飛び枠数で数える
+ function ordered(slots,inp){
+  var st=new Map();
+  slots.forEach(function(s,i){if(has(s,inp[0]))st.set(i,0)});
+  for(var j=1;j<inp.length;j++){
+   var nx=new Map();
+   slots.forEach(function(s,i){if(!has(s,inp[j]))return;var best=null;st.forEach(function(g,l){if(l<i){var v=g+i-l-1;if(best===null||v<best)best=v}});if(best!==null)nx.set(i,best)});
+   st=nx;if(!st.size)return null;
+  }
+  var r=null;st.forEach(function(g,l){if(!r||g<r.gaps||(g===r.gaps&&l<r.last))r={gaps:g,last:l}});return r;
+ }
+ // 部分一致: 入力と同じ長さの窓を、配列上でずらし(100枠→1枠の周回も含む)、位置ごとの一致枚数で数える
+ function windowed(slots,inp){
+  var n=inp.length,S=slots.length,best=null;
+  for(var s=0;s<S;s++){
+   var m=0,miss=[];
+   for(var j=0;j<n;j++){if(has(slots[(s+j)%S],inp[j]))m++;else miss.push(j)}
+   if(m&&(!best||m>best.m))best={m:m,start:s,miss:miss,last:(s+n-1)%S};
+  }
+  return best;
+ }
+ function judgeRun(cards){
+  var cont=[],ord=[],part=[];
+  Object.keys(ARR).forEach(function(no){
+   var sl=ARR[no],o=ordered(sl,cards);
+   if(o){(o.gaps===0?cont:ord).push({no:no,gaps:o.gaps,last:o.last});return}
+   var w=windowed(sl,cards);
+   if(w&&w.m===cards.length){cont.push({no:no,gaps:0,last:w.last,wrap:true});return}
+   if(w&&w.m>=2&&w.m*100>=60*cards.length)part.push({no:no,m:w.m,start:w.start,miss:w.miss,last:w.last});
+  });
+  ord.sort(function(a,b){return a.gaps-b.gaps});part.sort(function(a,b){return b.m-a.m});
+  return{cont:cont,ord:ord,part:part};
+ }
+ // 連続で出たカードの並び(間が「連続」でつながった部分)に分ける
+ function runsOf(s){
+  var out=[],cur=[];
+  s.cards.forEach(function(c,i){cur.push(c);if(i===s.cards.length-1||s.gaps[i]!=='c'){out.push(cur);cur=[]}});
+  return out;
+ }
+ function judgeSub(s){
+  if(s.edition_id!=='1'||!ARR)return{kind:'na',label:'判定対象外',runs:[]};
+  var rs=runsOf(s).map(function(r){return r.length>=3?{cards:r,res:judgeRun(r)}:{cards:r,res:null}});
+  var judged=rs.filter(function(x){return x.res});
+  if(!judged.length)return{kind:'na',label:'判定対象外(3枚未満)',runs:rs};
+  var near=function(x){return x.res.cont.length||x.res.ord.some(function(o){return o.gaps<=20})};
+  var any=function(x){return near(x)||x.res.ord.length||x.res.part.length};
+  if(judged.some(function(x){return !any(x)}))return{kind:'ng',label:'一致なし',runs:rs};
+  if(judged.every(near))return{kind:'ok',label:judged.some(function(x){return x.res.cont.length})?'連続一致':'順番一致',runs:rs};
+  return{kind:'part',label:judged.some(function(x){return x.res.part.length})?'部分一致':'順番一致(間が大きい)',runs:rs};
+ }
+ function pillOf(j){return'<span class="pill2 '+(j.kind==='ok'?'ok':j.kind==='part'?'part':j.kind==='ng'?'ng':'na')+'">'+E(j.label)+'</span>'}
+ function edName(id){var e=editions.filter(function(x){return x.id===id})[0];return e?e.label:'第'+id+'弾'}
+ // ================= 投稿の一覧 =================
+ async function search(reset){
+  if(reset)offset=0;
+  var q=['limit='+LIMIT,'offset='+offset];
+  [['fEd','edition'],['fSide','side'],['fSt','status'],['fUser','user'],['fCard','card'],['fFrom','from'],['fTo','to']].forEach(function(p){var v=$(p[0]).value.trim();if(v)q.push(p[1]+'='+encodeURIComponent(v))});
+  try{
+   await loadArrays().catch(function(){});
+   var r=await A('GET','/api/admin/submissions?'+q.join('&'));
+   total=r.total;rows=r.submissions;draw();
+  }catch(e){msg(e.message)}
+ }
+ function draw(){
+  var f=$('fJ').value,h='',shown=0;
+  rows.forEach(function(s,i){
+   var j=judgeSub(s);s._j=j;
+   if(f==='ng'&&j.kind!=='ng')return;if(f==='ok'&&!(j.kind==='ok'||j.kind==='part'))return;
+   shown++;
+   h+='<div class="sr" data-i="'+i+'" style="cursor:pointer"><div class="t">'+E(s.user_label)+' / '+E(edName(s.edition_id))+' / '+SN[s.side]+' '+s.card_count+'枚<small>'+E((s.submitted_at||s.created_at).slice(0,16))+(s.parent_id?' / 追記':'')+(s.note?' / '+E(s.note):'')+'</small></div>'+(s.status==='draft'?'<span class="pill2 dr">下書き</span>':'')+pillOf(j)+'</div>';
+  });
+  $('list').innerHTML=h||'<span class="note2">該当する投稿はありません。</span>';
+  $('total').textContent=total+'件中 '+(total?offset+1:0)+'〜'+Math.min(total,offset+rows.length)+'件を取得'+(shown!==rows.length?'('+shown+'件を表示)':'');
+  $('prev').disabled=offset<=0;$('next').disabled=offset+LIMIT>=total;$('pg').textContent='';
+ }
+ function detail(s){
+  var j=s._j||judgeSub(s),h='<h2 style="margin:0 0 8px;color:#ee3f8e">投稿の詳細</h2><div class="note2">'+E(s.user_label)+' / '+E(edName(s.edition_id))+' / '+SN[s.side]+'シリンダー / '+s.card_count+'枚 / '+(s.status==='draft'?'下書き':'提出済み')+'<br>'+E((s.submitted_at||s.created_at))+(s.parent_id?'<br>追記元: '+E(s.parent_id):'')+(s.note?'<br>メモ: '+E(s.note):'')+'</div>';
+  h+='<div style="margin:8px 0">'+pillOf(j)+'</div>';
+  var cards=s.cards.map(function(c,i){return(i+1)+'. '+c.n+(c.s?'★':'')+(c.name?'('+E(c.name)+')':'')+(i<s.gaps.length?'  <span class="note2">↓'+({c:'連続',s:'飛ばした',u:'不明'}[s.gaps[i]])+'</span>':'')}).join('<br>');
+  h+='<div class="sr" style="display:block"><b>カード</b><div class="note2" style="color:#573647">'+cards+'</div></div>';
+  if(j.runs.length){h+='<div class="runs"><b style="color:#ee3f8e">連続で出た並びごとの判定</b>';
+   j.runs.forEach(function(r,k){
+    h+='<div class="sr"><div class="t">並び'+(k+1)+': '+r.cards.length+'枚('+r.cards.map(function(c){return c.n+(c.s?'★':'')}).join(' ')+')';
+    if(!r.res)h+='<small>3枚未満のため判定しません</small>';
+    else{var R=r.res,L=[];
+     R.cont.slice(0,4).forEach(function(x){L.push('連続一致 No.'+x.no+(x.wrap?'(100枠→1枠をまたぐ)':'')+' / 最後のカード:'+(x.last+1)+'枠目')});
+     R.ord.slice(0,3).forEach(function(x){L.push('順番一致 No.'+x.no+'(間に'+x.gaps+'枠) / 最後のカード:'+(x.last+1)+'枠目')});
+     R.part.slice(0,3).forEach(function(x){L.push('部分一致 No.'+x.no+' '+Math.round(x.m*100/r.cards.length)+'%('+x.m+'/'+r.cards.length+') / 窓の開始:'+(x.start+1)+'枠目 / <span class="miss">合わなかった:'+x.miss.map(function(m){return(m+1)+'枚目('+r.cards[m].n+')'}).join('、')+'</span>')});
+     h+='<small>'+(L.length?L.join('<br>'):'<span class="miss">既知のどの配列にも一致しません(新しい配列・入力の間違い・別の弾の可能性)</span>')+'</small>'}
+    h+='</div></div>'});
+   h+='</div>'}
+  h+='<div class="row2" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="dClose" type="button">閉じる</button></div>';
+  $('pn').innerHTML=h;$('ovc').classList.add('show');$('dClose').onclick=function(){$('ovc').classList.remove('show')};
+ }
+ $('list').onclick=function(e){var r=e.target.closest('[data-i]');if(r)detail(rows[+r.dataset.i])};
+ $('go').onclick=function(){search(true)};$('fJ').onchange=draw;
+ $('prev').onclick=function(){offset=Math.max(0,offset-LIMIT);search(false)};$('next').onclick=function(){offset+=LIMIT;search(false)};
+ // ================= コード =================
+ async function loadUsers(){
+  var r=await A('GET','/api/admin/users');users=r.users;
+  $('fUser').innerHTML='<option value="">すべて</option>'+users.map(function(u){return'<option value="'+u.id+'">'+E(u.label)+(u.revoked_at?'(失効)':'')+'</option>'}).join('');
+  $('ulist').innerHTML=users.length?users.map(function(u){return'<div class="sr"><div class="t">'+E(u.label)+' <span class="badge2 '+(u.revoked_at?'d':'s')+'">'+(u.revoked_at?'失効済み':'有効')+'</span><small>作成 '+E(u.created_at.slice(0,10))+' / 提出 '+u.submitted+'件</small></div>'+(u.revoked_at?'':'<button class="btn red" data-rv="'+u.id+'" type="button">失効</button>')+'</div>'}).join(''):'<span class="note2">まだコードを発行していません。</span>';
+ }
+ $('uMake').onclick=async function(){
+  var l=$('ulabel').value.trim();if(!l){msg('呼び名を入力してください');return}
+  try{msg('');var r=await A('POST','/api/admin/users',{label:l});$('codeTxt').textContent=r.code;$('newcode').style.display='';$('ulabel').value='';await loadUsers()}catch(e){msg(e.message)}
+ };
+ $('codeCopy').onclick=function(){try{navigator.clipboard.writeText($('codeTxt').textContent);msg('コピーしました','ok')}catch(e){msg('コピーできませんでした。文字を選んでコピーしてください')}};
+ $('ulist').onclick=async function(e){var b=e.target.closest('[data-rv]');if(!b)return;if(!confirm('このコードを失効しますか?(その人は使えなくなります。投稿は残ります)'))return;
+  try{await A('POST','/api/admin/users/'+b.dataset.rv+'/revoke');await loadUsers()}catch(x){msg(x.message)}};
+ // ================= 弾・カード =================
+ async function loadEditions(){
+  var r=await A('GET','/api/admin/editions');editions=r.editions;
+  var opts=editions.map(function(e){return'<option value="'+e.id+'">'+E(e.label)+'</option>'}).join('');
+  $('fEd').innerHTML='<option value="">すべて</option>'+opts;$('cEd').innerHTML=opts;$('xEd').innerHTML='<option value="">すべて</option>'+opts;
+  $('eds').innerHTML=editions.map(function(e){return'<div class="edrow" data-e="'+e.id+'"><div class="row2"><b>'+E(e.label)+'</b><span class="note2">提出 '+e.submitted+'件 / カード '+e.cards+'枚</span></div>'+
+   '<div class="row2"><label>名前</label><input class="wide" data-f="label" value="'+E(e.label)+'"></div>'+
+   '<div class="row2"><label>状態</label><select data-f="status">'+['collecting','provisional','confirmed'].map(function(s){return'<option value="'+s+'"'+(e.status===s?' selected':'')+'>'+ST[s]+'</option>'}).join('')+'</select>'+
+   '<label>左右</label><select data-f="side_mode"><option value="separate"'+(e.side_mode==='separate'?' selected':'')+'>別々</option><option value="shared"'+(e.side_mode==='shared'?' selected':'')+'>まとめる</option></select></div>'+
+   '<div class="row2"><label>表示最小数</label><input class="num" data-f="min_display" inputmode="numeric" value="'+e.min_display+'"><label><input type="checkbox" data-f="accepting"'+(e.accepting?' checked':'')+'> 投稿を受け付ける</label></div>'+
+   '<div class="row2"><button class="btn fill" data-sv="'+e.id+'" type="button">保存</button></div></div>'}).join('');
+ }
+ $('eds').onclick=async function(e){var b=e.target.closest('[data-sv]');if(!b)return;var box=b.closest('.edrow'),g=function(f){return box.querySelector('[data-f="'+f+'"]')};
+  try{await A('PUT','/api/admin/editions/'+b.dataset.sv,{label:g('label').value,status:g('status').value,side_mode:g('side_mode').value,min_display:Number(g('min_display').value),accepting:g('accepting').checked});msg('保存しました','ok');await loadEditions()}catch(x){msg(x.message)}};
+ $('newEd').onclick=async function(){try{await A('POST','/api/admin/editions',{id:$('newId').value.trim(),label:$('newLabel').value.trim()});$('newId').value='';$('newLabel').value='';msg('弾を追加しました','ok');await loadEditions()}catch(x){msg(x.message)}};
+ $('cLoad').onclick=async function(){try{var r=await A('GET','/api/admin/cards?edition='+encodeURIComponent($('cEd').value));$('cText').value=r.cards.map(function(c){return[c.card_no,c.name,c.rarity||'',c.type||'',c.star?1:''].join(',')}).join('\n');msg(r.cards.length+'枚を表示しました','ok')}catch(x){msg(x.message)}};
+ $('cSave').onclick=async function(){
+  var cards=[],bad=null;
+  $('cText').value.split('\n').forEach(function(line,i){line=line.trim();if(!line||bad)return;var p=line.split(',').map(function(x){return x.trim()});
+   var n=parseInt(p[0],10);if(!(n>=1&&n<=999)||!p[1]){bad=(i+1)+'行目: 番号(1〜999)とカード名が必要です';return}
+   cards.push({n:n,name:p[1],rarity:p[2]||undefined,type:p[3]||undefined,s:(p[4]==='1'||p[4]==='★')?1:0})});
+  if(bad){msg(bad);return}if(!cards.length){msg('登録するカードがありません');return}
+  try{var r=await A('PUT','/api/admin/cards',{edition:$('cEd').value,cards:cards});msg(r.count+'枚を登録しました','ok');await loadEditions()}catch(x){msg(x.message)}};
+ // ================= 書き出し =================
+ $('xGo').onclick=async function(){try{var ed=$('xEd').value,r=await A('GET','/api/admin/export'+(ed?'?edition='+encodeURIComponent(ed):''));
+  var b=new Blob([JSON.stringify(r,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='aikatsu_export_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();msg('書き出しました','ok')}catch(x){msg(x.message)}};
+ // ================= 共通 =================
+ var TABS=['1','2','3','4'];
+ function tab(n){TABS.forEach(function(k){$('p'+k).style.display=k===n?'':'none';$('b'+k).className=k===n?'on':''})}
+ TABS.forEach(function(k){$('b'+k).onclick=function(){msg('');tab(k)}});
+ $('logout').onclick=function(){AK.clearOwnerKey();location.reload()};
+ function am(t){var m=$('amsg');m.textContent=t||'';m.className='msg'+(t?' show err':'')}
+ async function enter(){
+  try{await A('POST','/api/admin/check')}catch(e){AK.clearOwnerKey();$('auth').style.display='';$('main').style.display='none';am(e.message);return false}
+  $('auth').style.display='none';$('main').style.display='';
+  try{await loadEditions();await loadUsers();await search(true)}catch(e){msg(e.message)}
+  return true;
+ }
+ $('keyOk').onclick=function(){var k=$('key').value.trim();if(!k)return;AK.setOwnerKey(k);$('key').value='';enter()};
+ $('key').onkeydown=function(e){if(e.key==='Enter')$('keyOk').click()};
+ if(AK.ownerKey())enter();
+})();
+</script></body></html>
