@@ -1,16 +1,19 @@
-var V="aikatsu-v42";
-// 2026-12-05 にょろ直接修正: ページが開けなくなる不具合（ERR_FAILED）の根本対策。
-// 旧版はHTMLページ自体を先読み保存していたが、サーバー側で拡張子なしURLへ転送されるため
-// 「転送済み応答」が保存され、それをページ遷移で返すとブラウザが読み込みに失敗した。
-// 再発防止のため、HTMLは先読み保存せず、ページ遷移には一切関与しない（素通し）。
+var V="aikatsu-v43";
+// 2026-12-05 にょろ直接修正: ページが開けなくなる不具合（ERR_FAILED）の根本対策＋オフライン対応。
+// 旧版(v41)はHTMLページを「.html」のURLで先読み保存していたが、新サイトでは拡張子なしURLへ
+// 転送されるため「転送済み応答」が保存され、それをページ遷移で返すと読み込みが失敗した。
+// v43では、ページは転送の起きない正規URL（拡張子なし）で取得し、転送履歴のない複製を作って
+// 保存する。読み込みは常に通信を優先し、通信できない時だけ保存済みを返す。
 var FILES=["gate.js","db.js","app.js","session.js","config.js","images.js","cardinfo.js","manifest.webmanifest","icon-192.png","e1_n_1.webp","e1_n_10.webp","e1_n_11.webp","e1_n_12.webp","e1_n_13.webp","e1_n_14.webp","e1_n_15.webp","e1_n_16.webp","e1_n_17.webp","e1_n_18.webp","e1_n_19.webp","e1_n_2.webp","e1_n_20.webp","e1_n_21.webp","e1_n_22.webp","e1_n_23.webp","e1_n_24.webp","e1_n_25.webp","e1_n_26.webp","e1_n_27.webp","e1_n_28.webp","e1_n_29.webp","e1_n_3.webp","e1_n_30.webp","e1_n_31.webp","e1_n_32.webp","e1_n_33.webp","e1_n_34.webp","e1_n_35.webp","e1_n_36.webp","e1_n_37.webp","e1_n_38.webp","e1_n_39.webp","e1_n_4.webp","e1_n_40.webp","e1_n_41.webp","e1_n_42.webp","e1_n_43.webp","e1_n_44.webp","e1_n_45.webp","e1_n_46.webp","e1_n_47.webp","e1_n_48.webp","e1_n_49.webp","e1_n_5.webp","e1_n_50.webp","e1_n_51.webp","e1_n_52.webp","e1_n_53.webp","e1_n_54.webp","e1_n_55.webp","e1_n_56.webp","e1_n_57.webp","e1_n_58.webp","e1_n_59.webp","e1_n_6.webp","e1_n_60.webp","e1_n_61.webp","e1_n_62.webp","e1_n_63.webp","e1_n_64.webp","e1_n_65.webp","e1_n_66.webp","e1_n_67.webp","e1_n_68.webp","e1_n_69.webp","e1_n_7.webp","e1_n_70.webp","e1_n_71.webp","e1_n_72.webp","e1_n_73.webp","e1_n_74.webp","e1_n_75.webp","e1_n_76.webp","e1_n_77.webp","e1_n_78.webp","e1_n_79.webp","e1_n_8.webp","e1_n_80.webp","e1_n_81.webp","e1_n_82.webp","e1_n_83.webp","e1_n_84.webp","e1_n_85.webp","e1_n_9.webp","e1_p_1.webp","e1_p_2.webp","e1_p_3.webp","e1_p_30.webp","e1_p_31.webp","e1_p_32.webp","e1_p_33.webp","e1_p_34.webp","e1_p_35.webp","e1_p_36.webp","e1_p_4.webp","e1_p_50.webp","ui2.css","ui2.js","ep_001.webp","ep_002.webp","ep_003.webp","ep_004.webp","ep_005.webp","ep_006.webp","ep_007.webp","ep_008.webp","ep_009.webp","ep_010.webp","ep_011.webp","ep_012.webp","ep_013.webp","ep_014.webp","ep_015.webp","ep_016.webp","ep_017.webp","ep_018.webp","ep_019.webp","ep_020.webp","ep_021.webp","ep_022.webp","ep_029.webp","ep_030.webp","ep_031.webp","ep_032.webp","ep_033.webp","ep_034.webp","ep_035.webp","ep_036.webp","ep_037.webp","ep_038.webp","ep_042.webp","collect.js","post-link.js"];
-self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(FILES.map(function(f){return fetch(new Request(f,{cache:"reload"})).then(function(r){if(r.ok)return c.put(f,r)}).catch(function(){})}))}));self.skipWaiting()});
+var PAGES=["./","cards","updates","collect","submit","manage"];
+function cleanPut(c,key,r){return r.clone().blob().then(function(b){var h=new Headers(r.headers);h.delete("content-encoding");h.delete("content-length");return c.put(key,new Response(b,{status:r.status,statusText:r.statusText,headers:h}))}).catch(function(){})}
+function canon(u){var x=new URL(u);var p=x.pathname;if(p.slice(-5)===".html")p=p.slice(0,-5);if(p.slice(-6)==="/index")p=p.slice(0,-6)+"/";if(p==="/index")p="/";return x.origin+p}
+self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(FILES.map(function(f){return fetch(new Request(f,{cache:"reload"})).then(function(r){if(r.ok)return c.put(f,r)}).catch(function(){})}).concat(PAGES.map(function(p){return fetch(new Request(p,{cache:"reload"})).then(function(r){if(r.ok)return cleanPut(c,r.url,r)}).catch(function(){})}))) }));self.skipWaiting()});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V}).map(function(x){return caches.delete(x)}))}));self.clients.claim()});
-// 画像(.webp)は保存済みを優先。JS/CSS等は通信できるとき常に最新を確認し、オフラインのときだけ保存済みを使う。
+// 画像(.webp)は保存済みを優先。ページとJS/CSS等は通信できるとき常に最新を確認し、オフラインのときだけ保存済みを使う。
 self.addEventListener("fetch",function(e){if(e.request.method!=="GET")return;var u;try{u=new URL(e.request.url)}catch(_){return}if(u.origin!==location.origin)return;
 // /api/ は、アクセスコードや他人のデータが入るので、絶対にキャッシュしない
 if(u.pathname.indexOf("/api/")===0)return;
-// ページ遷移（HTMLの読み込み）には関与しない。ブラウザ標準の読み込みに任せる
-if(e.request.mode==="navigate")return;
+if(e.request.mode==="navigate"){e.respondWith(fetch(e.request).then(function(r){if(r.ok){var cp=r.clone();var fu=r.url;caches.open(V).then(function(c){cleanPut(c,fu,cp)})}return r}).catch(function(){return caches.open(V).then(function(c){return c.match(canon(e.request.url),{ignoreSearch:true}).then(function(h){if(h)return h;throw new Error("offline-no-cache")})}) }));return}
 if(/\.webp$/.test(u.pathname)){e.respondWith(caches.match(e.request).then(function(h){return h||fetch(e.request).then(function(r){if(r.ok){var cp=r.clone();caches.open(V).then(function(c){c.put(e.request,cp)})}return r})}));return}
 e.respondWith(fetch(e.request,{cache:"no-cache"}).then(function(r){if(r.ok){var cp=r.clone();caches.open(V).then(function(c){c.put(e.request,cp)})}return r}).catch(function(){return caches.match(e.request).then(function(h){if(h)return h;throw new Error("offline-no-cache")})}))});
