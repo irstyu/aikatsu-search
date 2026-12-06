@@ -357,14 +357,14 @@ body #menuBtn.open{border:3px solid #fff!important;box-shadow:0 0 0 2px #ee3f8e,
 #sessOv .srow{display:flex;justify-content:flex-end;margin-top:12px}
 /* パラレル情報(配列候補) */
 .parline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}
-.parbadge{display:inline-flex;align-items:center;padding:5px 12px;border-radius:99px;font-size:.76rem;font-weight:800;white-space:nowrap;line-height:1.25}
+.parbadge{display:inline-flex;align-items:center;height:32px;box-sizing:border-box;padding:5px 12px;border-radius:99px;font-size:.76rem;font-weight:800;white-space:nowrap;line-height:1.25}
 .parbadge.done{background:#dff3e4;color:#1f7a45;border:1.5px solid #8fd0a2}
 .parbadge.todo{background:#ffe7c2;color:#9a5a00;border:1.5px solid #f0b95a}
 .parname{flex:1;min-width:0;font-size:.82rem;font-weight:700;color:#ee3f8e;word-break:break-all}
 .parmore{border:1px solid #f8a5c9;background:#fff;color:#ee3f8e;border-radius:99px;padding:1px 8px;font-size:.72rem;font-weight:800}
 .parnames{margin-top:4px;font-size:.78rem;font-weight:600;line-height:1.6}
 .parjump,.restbtn,.parq-btn{border:1.5px solid #ee3f8e;background:#fff;color:#ee3f8e;border-radius:99px;font-weight:800;font-family:inherit}
-.parjump{padding:5px 12px;font-size:.76rem}
+.parjump{padding:5px 12px;font-size:.76rem;height:32px;box-sizing:border-box}
 .restbtn{display:block;width:100%;margin-top:8px;padding:8px;font-size:.8rem}
 .parq-btn{display:block;width:100%;margin:10px 0;padding:10px 14px;font-size:.85rem;text-align:left}
 .parquick{display:flex;flex-direction:column;gap:6px;padding:8px 2px 2px}
