@@ -181,7 +181,7 @@ var ti=window.toggleImages;window.toggleImages=function(){
  mo.innerHTML='<button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuClose" type="button">×</button><div class="menupanel"><nav></nav><div class="menuset"><button id="menuUpd" type="button" class="mini">最新版に更新</button></div></div>';
  document.body.appendChild(mo);
  // メニュー項目は nav.js(SITE_NAV)から作る(全ページ共通の定義)。開くたびに作り直すので、管理者キーの保存状態もその場で反映される
- function fillNav(){var nv=mo.querySelector('nav');if(!nv)return;nv.innerHTML=window.SITE_NAV?SITE_NAV.html():'<a href="./#search" data-go="search">配列サーチ</a><a href="./#arrays" data-go="arrays">配列詳細</a><a href="./#db" data-go="db">配列データ</a><a href="cards.html" data-go="cards">カードリスト</a><a href="collect.html" data-go="page">データ収集状況</a><a href="submit.html" data-go="page">データ投稿</a><a href="updates.html" data-go="page">更新履歴</a>'}
+ function fillNav(){var nv=mo.querySelector('nav');if(!nv)return;nv.innerHTML=window.SITE_NAV?SITE_NAV.html():'<a href="./#search" data-go="search">配列サーチ</a><a href="./#arrays" data-go="arrays">配列詳細</a><a href="./#db" data-go="db">配列一覧</a><a href="cards.html" data-go="cards">カードリスト</a><a href="collect.html" data-go="page">データ収集状況</a><a href="submit.html" data-go="page">データ投稿</a><a href="updates.html" data-go="page">更新履歴</a>'}
  fillNav();
  function contOn(){return true}
  function setMenu(on){if(on)fillNav();mo.classList.toggle('show',on);mb.classList.toggle('open',on);mb.innerHTML=on?'<span class="x">×</span>':'<span class="bars"></span><span>MENU</span>'}
@@ -209,7 +209,7 @@ var ti=window.toggleImages;window.toggleImages=function(){
  var bv=true;if(window.IntersectionObserver&&hd){new IntersectionObserver(function(es){bv=es[0].isIntersecting;vis()},{threshold:0.05}).observe(hd)}
  function curView(){var d=$('dbView'),a=$('arraysView');return d&&d.classList.contains('active')?'db':(a&&a.classList.contains('active')?'arrays':'search')}
  function vis(){var v=curView();tp.style.display=(v==='db'||v==='search')?'flex':'none';tp.style.bottom=(v==='search'&&contOn()&&currentActiveArray&&!tuck)?'calc(78px + env(safe-area-inset-bottom))':'';bk.style.display=v==='search'?'none':'flex';hf.classList.toggle('show',v!=='search'&&!bv);
-  pt.textContent=v==='db'?'配列データ':(v==='arrays'?'配列詳細':'');
+  pt.textContent=v==='db'?'配列一覧':(v==='arrays'?'配列詳細':'');
   var cok=(v==='search'&&contOn()&&currentActiveArray);cw.style.display=(cok&&!tuck)?'flex':'none';ctab.style.display=(cok&&tuck)?'flex':'none'}
  if(window.MutationObserver)new MutationObserver(vis).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});vis();setInterval(vis,700);
  // 更新しても今のページを保つ

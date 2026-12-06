@@ -5,7 +5,7 @@
  var ITEMS=[ // [表示名, リンク先, 画面名(index.htmlの切替用), ページ名(現在地の判定用)]
   ['配列サーチ','./#search','search',''],
   ['配列詳細','./#arrays','arrays',''],
-  ['配列データ','./#db','db',''],
+  ['配列一覧','./#db','db',''],
   ['カードリスト','./cards.html','cards','cards'],
   ['データ収集状況','./collect.html','page','collect'],
   ['データ投稿','./submit.html','page','submit'],
