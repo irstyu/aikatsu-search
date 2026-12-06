@@ -501,8 +501,8 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 @media (prefers-reduced-motion:reduce){.fxtoast,.fxbusy{transition:none}.fxchk .fxcc,.fxchk .fxcp{transition:none}}
 
 /* ===== 便A: 保存ボタン(入力データを保存。見出しの位置に単独・横幅いっぱい) ===== */
-.savebar{margin:20px 0 6px}
-.savebtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;padding:15px 12px;border:3px solid #fff;border-radius:16px;background:#fe76b6;color:#fff;font-family:var(--hfont,inherit);font-size:1.15rem;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 0 3px #ee2b8f,0 6px 14px rgba(238,43,143,.28);transition:transform .15s,box-shadow .15s}
+.savebar{margin:20px 3px 6px}
+.savebtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 12px;border:3px solid #fff;border-radius:16px;background:#fe76b6;color:#fff;font-family:var(--hfont,inherit);font-size:1.08rem;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 0 3px #ee2b8f,0 6px 14px rgba(238,43,143,.28);transition:transform .15s,box-shadow .15s}
 .savebtn:active{transform:translateY(2px);box-shadow:0 0 0 3px #ee2b8f,0 2px 6px rgba(238,43,143,.28)}
 .savebtn svg{flex:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
 .savecap{margin-top:9px;text-align:center;font-size:.78rem;color:#573647;font-weight:700}
