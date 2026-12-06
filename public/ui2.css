@@ -508,3 +508,5 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 .savebtn:active{transform:translateY(2px);box-shadow:0 0 0 3px #ee2b8f,0 2px 6px rgba(238,43,143,.28)}
 .savebtn svg{flex:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
 .savecap{margin-top:9px;text-align:center;font-size:.78rem;color:#573647;font-weight:700}
+
+.cs.open{position:relative;z-index:600}
