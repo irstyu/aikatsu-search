@@ -46,7 +46,7 @@ main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
 .chip button{border:0;background:transparent;color:#9298a7;padding:0 1px;font-size:1rem}
 .resulttitle{display:flex;justify-content:space-between;align-items:center;margin:21px 2px 8px}.resulttitle h2{font-size:1rem;margin:0}.resulttitle span{font-size:.76rem;color:var(--muted)}
 .cardresult{background:white;border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0;box-shadow:0 4px 16px #57364708}
-.rhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.rhead strong{font-size:1.05rem}.matchtype{font-size:.95rem;font-weight:900;color:#fff;background:#ee2b8f;border-radius:99px;padding:7px 14px;letter-spacing:.02em;border:2px solid #fff;box-shadow:0 2px 7px rgba(238,43,143,.4)}.matchtype.gap{color:#8a5a00;background:#ffe9a8;border:2px solid #e8a812;box-shadow:0 2px 5px rgba(232,168,18,.3)}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.rhead strong{font-size:1.35rem;font-weight:900;color:#ee2b8f}.matchtype{font-size:.85rem;font-weight:800;color:#a52c60;background:#ffd9e8;border-radius:99px;padding:6px 12px;letter-spacing:.02em;border:1.5px solid #ee2b8f}.matchtype.gap{color:#8a6414;background:#fff5d7;border:1.5px solid #e8a812}
 .meta{color:var(--muted);font-size:.75rem;margin-top:4px}
 .rares{margin-top:11px;border-top:1px solid #f0f1f5;padding-top:10px}.rares b{font-size:.8rem}.rareline{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0 0;font-size:.82rem}.distance{font-size:.73rem;color:var(--muted);min-width:52px}.rareline.rarity-PR{background:#fff4c9;border-radius:9px;padding:8px}.rareline.rarity-ER{background:#e4f8ff;border-radius:9px;padding:8px}.rareline.rarity-PAR{background:#ffe8f0;border-radius:9px;padding:8px}
 .optname{font-size:.82rem}.empty{padding:18px;border:1px dashed #d9dce6;background:#fff;border-radius:13px;color:var(--muted);text-align:center;font-size:.86rem}
@@ -466,7 +466,7 @@ function render(){
  $('results').innerHTML=(total?'':'<div class="empty" style="margin-bottom:10px">一致する配列が見つかりません。カードの入力間違いがないか確認してね。</div>')+
   sectionHtml('cont','連続一致の配列',c.cont,hist,'','入力した順番どおりに、間を空けずに並んでいる配列です。')+
   sectionHtml('ord','順番一致の配列',c.ord.filter(x=>x.match.gaps<=ORD_FAR),hist,'','間を飛ばしていても、カードの順番が一致している配列です。間が'+ORD_FAR+'枠を超える候補は、現場では使いにくいため、畳んでおきます。',c.ord.filter(x=>x.match.gaps>ORD_FAR))+
-  sectionHtml('part','部分一致の配列',c.part,hist,ctl,'入力と同じ長さの窓を配列の上でずらし(100枠→1枠の周回も含む)、位置ごとに一致した枚数が多い順に出します。登録外のカードが混ざっていても、一致率がしきい値以上なら表示します(2枚以上一致)。');
+  sectionHtml('part','部分一致の配列',c.part,hist,ctl,'入力した並びを、配列の全ての場所と比べます（最後の次は先頭に戻って比べます）。一致した枚数が多い順に表示します。知らないカードが混ざっていても大丈夫で、一致率がしきい値以上なら候補に出します。');
 }
 
 

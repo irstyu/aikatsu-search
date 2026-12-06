@@ -414,7 +414,7 @@ body.hide-images .slotlist .slot .slotnum{min-width:30px;width:30px;height:30px;
 /* Q: パラレル行のレイアウト(バッジとジャンプは1行、カード名は下に1行ぶん広く) */
 .parline{display:block;margin-top:8px}
 .parrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
-.parline .parname{display:block;flex:none;margin-top:6px;font-size:.86rem;font-weight:700;color:#ee3f8e;word-break:normal;overflow-wrap:anywhere;line-height:1.5}
+.parline .parname{display:block;flex:none;margin-top:6px;font-size:1.02rem;font-weight:900;color:#ee3f8e;word-break:normal;overflow-wrap:anywhere;line-height:1.5}
 .parline .parmore{margin-left:4px}
 /* P: パラレル早見は、枠数を先に・大きく */
 .parq-btn{background:#ee3f8e!important;color:#fff!important;font-size:.92rem!important;padding:12px 16px!important}
