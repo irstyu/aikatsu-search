@@ -189,7 +189,7 @@ body.hide-images .cbox{display:none!important}
 #dbGrid .dbc .rr:empty{display:none}
 #dbGrid .dbc.r-R .rr{background:#e9f1fb}
 #dbGrid .dbc.r-PR .rr{background:#e0b020}#dbGrid .dbc.r-ER .rr{background:#3fb2d4}#dbGrid .dbc.r-PAR .rr{background:#ee3f8e}
-#dbGrid .dbc.r-N{background:#f4f4f6}.dbc.r-R{background:#e9f1fb}#dbGrid .dbc.r-R{background:#e9f1fb}#dbGrid .dbc.r-PR{background:#f5cf4d}#dbGrid .dbc.r-ER{background:#93dcf2}#dbGrid .dbc.r-PAR{background:#f28bb1}
+#dbGrid .dbc.r-N{background:#f0f1f4}.dbc.r-R{background:#e9f1fb}#dbGrid .dbc.r-R{background:#eef4fa}#dbGrid .dbc.r-PR{background:#ffefb8}#dbGrid .dbc.r-ER{background:#d5f4fc}#dbGrid .dbc.r-PAR{background:#fde3ec}
 #dbProg{display:none}
 .dbc .stl{font-size:10px;font-weight:800;line-height:1.2;letter-spacing:0}
 #dbGrid .dbc small{display:block;font-size:9.5px;color:#ee3f8e!important;opacity:.8;line-height:1.1}
