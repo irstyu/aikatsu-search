@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>データ収集状況</title><link rel="icon" href="./favicon.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet"><script src="config.js"></script><script src="collect.js"></script><script src="gate.js"></script><link rel="stylesheet" href="ui2.css"><style>body{margin:0;color:#573647;font-family:"Zen Maru Gothic",system-ui,-apple-system,"Noto Sans JP",sans-serif;background-color:#fff6fa;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Crect width='60' height='104' fill='%23fff6fa'/%3E%3Cpath d='M30 0L60 52L30 104L0 52Z' fill='%23ffeaf3'/%3E%3C/svg%3E");background-size:24px 41.6px;background-attachment:fixed}
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>データ収集状況</title><link rel="icon" href="./favicon.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet"><script src="config.js"></script><script src="collect.js"></script><script src="gate.js"></script><script src="fx.js"></script><link rel="stylesheet" href="ui2.css"><style>body{margin:0;color:#573647;font-family:"Zen Maru Gothic",system-ui,-apple-system,"Noto Sans JP",sans-serif;background-color:#fff6fa;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Crect width='60' height='104' fill='%23fff6fa'/%3E%3Cpath d='M30 0L60 52L30 104L0 52Z' fill='%23ffeaf3'/%3E%3C/svg%3E");background-size:24px 41.6px;background-attachment:fixed}
 :root{--hfont:"LINE Seed JP","Zen Maru Gothic",sans-serif}
 h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:10px 28px;border:3px solid #ee3f8e;border-radius:18px;background:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px #f8a5c9;font-family:var(--hfont);font-size:1.25rem;color:#ee3f8e;letter-spacing:.12em;text-align:center}
 .box{margin:0 14px;padding:22px 16px;background:#fff;border:2px solid #ee3f8e;border-radius:20px;text-align:center;font-weight:700}
@@ -12,18 +12,39 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 .pill{padding:1px 9px;border-radius:99px;font-size:.72rem;font-weight:800}.pill.a{background:#dff3e4;color:#1f7a45}.pill.b{background:#fff4c9;color:#7a5a00}.pill.c{background:#e4f8ff;color:#075b70}.pill.x{background:#eee;color:#666}
 .btn{display:inline-block;border:1.5px solid #ee3f8e;background:#ee3f8e;color:#fff;border-radius:99px;padding:10px 20px;font-weight:800;font-size:14px;text-decoration:none}
 .note2{font-size:.8rem;color:#70778c;line-height:1.6;margin:8px 0 0}.adm{text-align:center;font-size:.8rem}.adm a{color:#8a90a3}
-</style></head><body class="sub"><button id="homeFloat" type="button" title="配列サーチへ" onclick="location.href='./'"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuBtn" type="button"><span class="bars"></span><span>MENU</span></button><div id="menuOv"><button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><div class="menupanel"><nav><a href="./#search">配列サーチ</a><a href="./#arrays">配列詳細</a><a href="./#db">配列データ</a><a href="./cards.html">カードリスト</a><a href="./collect.html" id="menuHere">データ収集状況</a><a href="./updates.html">更新履歴</a></nav></div></div><header class="top"><div class="topin"><div class="brand" id="brandTop" title="配列サーチへ"><div class="mark">A!</div><div><strong>アイカツ！アンコール</strong><small>配列サーチ・カード配列データ収集</small></div></div></div></header>
+/* 便A: 収集状況 */
+.bigrow{display:flex;align-items:center;gap:12px;padding:6px 0}.bignum{min-width:84px;text-align:right;font-family:var(--hfont);font-size:2.2rem;line-height:1;color:#ee3f8e}
+.bigcap{font-weight:800;color:#573647;font-size:1.05rem}.bigcap small{display:block;font-size:.74rem;color:#70778c;font-weight:600;line-height:1.5;margin-top:2px}
+.purp{flex:1 1 100%;padding:8px 10px;border-radius:10px;background:#fff7d6;border:1px solid #ecc95c;color:#6b4e00;font-size:.78rem;line-height:1.6;font-weight:600}.purp b{display:block;font-size:.78rem}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.btn.alt{background:#fff;color:#ee3f8e}
+</style></head><body class="sub"><button id="homeFloat" type="button" title="配列サーチへ" onclick="location.href='./'"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuBtn" type="button"><span class="bars"></span><span>MENU</span></button><div id="menuOv"><button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><div class="menupanel"><nav><script src="nav.js"></script></nav></div></div><header class="top"><div class="topin"><div class="brand" id="brandTop" title="配列サーチへ"><div class="mark">A!</div><div><strong>アイカツ！アンコール</strong><small>配列サーチ・カード配列データ収集</small></div></div></div></header>
 <h1>データ収集状況</h1>
-<div class="wrap2"><div class="card2"><h2>投稿の集まり具合</h2><div id="st">読み込み中…</div>
-<p class="note2">投稿された数は、提出済みの記録の件数です(下書きは数えません)。ご協力ありがとうございます。</p>
-<div style="margin-top:12px;text-align:center"><a class="btn" href="submit.html">データを投稿する</a></div></div>
-<div class="adm"><a href="manage.html">管理者の方はこちら</a></div></div>
+<div class="wrap2">
+ <div class="card2"><h2>全体で集まったデータ</h2>
+  <div class="bigrow"><div class="bignum" id="tot">…</div><div class="bigcap">件<small>みなさん全員から提出された投稿の合計です(自分の投稿の数ではありません)</small></div></div>
+  <div class="bigrow"><div class="bignum" id="cfm">…</div><div class="bigcap">配列<small>確定した配列の数です(全部で何配列あるかは、まだ分からないので、割合は出しません)</small></div></div>
+ </div>
+ <div class="card2"><h2>弾ごとの状況と、集めているもの</h2><div id="st"><span class="note2">読み込み中…</span></div>
+  <div class="note2">投稿の数は、提出済みの記録の件数です(下書きは数えません。取り下げ・無効になったものは数えません)。ご協力ありがとうございます。</div>
+ </div>
+ <div class="card2"><h2>次にすること</h2>
+  <div class="btnrow"><a class="btn" href="submit.html">データを投稿する</a><a class="btn alt" href="./#db">配列データを見る</a></div>
+  <div class="note2">配列データは、確定した配列を見る専用の画面です。</div></div>
+ <div class="adm"><a href="manage.html">管理者の方はこちら</a></div></div>
+
 <script>(function(){var E=AK.esc,SN={collecting:['収集中','a'],provisional:['仮確定あり','b'],confirmed:['確定済み','c']};
- var tries=0;async function go(){var box=document.getElementById('st');if(!AK.code()&&tries++<40){setTimeout(go,600);return}
-  try{var a=await AK.api('GET','/api/editions'),b=await AK.api('GET','/api/stats'),m={};
-   b.stats.forEach(function(r){(m[r.edition_id]=m[r.edition_id]||{left:0,right:0})[r.side]=r.c});
-   box.innerHTML=a.editions.map(function(e){var s=SN[e.status]||['',''],c=m[e.id]||{left:0,right:0};
-    return'<div class="ed"><b>'+E(e.label)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span><span class="pill '+(e.accepting?'a':'x')+'">'+(e.accepting?'受付中':'受付停止中')+'</span><span class="cnt">'+(c.left+c.right)+'件</span><small>左シリンダー '+c.left+'件 / 右シリンダー '+c.right+'件</small></div>'}).join('')}
-  catch(e){box.textContent=e.message||'読み込めませんでした'}}
+ var tries=0;
+ // 確定した配列の数。第1弾は、配列サーチに入っている12配列。ほかの弾は、確定したものがまだありません(確定したら、自動で増えるようにします)
+ async function builtIn(){try{var t=await (await fetch('index.html',{cache:'no-cache'})).text(),i=t.indexOf('const arrays=');if(i<0)return null;var j=t.indexOf(';\n',i);return Object.keys(JSON.parse(t.slice(i+13,j))).length}catch(e){return null}}
+ async function go(){var box=document.getElementById('st');if(!AK.code()&&tries++<40){setTimeout(go,600);return}
+  try{var r=await Promise.all([AK.api('GET','/api/stats'),builtIn()]),b=r[0],n1=r[1],m={},total=0;
+   b.stats.forEach(function(x){m[x.edition_id]=(m[x.edition_id]||0)+x.c;total+=x.c});
+   var cf={},cfTotal=0;(b.editions||[]).forEach(function(e){var n=e.id==='1'&&n1!=null?n1:0;cf[e.id]=n;cfTotal+=n});
+   document.getElementById('tot').textContent=total;document.getElementById('cfm').textContent=cfTotal;
+   box.innerHTML=(b.editions||[]).map(function(e){var s=SN[e.status]||['',''],p=AK.purpose(e);
+    return'<div class="ed"><b>'+E(e.label)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span><span class="pill '+(e.accepting?'a':'x')+'">'+(e.accepting?'受付中':'受付停止中')+'</span>'+
+     '<span class="cnt">'+(m[e.id]||0)+'件</span><small>確定した配列: '+(cf[e.id]?cf[e.id]+'件':'まだありません')+'</small>'+
+     '<div class="purp"><b>いま集めているもの</b>'+E(p.title)+'<br>'+E(p.text)+'</div></div>'}).join('')}
+  catch(e){box.textContent=e.message||'読み込めませんでした';document.getElementById('tot').textContent='-';document.getElementById('cfm').textContent='-'}}
  go()})();</script>
 <script>var MB=document.getElementById("menuBtn"),MO=document.getElementById("menuOv");function setMenu(on){MO.classList.toggle("show",on);MB.innerHTML=on?'<span class="x">×</span>':'<span class="bars"></span><span>MENU</span>'}MB.onclick=function(){setMenu(!MO.classList.contains("show"))};document.getElementById("menuHere").onclick=function(e){e.preventDefault();setMenu(false)};document.getElementById("menuBack").onclick=function(){location.href="./"};document.getElementById("brandTop").onclick=function(){location.href="./"};if(window.IntersectionObserver)new IntersectionObserver(function(es){document.getElementById("homeFloat").classList.toggle("show",!es[0].isIntersecting)},{threshold:0.05}).observe(document.querySelector("header.top"));</script></body></html>

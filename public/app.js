@@ -108,7 +108,7 @@ footer{padding:14px;font-size:10.5px;color:#8a90a3;text-align:center;line-height
 <button id="homeFloat" type="button" title="配列サーチへ" onclick="location.href=BASE">${ICON}</button>
 <button id="backFloat" type="button" style="display:flex" onclick="goBack()"><i class="chev l"></i><span>BACK</span></button>
 <button id="menuBtn" type="button"><span class="bars"></span><span>MENU</span></button>
-<div id="menuOv"><nav><a href="${base}#search">配列サーチ</a><a href="${base}#arrays">配列詳細</a><a href="${base}#db">配列データ</a><a href="${base}cards.html" id="menuHere">カードリスト</a></nav></div>
+<div id="menuOv"><nav>'+(window.SITE_NAV?SITE_NAV.html():'')+'</nav></div>
 <h1>カードリスト</h1>
 <div class="panel"><div class="fld"><label>フリーワード</label><input id="q" placeholder="カード番号・カード名を入力"></div>
 <div class="fld"><label>弾数</label><select id="ed"><option value="">すべて</option><option value="1">第1弾</option></select></div>
@@ -149,9 +149,8 @@ var ti=window.toggleImages;window.toggleImages=function(){
  var els=document.querySelectorAll('#arrayDetail .slot'),best=null,bd=1e9,mid=window.innerHeight/2;
  [].forEach.call(els,function(el){var r=el.getBoundingClientRect(),d=Math.abs((r.top+r.bottom)/2-mid);if(d<bd){bd=d;best=el}});
  var before=best?best.getBoundingClientRect().top:0;ti.apply(this,arguments);
- var curEl=(typeof currentActiveSlotIndex!=='undefined'&&currentActiveSlotIndex>=0)?document.getElementById('slot-'+currentActiveSlotIndex):null;
- if(curEl){void curEl.offsetHeight;curEl.scrollIntoView({block:'center',behavior:'instant'})}
- else if(best){var after=best.getBoundingClientRect().top;if(after!==before)window.scrollBy({top:after-before,behavior:'instant'})}};
+ // 切り替え前に画面の中央にあった枠を、同じ位置に保つ(現在位置へは戻さない。パラレルへ移動したあとでも、見ている所のまま)
+ if(best){void best.offsetHeight;var after=best.getBoundingClientRect().top;if(after!==before)window.scrollBy({top:after-before,behavior:'instant'})}};
 (function(){
  var cb=$('showImageToggle'),lab=cb&&cb.closest('label'),KA='aikatsu_img_arr',KS='aikatsu_img_sug';
  if(lab)lab.style.display='none';

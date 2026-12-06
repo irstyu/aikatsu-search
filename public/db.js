@@ -73,75 +73,19 @@ $('dbFile').onchange=function(){var f=this.files[0];if(!f)return;var rd=new File
  (d.obsSeq||[]).forEach(function(x){db.obsSeq=db.obsSeq||[];if(!db.obsSeq.some(function(y){return okey(y)===okey(x)}))db.obsSeq.push(x)});var up=0;if(diff.length&&ask('食い違う枠が'+diff.length+'件あります。ファイルの内容で上書きしますか？\n(キャンセル=今のデータを残す)')){diff.forEach(function(key){db.slots[key]=d.slots[key];up++})}
  save();draw();note('追加 '+add+'件/同じ '+same+'件/上書き '+up+'件/残した '+(diff.length-up)+'件')}catch(e){note('このファイルは読み込めませんでした。')}};rd.readAsText(f);this.value=''};
 function cardRar(c){if(c.star)return'PAR';if(typeof arrays==='undefined')return'';var s={};Object.keys(arrays).forEach(function(a){arrays[a].forEach(function(sl){sl.options.forEach(function(o){if(o.id===c.id&&o.name===c.name&&!o.star)s[sl.rarity]=1})})});var q=Object.keys(s);return q.length===1?q[0]:''}
-function okey(x){return x.ed+'|'+x.side+'|'+x.at+'|'+x.cards.map(function(c){return c.id+':'+c.name}).join(',')}
-function chains(list){var c=list.map(function(x){return x.cards.slice()}),M=3,go=true;
- while(go){go=false;
-  outer:for(var i=0;i<c.length;i++)for(var j=0;j<c.length;j++){if(i===j)continue;var a=c[i],b=c[j];
-   for(var n=Math.min(a.length,b.length);n>=M;n--){var ok=true;for(var t=0;t<n;t++){if(a[a.length-n+t].id!==b[t].id||a[a.length-n+t].name!==b[t].name){ok=false;break}}
-    if(ok){c[i]=a.concat(b.slice(n));c.splice(j,1);go=true;break outer}}}}
- return c.sort(function(x,y){return y.length-x.length})}
-function drawObs(){var o=$('dbObs');if(!o)return;if(db.editions[ed].locked){o.innerHTML='';return}
- db.obsSeq=db.obsSeq||[];var L=db.obsSeq.filter(function(x){return x.ed===ed}),h='<div class="dbprog"><b>見つけた並び</b>('+L.length+'件)<br><small>並びの追加は、トップページの「保存」から行います。</small><div class="dbbar"><button id="ob4">この配列の推定を確定にする</button></div>';
- if(L.length){h+='<b>並び順の推定</b><br><small>3枚以上重なる並びどうしを連結します。推定のため、確定にはなりません。</small>'+chains(L).map(function(c,i){return'<div style="margin:8px 0">連なり'+(i+1)+':'+c.length+'枚 <small>推定</small><br><small>'+c.map(function(x){return esc(x.id+':'+x.name)+(x.rarity&&x.rarity!=='N'?'['+(x.rarity==='PAR'?'PR★':x.rarity)+']':'')}).join(' → ')+'</small><br><button class="ob-as" data-ci="'+i+'" style="margin-top:6px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:15px">配列に当てはめる</button></div>'}).join('')+'<div class="dbbar"><button id="ob3">この弾の見つけた並びを全削除</button></div>'}
- o.innerHTML=h+'</div>';o.querySelectorAll('.ob-as').forEach(function(b){b.onclick=function(){assign(chains(L)[+b.dataset.ci])}});
- $('ob4').onclick=function(){var n=0;for(var s=1;s<=100;s++){var r=db.slots[k(ed,arr,s)];if(r&&r.cert==='estimated')n++}
-  if(!n){note('この配列に推定の記録はありません。');return}
-  if(!ask('配列 No.'+arr+' の推定 '+n+'枠を、確定にします。よろしいですか？'))return;
-  for(var s2=1;s2<=100;s2++){var r2=db.slots[k(ed,arr,s2)];if(r2&&r2.cert==='estimated')r2.cert='confirmed'}save();draw()};
- if($('ob3'))$('ob3').onclick=function(){if(ask('この弾の見つけた並びをすべて削除しますか？')){db.obsSeq=db.obsSeq.filter(function(x){return x.ed!==ed});save();draw()}}}
-
-function assign(c){if(!c)return;var a=parseInt(inp('この連なり('+c.length+'枚)を当てはめる配列No.を入力(1〜'+nArr()+')'),10);if(!(a>=1&&a<=nArr())){note('配列No.が正しくありません。');return}
- var st=parseInt(inp('先頭のカードが入る枠番号(1〜100)'),10);if(!(st>=1&&st<=100)){note('枠番号が正しくありません。');return}
- if(st+c.length-1>100&&!ask('100枠を超える分は反映されません。続けますか？'))return;
- var add=0,skip=0;c.forEach(function(x,i){var s=st+i;if(s>100)return;var key=k(ed,a,s),ex=db.slots[key];
-  if(ex&&(ex.cert==='confirmed'||(ex.name&&ex.name!==x.name))){skip++;return}
-  db.slots[key]={ed:ed,arr:a,slot:s,name:x.name,rarity:x.rarity||'',cert:'estimated',obs:(ex&&ex.obs)||[]};add++});
- save();arr=String(a);draw();note('推定として'+add+'枠を記録しました。既存の記録があるため保存しなかった枠:'+skip+'枠')}
-function find(c,hs){for(var i=0;i+hs.length<=c.length;i++){var ok=true;for(var t=0;t<hs.length;t++){if(c[i+t].id!==hs[t].id||c[i+t].name!==hs[t].name){ok=false;break}}if(ok)return i}return-1}
+function drawObs(){var o=$('dbObs');if(o)o.innerHTML=''}
 
 function rng(a){a=a.filter(function(x,i,s){return s.indexOf(x)===i}).sort(function(p,q){return p-q});var o=[],i=0;while(i<a.length){var j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j-i>=2?a[i]+'-'+a[j]:(j>i?a[i]+', '+a[j]:''+a[i]));i=j+1}return o.join(', ')}
 function selEd(){var s=$('editionSelect');return(s&&s.value)||'1'}
 function syncEd(){var s=$('editionSelect');if(!s)return;var cur=s.value||'1';s.innerHTML=Object.keys(db.editions).map(function(e){return'<option value="'+e+'">'+esc(db.editions[e].label)+'</option>'}).join('');s.value=db.editions[cur]?cur:'1';buildPills()}
-function obsCards(hs){return hs.map(function(c){return{id:c.id,name:c.name,rarity:c.rarity||cardRar(c)||'',type:c.type||cardType(c.id)}})}
-function stockInfo(){var t=$('stockInfo');if(!t)return;var e=selEd();if(db.editions[e]&&db.editions[e].locked){t.textContent='この弾は配列が確定済みのため、配列データへの送信は不要です。';return}
- t.textContent='この弾の送信済み:'+(db.obsSeq||[]).filter(function(x){return x.ed===e}).length+'件の並び'}
-window.sendObs=function(){var e=selEd();if(db.editions[e]&&db.editions[e].locked){note('この弾は配列が確定済みのため、配列データへ送信しません。');return false}
- var H=typeof histories!=='undefined'?histories:null,sides=['left','right'].filter(function(s){return H&&H[s]&&H[s].length});
- if(!sides.length){note('入力中のカードがありません。');return false}
- db.obsSeq=db.obsSeq||[];var added=0;
- sides.forEach(function(sd){var x={ed:e,side:sd,at:new Date().toISOString().slice(0,10),cards:obsCards(H[sd])};
-  if(db.obsSeq.some(function(y){return okey(y)===okey(x)}))return;db.obsSeq.push(x);added++});
- if(!added){note('同じ並びはすでに送信済みです。');return false}
- save();stockInfo();note('配列データに送信しました(推定)。');return true};
-function drawMatch(){var p=$('dbMatch');if(!p)return;p.innerHTML='';var e=selEd();if(!db.editions[e]||db.editions[e].locked)return;
- var H=typeof histories!=='undefined'?histories:null,sd=typeof currentSide!=='undefined'?currentSide:'right';if(!H)return;var hs=H[sd]||[];if(hs.length<3)return;
- db.obsSeq=db.obsSeq||[];var L=db.obsSeq.filter(function(x){return x.ed===e}),out=[];if(!L.length)return;
- chains(L).forEach(function(c,ci){var at=find(c,hs);if(at>=0)out.push({ci:ci,at:at,nx:c.slice(at+hs.length,at+hs.length+8)})});
- if(!out.length)return;
- var b=document.createElement('button');b.type='button';b.className='allbtn';b.style.cssText='width:100%;margin:8px 0;padding:14px;font-size:15px';b.textContent='保存済みの連なりと一致 '+out.length+'件(タップで表示)';b.onclick=function(){pop(out)};p.appendChild(b)}
-function pop(out){var o=$('dbPop');if(o)o.remove();var d=document.createElement('div');d.id='dbPop';d.className='dbsheet';
- d.innerHTML='<b>保存済みの連なりと一致</b> <small>推定</small>'+out.map(function(x){return'<div style="margin-top:10px">連なり'+(x.ci+1)+'の'+(x.at+1)+'枚目から一致<br><small>この先:'+(x.nx.length?x.nx.map(function(y){return esc(y.id+':'+y.name)+(y.rarity&&y.rarity!=='N'?'['+(y.rarity==='PAR'?'PR★':y.rarity)+']':'')}).join(' → '):'まだ記録がありません')+'</small></div>'}).join('')+'<div class="row"><button class="g" id="pc">閉じる</button></div>';
- document.body.appendChild(d);$('pc').onclick=function(){d.remove()}}
-
-var mp=document.createElement('div');mp.id='dbMatch';var rts=document.querySelectorAll('.resulttitle'),rt=rts[rts.length-1];if(rt&&rt.parentNode)rt.parentNode.insertBefore(mp,rt);
-// 保存先の選択
-var sv0=document.querySelector('.btn-action.save'),an=sv0&&sv0.parentNode;
-if(an&&an.parentNode){var sb=document.createElement('div');sb.id='stockBox';sb.className='dbprog';
- sb.innerHTML='<label class="fl">保存先を選択</label><div class="destrow"><select id="dest"><option value="saved">保存データに追加</option><option value="db">配列データに追加(配列を登録する)</option><option value="both">保存データ・配列データに追加</option></select><button id="stockBtn" class="btn-action save">保存</button></div><div id="stockInfo" style="font-size:13px;color:#573647;margin-top:6px"></div>';
- an.parentNode.insertBefore(sb,an.nextSibling);var sh=document.createElement('div');sh.className='resulttitle';sh.innerHTML='<h2>入力データを保存</h2>';an.parentNode.insertBefore(sh,sb);an.style.display='none';
- $('stockBtn').onclick=function(){var m=$('dest').value;if(m==='db'){sendObs();return}
-  var K=typeof STORAGE_KEY!=='undefined'?STORAGE_KEY:'aikatsu_array_saved_histories',n0=JSON.parse(localStorage.getItem(K)||'[]').length;
-  saveCurrentHistory();var sv=JSON.parse(localStorage.getItem(K)||'[]'),n1=sv.length;if(n1>n0){sv[n1-1].ed=selEd();localStorage.setItem(K,JSON.stringify(sv));if(window.renderSavedList)renderSavedList();if(m==='both')sendObs()}}}
-function onEd(){var e=selEd(),lock=db.editions[e]&&db.editions[e].locked;if($('dest'))$('dest').value=lock?'saved':'both';try{window.render()}catch(x){}stockInfo()}
+function onEd(){try{window.render()}catch(x){}}
 var es=$('editionSelect');if(es){syncEd();es.addEventListener('change',function(){buildPills();onEd()})}
 var r0=window.render;if(r0)window.render=function(){var v=r0.apply(this,arguments);try{var e=selEd();
- if(!(db.editions[e]&&db.editions[e].locked)){$('results').className='empty';$('results').textContent='この弾はまだ配列が確定していません。入力した並びは配列データに送信して蓄積できます。保存済みの並びと一致すると、ここに表示します。';$('candidateCount').textContent='未確定の弾'}
- drawMatch()}catch(x){}return v};
+ if(!(db.editions[e]&&db.editions[e].locked)){$('results').className='empty';$('results').textContent='この弾はまだ配列が確定していません。入力した並びは「入力データを保存」で保存して、保存データの「投稿」から送ってください。';$('candidateCount').textContent='未確定の弾'}
+ }catch(x){}return v};
 onEd();
 
 window.dbIsLocked=function(e){return!!(db.editions[e]&&db.editions[e].locked)};
-window.sendObsData=function(side,data,e){if(db.editions[e]&&db.editions[e].locked)return'locked';db.obsSeq=db.obsSeq||[];if(!db.editions[e])db.editions[e]={label:'第'+e+'弾',arrays:12};
- var x={ed:e,side:side,at:new Date().toISOString().slice(0,10),cards:obsCards(data)};if(db.obsSeq.some(function(y){return okey(y)===okey(x)}))return'dup';db.obsSeq.push(x);save();stockInfo();return'ok'};
 
 function isOwner(){var h=window.SITE_CONFIG&&SITE_CONFIG.ownerHash;try{return!!h&&localStorage.getItem('aikatsu_access_v1_owner')===h}catch(e){return false}}
 function edConf(e){var o=ed,ok=true;ed=e;for(var a=1;a<=db.editions[e].arrays&&ok;a++)ok=arrConf(a);ed=o;return ok}

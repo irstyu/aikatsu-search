@@ -103,5 +103,4 @@
  var sid=null;try{sid=sessionStorage.getItem(TK)}catch(e){}
  var s0=sid?find(sid):null;
  if(s0){cur=s0;updateBar()}else{openChooser()}
- try{if(window.parQuick)parQuick()}catch(e){}
 })();

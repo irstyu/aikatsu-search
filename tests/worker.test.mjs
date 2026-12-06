@@ -56,7 +56,33 @@ r=await call('GET','/api/me/submissions/'+did,{code});T('my detail',r.s===200&&r
 r=await call('GET','/api/stats',{code});T('stats',r.s===200&&r.j.stats.length===2,r);
 // 管理 一覧
 r=await call('GET','/api/admin/submissions?edition=1&status=submitted&card=45',{owner:'owner-secret'});T('admin list filter',r.s===200&&r.j.submissions.length===1&&r.j.submissions[0].user_label==='友達A',r);
-r=await call('GET','/api/admin/export?edition=1',{owner:'owner-secret'});T('export',r.s===200&&r.j.submissions.length>=2,r.s);
+r=await call('GET','/api/admin/export?edition=1',{owner:'owner-secret'});T('export (submitted only)',r.s===200&&r.j.submissions.length>=1&&r.j.submissions.every(x=>x.status==='submitted'),r.s);
+// 便A: 確定済みの弾でも投稿を受け付ける / 取り下げ申請・無効化(migrations/0003)
+r=await call('PUT','/api/admin/editions/1',{owner:'owner-secret',body:{status:'confirmed',accepting:true}});T('ed1 confirmed+accepting',r.s===200,r);
+r=await call('POST','/api/submissions',{code,body:{edition:'1',side:'left',status:'submitted',cards:[{n:5,s:0},{n:6,s:0}],gaps:['c']}});T('confirmed edition accepts submit',r.s===201,r);
+const sid=r.j.id;
+r=await call('POST','/api/submissions/'+sid+'/withdraw',{code,body:{reason:'まちがえた'}});T('withdraw before migration 503',r.s===503&&r.j.error.code==='migration_needed',r);
+sql.exec(fs.readFileSync(new URL('../migrations/0003_withdrawals.sql',import.meta.url),'utf8'));
+const rn=Date.now;Date.now=()=>rn()+120000; // 「表が無い」の記憶(30秒)を飛ばす
+r=await call('POST','/api/submissions/'+sid+'/withdraw',{code,body:{reason:'まちがえた'}});T('withdraw request',r.s===200&&r.j.requested===true,r);
+r=await call('POST','/api/submissions/'+did+'/withdraw',{code,body:{}});T('withdraw another submitted',r.s===200,r);
+r=await call('DELETE','/api/submissions/'+did+'/withdraw',{code});T('cancel withdraw request',r.s===200&&r.j.requested===false,r);
+r=await call('POST','/api/submissions',{code,body:{edition:'1',side:'left',status:'draft',cards:[{n:7,s:0}],gaps:[]}});const dr=r.j.id;
+r=await call('POST','/api/submissions/'+dr+'/withdraw',{code,body:{}});T('withdraw draft 409',r.s===409,r);
+r=await call('DELETE','/api/submissions/'+dr,{code});T('delete draft still ok',r.s===200,r);
+r=await call('GET','/api/me/submissions',{code});const mine=r.j.submissions.find(x=>x.id===sid);T('my list shows withdraw state',r.s===200&&mine&&mine.wd_requested_at&&!mine.wd_invalidated_at,r);
+r=await call('GET','/api/me/submissions',{code});T('my list without edition spans editions',new Set(r.j.submissions.map(x=>x.edition_id)).size>=2,r.j.submissions.map(x=>x.edition_id));
+r=await call('GET','/api/admin/submissions?wd=requested',{owner:'owner-secret'});T('admin list requested filter',r.s===200&&r.j.submissions.length===1&&r.j.submissions[0].id===sid,r.j&&r.j.total);
+r=await call('GET','/api/admin/submissions',{owner:'owner-secret'});T('admin list has no drafts',r.s===200&&r.j.submissions.every(x=>x.status==='submitted'),r.j.total);
+{const b=await call('GET','/api/stats',{code});globalThis.__before=b.j.stats.reduce((a,x)=>a+x.c,0)}
+r=await call('POST','/api/admin/submissions/'+sid+'/invalidate',{owner:'owner-secret',body:{invalid:true}});T('invalidate',r.s===200&&r.j.invalid===true,r);
+r=await call('POST','/api/submissions/'+sid+'/withdraw',{code,body:{}});T('withdraw after invalid 409',r.s===409&&r.j.error.code==='already_invalid',r);
+Date.now=()=>rn()+240000; // 統計のキャッシュ(60秒)を飛ばす
+r=await call('GET','/api/stats',{code});const after=r.j.stats.reduce((a,x)=>a+x.c,0);T('stats exclude invalid',r.s===200&&after===globalThis.__before-1&&Array.isArray(r.j.editions)&&r.j.editions.length>=2,[globalThis.__before,after]);
+r=await call('GET','/api/admin/export?edition=1',{owner:'owner-secret'});const ex=r.j.submissions.find(x=>x.id===sid);T('export keeps invalid with flag, no drafts',r.s===200&&ex&&ex.wd_invalidated_at&&r.j.submissions.every(x=>x.status==='submitted'),r.s);
+r=await call('POST','/api/admin/submissions/'+sid+'/invalidate',{owner:'owner-secret',body:{invalid:false}});T('restore valid',r.s===200&&r.j.invalid===false,r);
+r=await call('POST','/api/admin/submissions/'+sid+'/invalidate',{code,body:{invalid:true}});T('invalidate needs owner',r.s===401,r);
+Date.now=rn;
 // コード失効
 r=await call('POST','/api/admin/users/'+uid+'/revoke',{owner:'owner-secret'});T('revoke',r.s===200,r);
 r=await call('POST','/api/auth/check',{code});T('revoked 401',r.s===401,r);

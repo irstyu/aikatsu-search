@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>データ投稿</title><link rel="icon" href="./favicon.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet"><script src="config.js"></script><script src="collect.js"></script><script src="gate.js"></script><link rel="stylesheet" href="ui2.css"><style>body{margin:0;color:#573647;font-family:"Zen Maru Gothic",system-ui,-apple-system,"Noto Sans JP",sans-serif;background-color:#fff6fa;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Crect width='60' height='104' fill='%23fff6fa'/%3E%3Cpath d='M30 0L60 52L30 104L0 52Z' fill='%23ffeaf3'/%3E%3C/svg%3E");background-size:24px 41.6px;background-attachment:fixed}
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>データ投稿</title><link rel="icon" href="./favicon.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet"><script src="config.js"></script><script src="collect.js"></script><script src="gate.js"></script><script src="fx.js"></script><link rel="stylesheet" href="ui2.css"><style>body{margin:0;color:#573647;font-family:"Zen Maru Gothic",system-ui,-apple-system,"Noto Sans JP",sans-serif;background-color:#fff6fa;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Crect width='60' height='104' fill='%23fff6fa'/%3E%3Cpath d='M30 0L60 52L30 104L0 52Z' fill='%23ffeaf3'/%3E%3C/svg%3E");background-size:24px 41.6px;background-attachment:fixed}
 :root{--hfont:"LINE Seed JP","Zen Maru Gothic",sans-serif}
 h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:10px 28px;border:3px solid #ee3f8e;border-radius:18px;background:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px #f8a5c9;font-family:var(--hfont);font-size:1.25rem;color:#ee3f8e;letter-spacing:.12em;text-align:center}
 .box{margin:0 14px;padding:22px 16px;background:#fff;border:2px solid #ee3f8e;border-radius:20px;text-align:center;font-weight:700}
@@ -30,29 +30,47 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 .sr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1.5px solid #f8a5c9;border-radius:12px;background:#fff}
 .sr .t{flex:1;min-width:0;font-size:.85rem;font-weight:700}.sr .t small{display:block;color:#70778c;font-weight:600}
 .badge2{padding:1px 8px;border-radius:99px;font-size:.72rem;font-weight:800}.badge2.d{background:#fff4c9;color:#7a5a00}.badge2.s{background:#dff3e4;color:#1f7a45}
+/* 便A: 入力行・ボタン・確認画面 */
+.inrow{display:grid;grid-template-columns:68px 1fr;gap:8px;margin:12px 0 6px}.inrow input{width:100%;min-width:0}
+.inrow2{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin:0 0 6px}.inrow2 .btn{padding:11px 8px;white-space:nowrap}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.acts .btn{padding:12px 6px;white-space:nowrap;font-size:13.5px;text-align:center}.acts .full{grid-column:1/-1}
+.purpose{margin:8px 0;padding:10px 12px;border-radius:14px;background:#fff7d6;border:1.5px solid #ecc95c;color:#6b4e00;font-size:.82rem;line-height:1.6}.purpose b{display:block;margin-bottom:2px;font-size:.88rem}
+.imp{display:none;margin:8px 0;padding:9px 12px;border-radius:12px;background:#dff3e4;border:1.5px solid #8fd0a2;color:#1f7a45;font-size:.82rem;font-weight:700;line-height:1.6}
+.edtag{display:inline-block;padding:1px 8px;border-radius:99px;background:#f3e9ff;color:#6a3fa0;font-size:.72rem;font-weight:800;margin-right:6px}
+.badge2.w{background:#ffe9d6;color:#9a4a00}.badge2.x{background:#ffe9e7;color:#b3261e}
+.cl2{margin-top:6px}.cr2{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #ffd3e5}
+.cr2 .im{flex:none;width:34px;height:48px;border-radius:5px;background:#fbe9f2;overflow:hidden;display:flex;align-items:center;justify-content:center}.cr2 .im img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.cr2 .tx{flex:1;min-width:0;font-weight:700;font-size:.85rem;word-break:break-all}.cr2 .tx small{display:block;color:#70778c;font-weight:600}
+.cr2 .ix{flex:none;width:24px;text-align:right;font-weight:900;color:#ee3f8e;font-size:.8rem}
+.gp2{font-size:.7rem;color:#6b4e00;text-align:center;padding:1px 0}
+.pn .hd{margin:0 0 8px;color:#ee3f8e;font-family:var(--hfont);font-size:1.05rem}
 #ovc{position:fixed;inset:0;z-index:1500;background:rgba(255,246,250,.97);display:none;align-items:center;justify-content:center;padding:16px}#ovc.show{display:flex}
 #ovc .pn{width:100%;max-width:420px;max-height:88vh;overflow:auto;background:#fff;border:2px solid #ee3f8e;border-radius:18px;padding:16px}
 
-</style></head><body class="sub"><button id="homeFloat" type="button" title="配列サーチへ" onclick="location.href='./'"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuBtn" type="button"><span class="bars"></span><span>MENU</span></button><div id="menuOv"><button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><div class="menupanel"><nav><a href="./#search">配列サーチ</a><a href="./#arrays">配列詳細</a><a href="./#db">配列データ</a><a href="./cards.html">カードリスト</a><a href="./collect.html">データ収集状況</a><a href="./submit.html" id="menuHere">データ投稿</a><a href="./updates.html">更新履歴</a></nav></div></div><header class="top"><div class="topin"><div class="brand" id="brandTop" title="配列サーチへ"><div class="mark">A!</div><div><strong>アイカツ！アンコール</strong><small>配列サーチ・カード配列データ収集</small></div></div></div></header>
+</style></head><body class="sub"><button id="homeFloat" type="button" title="配列サーチへ" onclick="location.href='./'"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuBtn" type="button"><span class="bars"></span><span>MENU</span></button><div id="menuOv"><button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><div class="menupanel"><nav><script src="nav.js"></script></nav></div></div><header class="top"><div class="topin"><div class="brand" id="brandTop" title="配列サーチへ"><div class="mark">A!</div><div><strong>アイカツ！アンコール</strong><small>配列サーチ・カード配列データ収集</small></div></div></div></header>
 <h1>データ投稿</h1>
 
 <div class="wrap" id="app" style="display:none">
  <div class="card2">
   <h2>投稿する</h2>
-  <div class="note2">実際に出たカードを、出た順に入力して、サーバーへ投稿します。投稿した記録は、あとから変更・削除できません(追記は、新しい投稿として保存されます)。</div>
+  <div class="note2">実際に出たカードを、出た順に入力して、サーバーへ投稿します。投稿(提出)した記録は、あとから変更・削除できません。まちがえたときは「自分の投稿」から取り下げを申請できます。追記は、新しい投稿として保存されます。</div>
   <div class="row2"><label>弾</label><select id="ed"></select><span class="note2" id="who"></span></div>
+  <div class="purpose" id="purpose"></div>
+  <div class="row2"><button id="loadSaved" type="button" class="btn blue">保存データから読み込む</button><span class="note2">サーチ画面で保存した記録を呼び出せます</span></div>
+  <div class="imp" id="imp"></div>
   <div class="tabs" style="margin-top:8px"><button id="tL" type="button">左シリンダー</button><button id="tR" type="button" class="on">右シリンダー</button></div>
   <div class="note2" id="parent" style="margin-top:8px;display:none"></div>
-  <div class="row2" style="margin-top:12px"><input id="n" class="num" inputmode="numeric" placeholder="番号"><input id="nm" class="wide" placeholder="カード名(任意)"><button id="star" type="button" class="btn">★パラレル</button><button id="add" type="button" class="btn fill">追加</button></div>
+  <div class="inrow"><input id="n" class="num" inputmode="numeric" placeholder="番号"><input id="nm" class="wide" placeholder="カード名(任意)"></div>
+  <div class="inrow2"><button id="star" type="button" class="btn">★パラレル</button><button id="add" type="button" class="btn fill">追加</button></div>
   <div class="note2" id="hint"></div>
   <div class="cl" id="cl"></div>
   <div class="row2" id="bulk" style="display:none"><span class="note2">カードの間を一括で:</span><button id="allc" type="button" class="btn blue">すべて連続</button><button id="allu" type="button" class="btn">すべて不明</button></div>
   <div class="row2"><label>メモ(任意)</label><input id="note" class="wide" maxlength="200" placeholder="例: 店名・号機など"></div>
   <div class="msg" id="msg"></div>
-  <div class="row2"><button id="draft" type="button" class="btn blue">下書き保存</button><button id="post" type="button" class="btn fill">この側を投稿</button><button id="postBoth" type="button" class="btn fill">左右とも投稿</button></div>
+  <div class="acts"><button id="post" type="button" class="btn fill">投稿</button><button id="postBoth" type="button" class="btn fill">左右とも投稿</button><button id="draft" type="button" class="btn blue full">下書き保存</button></div>
   <div class="note2">間の指定: 「連続」=前のカードの次に出た、「飛ばした」=間に記録していないカードがある、「不明」=分からない。</div>
  </div>
- <div class="card2"><h2>自分の投稿</h2><div class="sl" id="mine"><span class="note2">読み込み中…</span></div></div>
+ <div class="card2"><h2>自分の投稿</h2><div class="note2">下書きも、提出した投稿も、弾にかかわらず全部ここに出ます。</div><div class="sl" id="mine"><span class="note2">読み込み中…</span></div></div>
 </div>
 <div id="ovc"><div class="pn" id="pn"></div></div>
 
@@ -61,26 +79,41 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 (function(){
  var $=function(i){return document.getElementById(i)},E=AK.esc;
  var SIDEN={left:'左',right:'右'},GAPN={c:'連続',s:'飛ばした',u:'不明'};
- var editions=[],master={},side='right',star=false,forms={left:blank(),right:blank()};
+ var editions=[],master={},side='right',star=false,forms={left:blank(),right:blank()},mineRows=[];
  function blank(){return{id:null,parent:null,cards:[],gaps:[],note:''}}
- function msg(t,k){var m=$('msg');m.textContent=t||'';m.className='msg'+(t?' show '+(k||'err'):'')}
+ // 成功は画面の上のトースト、失敗はトーストと画面内の両方で知らせる
+ function msg(t,k){var m=$('msg');if(t&&k==='ok'){m.textContent='';m.className='msg';if(window.FX)FX.toast(t,'ok');return}
+  m.textContent=t||'';m.className='msg'+(t?' show '+(k||'err'):'');if(t&&window.FX)FX.toast(t,'err')}
  function ed(){return $('ed').value}
- function nameOf(c){if(c.name)return c.name;var m=master[ed()];return m&&m[c.n+':'+(c.s?1:0)]||''}
+ function edObj(id){return editions.filter(function(x){return x.id===String(id)})[0]}
+ function edName(id){var e=edObj(id);return e?e.label:'第'+id+'弾'}
+ function nameOf(c,e){if(c.name)return c.name;var m=master[e||ed()];return m&&m[c.n+':'+(c.s?1:0)]||''}
+ function imgTag(e,c){return'<span class="im"><img src="./e'+encodeURIComponent(e)+'_'+(c.s?'p':'n')+'_'+c.n+'.webp" alt="" loading="lazy" onerror="this.style.display=\'none\'"></span>'}
+ // カードの行(番号・カード画像・名前)。確認画面・投稿後・自分の投稿の詳細で共通
+ function rowsHtml(e,cards,gaps,withChk){
+  return cards.map(function(c,i){
+   var g=i>0?'<div class="gp2">↓ '+GAPN[gaps[i-1]]+'</div>':'',n=nameOf(c,e);
+   return g+'<div class="cr2"><span class="ix">'+(i+1)+'</span>'+imgTag(e,c)+'<span class="tx">No.'+c.n+(c.s?' ★パラレル':'')+(n?'<small>'+E(n)+'</small>':'')+'</span>'+(withChk&&window.FX?FX.chk():'')+'</div>'}).join('')}
+ function openPanel(h){$('pn').innerHTML=h;$('ovc').classList.add('show');$('pn').scrollTop=0}
+ function closePanel(){$('ovc').classList.remove('show')}
+ function setImp(t){var m=$('imp');m.textContent=t||'';m.style.display=t?'block':'none'}
  async function start(){
   try{var r=await AK.api('POST','/api/auth/check');editions=r.editions;$('who').textContent='投稿者: '+r.user.label}
   catch(e){document.body.insertAdjacentHTML('beforeend','<div class="box" style="margin-top:14px">'+E(e.message)+'</div>');return}
   $('ed').innerHTML=editions.map(function(x){return'<option value="'+x.id+'"'+(x.accepting?'':' disabled')+'>'+E(x.label)+(x.accepting?'':'(受付停止中)')+'</option>'}).join('');
   var pf=null;try{pf=JSON.parse(sessionStorage.getItem('aikatsu_post_prefill')||'null');sessionStorage.removeItem('aikatsu_post_prefill')}catch(e){}
-  if(pf){
-   if(pf.ed&&editions.some(function(x){return x.id===String(pf.ed)}))$('ed').value=String(pf.ed);
-   ['left','right'].forEach(function(s){var a=pf[s]||[];forms[s]={id:null,parent:null,cards:a.slice(0,200),gaps:a.slice(1,200).map(function(){return'u'}),note:pf.name||''}});
-   side=pf.side==='left'?'left':'right';
-   msg('保存データ「'+(pf.name||'')+'」を引き継ぎました。カードの間は「不明」にしてあります。実際に続けて出たものは「すべて連続」で直してから投稿してください。','ok');
-  }
+  if(pf){if(pf.ed&&editions.some(function(x){return x.id===String(pf.ed)&&x.accepting}))$('ed').value=String(pf.ed);applyPrefill(pf)}
   $('app').style.display='';
-  await loadMaster();draw();loadMine();
+  await loadMaster();draw();drawPurpose();loadMine();
  }
- async function loadMaster(){var e=ed();if(master[e]!==undefined)return;master[e]=null;try{var r=await AK.api('GET','/api/cards?edition='+encodeURIComponent(e));var m={};r.cards.forEach(function(c){m[c.n+':'+c.s]=c.name});master[e]=r.cards.length?m:{}}catch(x){master[e]={}}}
+ // 保存データを入力欄に入れる(引き継ぎでも、投稿画面からの呼び出しでも同じ)。カードの間は「連続」で始める
+ function applyPrefill(pf){
+  ['left','right'].forEach(function(s){var a=pf[s]||[];forms[s]={id:null,parent:null,cards:a.slice(0,200),gaps:a.slice(1,200).map(function(){return'c'}),note:pf.name||''}});
+  side=pf.side==='left'?'left':'right';
+  setImp('保存データ「'+(pf.name||'')+'」を読み込みました。カードの間は「連続」にしてあります。実際と違うところだけ、間の指定で直してください。');
+ }
+ async function loadMaster(e){e=e||ed();if(master[e]!==undefined)return;master[e]=null;try{var r=await AK.api('GET','/api/cards?edition='+encodeURIComponent(e));var m={};r.cards.forEach(function(c){m[c.n+':'+c.s]=c.name});master[e]=r.cards.length?m:{}}catch(x){master[e]={}}}
+ function drawPurpose(){var e=edObj(ed()),p=AK.purpose(e);$('purpose').innerHTML='<b>'+E(e?e.label:'')+'の収集目的: '+E(p.title)+'</b>'+E(p.text)}
  function draw(){
   var f=forms[side];
   $('tL').className=side==='left'?'on':'';$('tR').className=side==='right'?'on':'';
@@ -94,6 +127,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   $('cl').innerHTML=h||'<span class="note2">まだカードがありません。</span>';
   $('bulk').style.display=f.cards.length>1?'flex':'none';
   var m=master[ed()];$('hint').textContent=m&&Object.keys(m).length?'この弾のカードデータがあります。番号を入れると名前が出ます。':'この弾のカードデータはまだありません。番号を入力してください(名前は任意)。';
+  $('post').textContent=SIDEN[side]+'シリンダーを投稿';
   $('postBoth').disabled=!(forms.left.cards.length&&forms.right.cards.length);
   $('post').disabled=!f.cards.length;$('draft').disabled=!f.cards.length;
  }
@@ -104,31 +138,70 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
  async function submit(s){var f=forms[s],b=bodyOf(s);
   if(f.id){await AK.api('PUT','/api/submissions/'+f.id,b);await AK.api('POST','/api/submissions/'+f.id+'/submit');return f.id}
   b.status='submitted';var r=await AK.api('POST','/api/submissions',b);return r.id}
+ // 確認画面(カード番号・カード画像・名前)。「投稿する」を押しても閉じず、送信が終わるまで開いたままにする
  function confirmBox(sides){
-  var h='<h2 style="margin:0 0 8px;color:#ee3f8e">投稿の確認</h2><div class="note2">提出すると、あとから変更・削除できません。内容を確認してください。</div>';
+  var e=ed(),h='<h2 class="hd">投稿の確認</h2><div class="note2">'+E(edName(e))+'に提出します。提出すると、あとから内容を変更・削除できません(取り下げの申請はできます)。内容を確認してください。</div>';
   sides.forEach(function(s){var f=forms[s],cnt={c:0,s:0,u:0};f.gaps.forEach(function(g){cnt[g]++});
-   h+='<div class="sr" style="margin-top:10px;display:block"><b>'+SIDEN[s]+'シリンダー '+f.cards.length+'枚</b><div class="note2">'+f.cards.map(function(c){return c.n+(c.s?'★':'')}).join(' → ')+'</div><div class="note2">間: 連続'+cnt.c+' / 飛ばした'+cnt.s+' / 不明'+cnt.u+'</div></div>'});
+   h+='<div class="sr" style="margin-top:10px;display:block"><b>'+SIDEN[s]+'シリンダー '+f.cards.length+'枚</b><div class="note2">間: 連続'+cnt.c+' / 飛ばした'+cnt.s+' / 不明'+cnt.u+'</div><div class="cl2">'+rowsHtml(e,f.cards,f.gaps,false)+'</div></div>'});
   h+='<div class="row2" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="cNo" type="button">戻る</button><button class="btn fill" id="cOk" type="button">投稿する</button></div>';
-  $('pn').innerHTML=h;$('ovc').classList.add('show');
-  return new Promise(function(res){$('cNo').onclick=function(){$('ovc').classList.remove('show');res(false)};$('cOk').onclick=function(){$('ovc').classList.remove('show');res(true)}});
+  openPanel(h);
+  return new Promise(function(res){$('cNo').onclick=function(){closePanel();res(false)};$('cOk').onclick=function(){res(true)}});
+ }
+ // 提出できたあと: 同じ画面で、カードの行にチェックが順に付いていく
+ function showDone(snaps,e,errText){
+  var h='<h2 class="hd">投稿しました</h2><div class="note2">ありがとうございます。提出した内容です。</div>';
+  snaps.forEach(function(x){h+='<div class="sr" style="margin-top:10px;display:block"><b>'+SIDEN[x.side]+'シリンダー '+x.cards.length+'枚</b><div class="cl2">'+rowsHtml(e,x.cards,x.gaps,true)+'</div></div>'});
+  if(errText)h+='<div class="msg show err" style="margin-top:8px">'+E(errText)+'</div>';
+  h+='<div class="row2" style="justify-content:flex-end;margin-top:12px"><button class="btn fill" id="dOk" type="button">閉じる</button></div>';
+  openPanel(h);$('dOk').onclick=closePanel;if(window.FX)FX.checks($('pn'));
  }
  async function doPost(sides){
   msg('');
   for(var i=0;i<sides.length;i++)forms[sides[i]].note=(sides[i]===side?$('note').value:forms[sides[i]].note);
   if(!(await confirmBox(sides)))return;
-  try{for(var k=0;k<sides.length;k++){await submit(sides[k]);forms[sides[k]]=blank()}msg('投稿しました。ありがとうございます!','ok')}
-  catch(e){msg(e.message+((e.code==='unknown_card')?'':''))}
+  var e=ed(),snaps=[],err='',b=window.FX?FX.busy('送信中…'):null;
+  try{
+   for(var k=0;k<sides.length;k++){
+    var s=sides[k],f=forms[s];if(b){b.text(sides.length>1?SIDEN[s]+'シリンダーを送信中…':'送信中…');if(sides.length>1)b.set(k/sides.length)}
+    var snap={side:s,cards:f.cards.slice(),gaps:f.gaps.slice()};
+    try{await submit(s);forms[s]=blank();snaps.push(snap);if(b&&sides.length>1)b.set((k+1)/sides.length)}
+    catch(x){err=SIDEN[s]+'シリンダー: '+x.message;break}
+   }
+  }finally{if(b)b.done()}
+  if(snaps.length){showDone(snaps,e,err);if(window.FX)FX.toast(err?'一部だけ投稿できました':'投稿しました','ok');if(err)msg(err)}
+  else{closePanel();msg(err||'投稿できませんでした')}
   draw();loadMine();
  }
+ var STATE=function(s){return s.status==='draft'?'<span class="badge2 d">下書き</span>':s.wd_invalidated_at?'<span class="badge2 x">無効</span>':s.wd_requested_at?'<span class="badge2 w">取り下げ申請中</span>':'<span class="badge2 s">提出済み</span>'};
+ // 自分の投稿: 弾にかかわらず、下書きも提出済みも全部出す。どの弾のものかを付ける
  async function loadMine(){
-  try{var r=await AK.api('GET','/api/me/submissions?edition='+encodeURIComponent(ed()));
-   $('mine').innerHTML=r.submissions.length?r.submissions.map(function(s){
+  try{var r=await AK.api('GET','/api/me/submissions');mineRows=r.submissions;
+   $('mine').innerHTML=mineRows.length?mineRows.map(function(s,i){
     var d=s.status==='draft';
-    return'<div class="sr"><div class="t">'+SIDEN[s.side]+'シリンダー '+s.card_count+'枚 <span class="badge2 '+(d?'d':'s')+'">'+(d?'下書き':'提出済み')+'</span><small>'+E((s.submitted_at||s.updated_at).slice(0,16))+(s.parent_id?' / 追記':'')+(s.note?' / '+E(s.note):'')+'</small></div>'+
-     (d?'<button type="button" class="btn blue" data-open="'+s.id+'">開く</button><button type="button" class="btn red" data-del="'+s.id+'">削除</button>':'<button type="button" class="btn blue" data-app="'+s.id+'" data-side="'+s.side+'">追記</button>')+'</div>'}).join(''):'<span class="note2">まだ投稿がありません。</span>'}
+    return'<div class="sr"><div class="t"><span class="edtag">'+E(edName(s.edition_id))+'</span>'+SIDEN[s.side]+'シリンダー '+s.card_count+'枚 '+STATE(s)+'<small>'+E((s.submitted_at||s.updated_at).slice(0,16))+(s.parent_id?' / 追記':'')+(s.note?' / '+E(s.note):'')+'</small></div>'+
+     (d?'<button type="button" class="btn blue" data-open="'+s.id+'">開く</button><button type="button" class="btn red" data-del="'+s.id+'">削除</button>'
+       :'<button type="button" class="btn blue" data-view="'+i+'">見る</button>'+(s.wd_invalidated_at?'':'<button type="button" class="btn blue" data-app="'+s.id+'" data-side="'+s.side+'" data-ed="'+s.edition_id+'">追記</button>'))+'</div>'}).join(''):'<span class="note2">まだ投稿がありません。</span>'}
   catch(e){$('mine').innerHTML='<span class="note2">'+E(e.message)+'</span>'}
  }
- $('ed').onchange=async function(){await loadMaster();draw();loadMine()};
+ // 提出済みの投稿を見る(カード画像つき)。取り下げの申請・取り消しもここから
+ async function viewMine(i){
+  var s0=mineRows[i];if(!s0)return;
+  var s=(await AK.api('GET','/api/me/submissions/'+s0.id)).submission;await loadMaster(s.edition_id);
+  var note=s.wd_invalidated_at?'この投稿は、管理者が無効にしました(集計に使われません)。':s.wd_requested_at?'取り下げを申請中です(管理者の確認待ち)。':'';
+  var h='<h2 class="hd">自分の投稿</h2><div class="note2"><span class="edtag">'+E(edName(s.edition_id))+'</span>'+SIDEN[s.side]+'シリンダー / '+s.card_count+'枚 '+STATE(s)+'<br>'+E((s.submitted_at||s.updated_at).slice(0,16))+(s.note?' / '+E(s.note):'')+'</div>'+(note?'<div class="msg show err" style="margin-top:8px">'+note+'</div>':'')+
+   '<div class="sr" style="margin-top:10px;display:block"><div class="cl2">'+rowsHtml(s.edition_id,s.cards,s.gaps,false)+'</div></div>'+
+   '<div class="note2" style="margin-top:8px">提出した投稿は、内容を変更・削除できません。まちがえたときは「取り下げを申請」してください。元のデータは消えませんが、管理者が確認して無効にすると、集計から外れます。</div>'+
+   '<div class="row2" style="justify-content:flex-end;margin-top:12px">'+(s.wd_invalidated_at?'':'<button class="btn '+(s.wd_requested_at?'blue':'red')+'" id="vWd" type="button">'+(s.wd_requested_at?'申請を取り消す':'取り下げを申請')+'</button>')+'<button class="btn" id="vClose" type="button">閉じる</button></div>';
+  openPanel(h);$('vClose').onclick=closePanel;
+  var w=$('vWd');if(w)w.onclick=async function(){
+   try{
+    if(s.wd_requested_at){await FX.run(function(){return AK.api('DELETE','/api/submissions/'+s.id+'/withdraw')},'取り消し中…');FX.toast('申請を取り消しました','ok')}
+    else{var why=prompt('取り下げたい理由があれば入力してください(空のままでも申請できます)','');if(why===null)return;
+     await FX.run(function(){return AK.api('POST','/api/submissions/'+s.id+'/withdraw',{reason:why})},'申請中…');FX.toast('取り下げを申請しました','ok')}
+    closePanel();loadMine()
+   }catch(x){msg(x.message)}};
+ }
+ $('ed').onchange=async function(){await loadMaster();draw();drawPurpose()};
  $('tL').onclick=function(){forms[side].note=$('note').value;side='left';draw()};$('tR').onclick=function(){forms[side].note=$('note').value;side='right';draw()};
  $('star').onclick=function(){star=!star;this.className='btn'+(star?' fill':'')};
  $('add').onclick=function(){
@@ -145,16 +218,30 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
  $('allc').onclick=function(){var f=forms[side];f.gaps=f.gaps.map(function(){return'c'});draw()};
  $('allu').onclick=function(){var f=forms[side];f.gaps=f.gaps.map(function(){return'u'});draw()};
  $('note').oninput=function(){forms[side].note=this.value};
- $('draft').onclick=async function(){msg('');try{await saveDraft(side);msg('下書きを保存しました','ok');loadMine()}catch(e){msg(e.message)}};
+ $('draft').onclick=async function(){msg('');try{await FX.run(function(){return saveDraft(side)},'保存中…');msg('下書きを保存しました','ok');loadMine()}catch(e){msg(e.message)}};
  $('post').onclick=function(){doPost([side])};
  $('postBoth').onclick=function(){doPost(['left','right'])};
+ // 保存データの呼び出し(サーチ画面で保存したもの)
+ $('loadSaved').onclick=function(){
+  var L=AK.savedItems(),h='<h2 class="hd">保存データから読み込む</h2><div class="note2">配列サーチで保存した記録を、ここに読み込みます。カードの間は「連続」で始まります。</div>';
+  if(!L.length)h+='<div class="note2" style="margin-top:10px">保存データがありません。配列サーチの画面で「入力データを保存」を押すと、ここに出ます。</div>';
+  else h+='<div class="sl" style="margin-top:8px">'+L.map(function(it,i){var p=AK.prefillOf(it);return'<div class="sr"><div class="t">'+E(it.name||'(名前なし)')+'<small>'+(p.ed?E(edName(p.ed))+' / ':'')+'左'+p.left.length+'枚・右'+p.right.length+'枚</small></div><button type="button" class="btn blue" data-sv="'+i+'">読み込む</button></div>'}).reverse().join('')+'</div>';
+  h+='<div class="row2" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="svClose" type="button">閉じる</button></div>';
+  openPanel(h);$('svClose').onclick=closePanel;
+  [].forEach.call($('pn').querySelectorAll('[data-sv]'),function(b){b.onclick=async function(){
+   var p=AK.prefillOf(L[+b.dataset.sv]);
+   if((forms.left.cards.length||forms.right.cards.length)&&!confirm('いま入力している内容は、読み込んだ内容に置き換わります。よろしいですか?'))return;
+   if(p.ed&&editions.some(function(x){return x.id===String(p.ed)&&x.accepting}))$('ed').value=String(p.ed);
+   await loadMaster();applyPrefill(p);closePanel();draw();drawPurpose();window.scrollTo({top:0,behavior:'smooth'})}})
+ };
  $('mine').onclick=async function(e){
-  var o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]'),a=e.target.closest('[data-app]');
+  var o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]'),a=e.target.closest('[data-app]'),v=e.target.closest('[data-view]');
   try{
-   if(o){var r=await AK.api('GET','/api/me/submissions/'+o.dataset.open),s=r.submission;
-    $('ed').value=s.edition_id;await loadMaster();side=s.side;forms[s.side]={id:s.id,parent:s.parent_id||null,cards:s.cards,gaps:s.gaps,note:s.note||''};draw();window.scrollTo({top:0,behavior:'smooth'})}
-   else if(d){if(!confirm('この下書きを削除しますか?'))return;await AK.api('DELETE','/api/submissions/'+d.dataset.del);loadMine()}
-   else if(a){side=a.dataset.side;forms[side]={id:null,parent:a.dataset.app,cards:[],gaps:[],note:''};draw();msg('追記する内容を入力してください(新しい投稿として保存されます)','ok');window.scrollTo({top:0,behavior:'smooth'})}
+   if(v)await viewMine(+v.dataset.view);
+   else if(o){var r=await AK.api('GET','/api/me/submissions/'+o.dataset.open),s=r.submission;
+    $('ed').value=s.edition_id;await loadMaster();side=s.side;forms[s.side]={id:s.id,parent:s.parent_id||null,cards:s.cards,gaps:s.gaps,note:s.note||''};setImp('');draw();drawPurpose();window.scrollTo({top:0,behavior:'smooth'})}
+   else if(d){if(!confirm('この下書きを削除しますか?'))return;await AK.api('DELETE','/api/submissions/'+d.dataset.del);msg('下書きを削除しました','ok');loadMine()}
+   else if(a){$('ed').value=a.dataset.ed;await loadMaster();side=a.dataset.side;forms[side]={id:null,parent:a.dataset.app,cards:[],gaps:[],note:''};setImp('');draw();drawPurpose();msg('追記する内容を入力してください(新しい投稿として保存されます)','ok');window.scrollTo({top:0,behavior:'smooth'})}
   }catch(x){msg(x.message)}
  };
  start();

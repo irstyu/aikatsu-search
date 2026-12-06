@@ -142,6 +142,22 @@ async function checkMaster(env, editionId, cards) {
 }
 const rowOut = r => r && ({ ...r, cards: r.cards !== undefined ? JSON.parse(r.cards) : undefined, gaps: r.gaps !== undefined ? JSON.parse(r.gaps) : undefined });
 
+// 取り下げ・無効化の表(migrations/0003)。まだ作っていない間も、他の機能が止まらないようにする
+let wdState = { ok: null, at: 0 };
+async function hasWd(env) {
+  if (wdState.ok === true || (wdState.ok === false && Date.now() - wdState.at < 30000)) return wdState.ok;
+  try { await env.DB.prepare('SELECT 1 FROM withdrawals LIMIT 1').first(); wdState = { ok: true, at: Date.now() }; }
+  catch (e) { wdState = { ok: false, at: Date.now() }; }
+  return wdState.ok;
+}
+async function wdMap(env) {
+  const m = new Map();
+  if (!(await hasWd(env))) return m;
+  const rows = (await env.DB.prepare('SELECT submission_id,requested_at,reason,invalidated_at FROM withdrawals').all()).results || [];
+  rows.forEach(r => m.set(r.submission_id, r));
+  return m;
+}
+const withWd = (r, m) => r && ({ ...r, wd_requested_at: (m.get(r.id) || {}).requested_at || null, wd_reason: (m.get(r.id) || {}).reason || null, wd_invalidated_at: (m.get(r.id) || {}).invalidated_at || null });
 async function countSubmittedToday(env, userId) {
   const r = await env.DB.prepare("SELECT COUNT(*) AS c FROM submissions WHERE user_id=? AND status='submitted' AND submitted_at >= datetime('now','-1 day')").bind(userId).first();
   return r.c;
@@ -167,22 +183,25 @@ async function userRoutes(request, env, path, method, url) {
   }
   if (path === '/api/stats' && method === 'GET') {
     if (!statsCache.data || Date.now() - statsCache.at > 60000) {
-      const rows = (await env.DB.prepare("SELECT edition_id, side, COUNT(*) AS c FROM submissions WHERE status='submitted' GROUP BY edition_id, side").all()).results;
-      statsCache = { at: Date.now(), data: rows };
+      const ex = (await hasWd(env)) ? " AND id NOT IN (SELECT submission_id FROM withdrawals WHERE invalidated_at IS NOT NULL)" : '';
+      const rows = (await env.DB.prepare("SELECT edition_id, side, COUNT(*) AS c FROM submissions WHERE status='submitted'" + ex + " GROUP BY edition_id, side").all()).results;
+      const eds = (await env.DB.prepare('SELECT id,label,status,accepting FROM editions ORDER BY CAST(id AS INTEGER)').all()).results;
+      statsCache = { at: Date.now(), data: rows, editions: eds };
     }
-    return json({ ok: true, stats: statsCache.data });
+    return json({ ok: true, stats: statsCache.data, editions: statsCache.editions });
   }
   if (path === '/api/me/submissions' && method === 'GET') {
     const ed = url.searchParams.get('edition');
     const q = 'SELECT id,edition_id,side,status,parent_id,card_count,note,created_at,updated_at,submitted_at FROM submissions WHERE user_id=?' + (ed ? ' AND edition_id=?' : '') + ' ORDER BY updated_at DESC LIMIT 100';
     const rows = (await (ed ? env.DB.prepare(q).bind(user.id, String(ed)) : env.DB.prepare(q).bind(user.id)).all()).results;
-    return json({ ok: true, submissions: rows });
+    const wm = await wdMap(env);
+    return json({ ok: true, submissions: rows.map(r => withWd(r, wm)) });
   }
   let m = path.match(/^\/api\/me\/submissions\/([\w-]+)$/);
   if (m && method === 'GET') {
     const r = await env.DB.prepare('SELECT * FROM submissions WHERE id=? AND user_id=?').bind(m[1], user.id).first();
     if (!r) fail(404, 'not_found', '見つかりません');
-    return json({ ok: true, submission: rowOut(r) });
+    return json({ ok: true, submission: withWd(rowOut(r), await wdMap(env)) });
   }
   if (path === '/api/submissions' && method === 'POST') {
     const b = await readJson(request);
@@ -232,6 +251,26 @@ async function userRoutes(request, env, path, method, url) {
     await env.DB.prepare("UPDATE submissions SET status='submitted',submitted_at=datetime('now'),updated_at=datetime('now') WHERE id=? AND status='draft'").bind(cur.id).run();
     return json({ ok: true, id: cur.id, status: 'submitted' });
   }
+  // 取り下げ申請(提出済みの投稿だけ。元のデータは消さず、管理者が無効化すると集計から外れる)
+  m = path.match(/^\/api\/submissions\/([\w-]+)\/withdraw$/);
+  if (m && (method === 'POST' || method === 'DELETE')) {
+    if (!(await hasWd(env))) fail(503, 'migration_needed', '取り下げの準備がまだ済んでいません(管理者の設定待ちです)');
+    const cur = await env.DB.prepare('SELECT id,status FROM submissions WHERE id=? AND user_id=?').bind(m[1], user.id).first();
+    if (!cur) fail(404, 'not_found', '見つかりません');
+    if (cur.status !== 'submitted') fail(409, 'not_submitted', '取り下げ申請は、提出済みの投稿だけできます(下書きは削除できます)');
+    const w = await env.DB.prepare('SELECT requested_at,invalidated_at FROM withdrawals WHERE submission_id=?').bind(cur.id).first();
+    if (method === 'POST') {
+      if (w && w.invalidated_at) fail(409, 'already_invalid', 'この投稿は、すでに無効になっています');
+      const b = await readJson(request).catch(() => ({}));
+      const reason = b && b.reason ? String(b.reason).trim().slice(0, 200) : null;
+      if (w) await env.DB.prepare("UPDATE withdrawals SET requested_at=COALESCE(requested_at,datetime('now')),reason=COALESCE(?,reason) WHERE submission_id=?").bind(reason, cur.id).run();
+      else await env.DB.prepare("INSERT INTO withdrawals (submission_id,requested_at,reason) VALUES (?,datetime('now'),?)").bind(cur.id, reason).run();
+      return json({ ok: true, id: cur.id, requested: true });
+    }
+    if (w && w.invalidated_at) fail(409, 'already_invalid', 'この投稿は、すでに無効になっています');
+    await env.DB.prepare('DELETE FROM withdrawals WHERE submission_id=? AND invalidated_at IS NULL').bind(cur.id).run();
+    return json({ ok: true, id: cur.id, requested: false });
+  }
   fail(404, 'not_found', 'そのAPIはありません');
 }
 
@@ -262,7 +301,13 @@ async function adminRoutes(request, env, path, method, url) {
     const p = url.searchParams, where = [], args = [];
     if (p.get('edition')) { where.push('s.edition_id=?'); args.push(p.get('edition')); }
     if (p.get('side') === 'left' || p.get('side') === 'right') { where.push('s.side=?'); args.push(p.get('side')); }
-    if (p.get('status') === 'draft' || p.get('status') === 'submitted') { where.push('s.status=?'); args.push(p.get('status')); }
+    where.push("s.status='submitted'"); // 他人の下書きは、管理画面では扱わない
+    const wdm = await wdMap(env), wf = p.get('wd'); // wd=requested(取り下げ申請中) / invalid(無効) / valid(有効)
+    if (wf === 'requested' || wf === 'invalid' || wf === 'valid') {
+      const ids = [...wdm.values()].filter(x => wf === 'requested' ? (x.requested_at && !x.invalidated_at) : x.invalidated_at).map(x => x.submission_id);
+      if (wf === 'valid') { if (ids.length) { where.push('s.id NOT IN (' + ids.map(() => '?').join(',') + ')'); args.push(...ids); } }
+      else if (ids.length) { where.push('s.id IN (' + ids.map(() => '?').join(',') + ')'); args.push(...ids); } else where.push('0');
+    }
     if (p.get('user')) { where.push('s.user_id=?'); args.push(p.get('user')); }
     if (/^\d{1,3}$/.test(p.get('card') || '')) { where.push('s.cards LIKE ?'); args.push('%"n":' + p.get('card') + ',"s":%'); }
     if (p.get('from')) { where.push('s.created_at >= ?'); args.push(p.get('from')); }
@@ -272,13 +317,28 @@ async function adminRoutes(request, env, path, method, url) {
     const total = (await env.DB.prepare(`SELECT COUNT(*) AS c FROM submissions s ${w}`).bind(...args).first()).c;
     const rows = (await env.DB.prepare(`SELECT s.id,s.user_id,u.label AS user_label,s.edition_id,s.side,s.status,s.parent_id,s.cards,s.gaps,s.card_count,s.note,s.created_at,s.updated_at,s.submitted_at
       FROM submissions s JOIN users u ON u.id=s.user_id ${w} ORDER BY s.created_at DESC LIMIT ? OFFSET ?`).bind(...args, limit, offset).all()).results;
-    return json({ ok: true, total, limit, offset, submissions: rows.map(rowOut) });
+    return json({ ok: true, total, limit, offset, submissions: rows.map(r => withWd(rowOut(r), wdm)) });
   }
   m = path.match(/^\/api\/admin\/submissions\/([\w-]+)$/);
   if (m && method === 'GET') {
     const r = await env.DB.prepare('SELECT s.*,u.label AS user_label FROM submissions s JOIN users u ON u.id=s.user_id WHERE s.id=?').bind(m[1]).first();
     if (!r) fail(404, 'not_found', '見つかりません');
-    return json({ ok: true, submission: rowOut(r) });
+    return json({ ok: true, submission: withWd(rowOut(r), await wdMap(env)) });
+  }
+  // 無効化 / 有効に戻す(投稿そのものは書き換えない。無効の投稿は集計から外れる)
+  m = path.match(/^\/api\/admin\/submissions\/([\w-]+)\/invalidate$/);
+  if (m && method === 'POST') {
+    if (!(await hasWd(env))) fail(503, 'migration_needed', '無効化の準備がまだ済んでいません(migrations/0003_withdrawals.sql を実行してください)');
+    const b = await readJson(request), on = b.invalid !== false;
+    const s0 = await env.DB.prepare("SELECT id FROM submissions WHERE id=? AND status='submitted'").bind(m[1]).first();
+    if (!s0) fail(404, 'not_found', '提出済みの投稿が見つかりません');
+    if (on) {
+      const w = await env.DB.prepare('SELECT submission_id FROM withdrawals WHERE submission_id=?').bind(s0.id).first();
+      if (w) await env.DB.prepare("UPDATE withdrawals SET invalidated_at=datetime('now') WHERE submission_id=?").bind(s0.id).run();
+      else await env.DB.prepare("INSERT INTO withdrawals (submission_id,invalidated_at) VALUES (?,datetime('now'))").bind(s0.id).run();
+    } else await env.DB.prepare('UPDATE withdrawals SET invalidated_at=NULL WHERE submission_id=?').bind(s0.id).run();
+    statsCache = { at: 0, data: null };
+    return json({ ok: true, id: s0.id, invalid: on });
   }
   m = path.match(/^\/api\/admin\/editions\/(\d{1,3})$/);
   if (m && method === 'PUT') {
@@ -324,7 +384,8 @@ async function adminRoutes(request, env, path, method, url) {
   }
   if (path === '/api/admin/export' && method === 'GET') {
     const ed = url.searchParams.get('edition');
-    const subs = (await (ed ? env.DB.prepare('SELECT * FROM submissions WHERE edition_id=? ORDER BY created_at').bind(String(ed)) : env.DB.prepare('SELECT * FROM submissions ORDER BY created_at')).all()).results.map(rowOut);
+    const wm = await wdMap(env);
+    const subs = (await (ed ? env.DB.prepare("SELECT * FROM submissions WHERE status='submitted' AND edition_id=? ORDER BY created_at").bind(String(ed)) : env.DB.prepare("SELECT * FROM submissions WHERE status='submitted' ORDER BY created_at")).all()).results.map(r => withWd(rowOut(r), wm));
     const users = (await env.DB.prepare('SELECT id,label,created_at,revoked_at FROM users ORDER BY created_at').all()).results;
     const editions = (await env.DB.prepare('SELECT * FROM editions ORDER BY CAST(id AS INTEGER)').all()).results;
     return json({ ok: true, exported_at: new Date().toISOString(), edition: ed || 'all', editions, users, submissions: subs }, 200,

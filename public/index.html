@@ -243,7 +243,6 @@ body{background-color:#fff6fa!important;background-image:url("data:image/svg+xml
 <button class="allbtn" onclick="showAllArrays()">全配列表</button>
 <button id="rightTab" class="tab active" onclick="switchSide('right')"><span class="circle">右</span>シリンダー</button>
 </div>
-<button type="button" class="parq-btn" data-open="全配列のパラレル早見を見る▾" data-close="パラレル早見をたたむ▴" onclick="toggleColl(this)">全配列のパラレル早見を見る▾</button><div class="coll"><div class="colli"><div id="parQuickBody" class="parquick"></div></div></div>
 <div class="resulttitle" id="histTitle"><h2>入力したカード</h2></div>
 <div class="history">
 <div class="historytop hhead"><div class="hleft"><div class="legendin"><span class="badge par">PR★</span><span class="badge pr">PR</span><span class="badge er">ER</span><span class="badge r">R</span><span class="badge n">N</span></div></div><div class="sidebox"><strong id="sideTitle">右シリンダー</strong></div></div>
@@ -251,9 +250,7 @@ body{background-color:#fff6fa!important;background-image:url("data:image/svg+xml
 <div class="historytop hacts"><span id="inputCount">0枚入力済み</span><div class="actions"><button class="ghost undo" onclick="undo()">1つ戻す</button><button class="ghost clr" onclick="clearCurrent()">クリア</button></div></div>
 <div id="historyChips" class="chips"></div>
 </div>
-<div class="view-header-actions" style="margin-top: 15px;">
-  <button class="btn-action save" onclick="saveCurrentHistory()"> 入力中の配列を保存</button>
-</div>
+<div class="savebar"><button type="button" id="saveAllBtn" class="savebtn" onclick="saveCurrentHistory()"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="#fff"/><path d="M8 3v5h7V3" fill="#ffd3e5"/><rect x="7" y="13" width="10" height="7" rx="1" fill="#ffd3e5"/></svg><span>入力データを保存</span></button><div class="savecap">左右の入力を、まとめて保存します</div></div>
 <div style="margin-top: 20px;">
   <div class="resulttitle"><h2>保存データ</h2><button class="mini danger" type="button" onclick="deleteAllHistories()">一括削除</button></div>
   <div class="starlegend"><span class="slitem"><span class="slbadge on">★</span>=パラレルがまだ出ていない(残っている)</span><span class="slitem"><span class="slbadge">☆</span>=パラレルが出た</span><small>入力内容から自動で判定します。名前の左の★/☆をタップすると手で切り替えられます(手で切り替えた記録は自動判定で変わりません)</small></div>
@@ -383,7 +380,6 @@ function toggleColl(b){const c=b.nextElementSibling;if(!c)return;const o=c.class
 function rareLineHtml(r){const optHtml=r.slot.options.map(o=>{const img=getCardImagePath(o.id,o.star);const imgTag=img?cbox(img,o,'thumb'):'';return `<div class="rare-opt">${imgTag}<span>${o.star?'PR★ ':''}${o.id}:${esc(o.name)}</span></div>`}).join('');return `<div class="rareline rarity-${r.slot.rarity}"><span class="distance">あと${r.distance}枚</span>${badge(r.slot.rarity)}<div class="optname-container">${optHtml||'カード名未記載'}</div></div>`}
 function jumpToParallel(){if(!currentActiveArray)return;const sl=arrays[currentActiveArray],idx=[];sl.forEach((s,i)=>{if(s.rarity==='PAR')idx.push(i)});if(!idx.length)return;let t=idx.find(i=>i>currentActiveSlotIndex);if(t===undefined)t=idx[0];const el=document.getElementById('slot-'+t);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}}
 function jumpPar(no,last){viewArrayDetail(no,last);setTimeout(jumpToParallel,500)}
-function parQuick(){const b=document.getElementById('parQuickBody');if(!b)return;b.innerHTML=Object.keys(arrays).map(n=>{const p=parInfo(arrays[n]);return p?`<div class="pqrow"><span class="pqslot"><b>${p.n}</b>枠目</span><span class="pqname"><span class="pqno">No.${n}</span> PR★${esc(p.name)}${p.more?'<small>ほか'+p.more+'種</small>':''}</span></div>`:''}).join('')}
 
 // ---- 部分一致: 入力と同じ長さの窓を、配列上で1枠ずつずらして(100枠→1枠の周回も含む)、位置ごとに一致した枚数で評価する ----
 // 入力は1つのシリンダーから連続で出たカードの並びなので、「連続した並びのなかの一部が登録外のカードに入れ替わっている」ものを拾う
@@ -518,7 +514,7 @@ function itemStar(item){
 function saveCurrentHistory() {
   const L=histories.left, R=histories.right;
   if (L.length===0 && R.length===0) {
-    alert('保存するカードが入力されていません。');
+    if(window.FX)FX.toast('保存するカードが入力されていません','err');else alert('保存するカードが入力されていません。');
     return;
   }
   const d=new Date(), sr=(window.sessRaw?sessRaw():{shop:'',unit:'',label:''});
@@ -528,9 +524,9 @@ function saveCurrentHistory() {
   const name = prompt('保存する名前を入力してください(自動で付けた名前を変えられます。★=パラレルがまだ ☆=パラレルが出た。左右とも保存されます)', defName);
   if (!name) return;
   const saved = readSaved();
-  saved.push({ name: name, side: currentSide, data: cloneArr(histories[currentSide]), left: cloneArr(L), right: cloneArr(R), star: star, starAuto: true, sv: 2, sess: sr.label, shop: sr.shop, unit: sr.unit });
+  saved.push({ name: name, side: currentSide, data: cloneArr(histories[currentSide]), left: cloneArr(L), right: cloneArr(R), star: star, starAuto: true, sv: 2, sess: sr.label, shop: sr.shop, unit: sr.unit, ed: (document.getElementById('editionSelect')?document.getElementById('editionSelect').value:'1') });
   writeSaved(saved);
-  alert('保存しました！');
+  if(window.FX)FX.toast('保存しました','ok');else alert('保存しました！');
   renderSavedList();
 }
 
@@ -599,7 +595,6 @@ function renderSavedList() {
         <div class="meta">${meta}${item.ed?' / 第'+item.ed+'弾':''}</div>
       </div>
       <div class="saved-item-actions">
-        <button class="btn-action load" onclick="addSavedToDb(${idx})">追加</button>
         <button class="btn-action load" onclick="loadHistory(${idx})">読込</button>
         <button class="btn-action delete" onclick="deleteHistory(${idx})">削除</button>
       </div>
@@ -626,18 +621,6 @@ function deleteAllHistories() {
   localStorage.removeItem(STORAGE_KEY);
   renderSavedList();
 }
-
-function addSavedToDb(idx) {
-  const item = readSaved()[idx];
-  if (!item) return;
-  const e = item.ed || ($('editionSelect') ? $('editionSelect').value : '1') || '1';
-  const sd = itemSides(item), rs = [];
-  if (sd.left.length) rs.push(window.sendObsData ? sendObsData('left', sd.left, e) : '');
-  if (sd.right.length) rs.push(window.sendObsData ? sendObsData('right', sd.right, e) : '');
-  const r = rs.length && rs.every(x=>x==='locked') ? 'locked' : (rs.length && rs.every(x=>x==='dup') ? 'dup' : 'ok');
-  alert(r==='locked' ? '第'+e+'弾は配列が確定済みのため、配列データには追加しません。' : r==='dup' ? '同じ並びはすでに配列データに追加済みです。' : '配列データに追加しました(推定)。');
-}
-
 
 // === スクロール・ナビゲーション機能 ===
 function scrollToTop() {
@@ -755,6 +738,8 @@ render();
 var b=window.backToSearch;window.backToSearch=function(){var r=b.apply(this,arguments);var p=y;requestAnimationFrame(function(){window.scrollTo(0,p);setTimeout(function(){window.scrollTo(0,p)},60)});return r};
 })();
 </script>
+<script src="nav.js"></script>
+<script src="fx.js"></script>
 <script src="app.js"></script>
 <script src="db.js"></script>
 <script src="ui2.js"></script>

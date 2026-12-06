@@ -477,3 +477,32 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 .starlegend .slitem{display:block}
 /* v41: 順番一致の「間が大きい候補」の折りたたみボタン */
 .restbtn.farbtn{margin:8px 0 12px;background:#fff7d6;border-color:#ecc95c;color:#6b4e00}
+
+/* ===== 便A: トースト・リング・チェック(fx.js) ===== */
+.fxtoasts{position:fixed;left:0;right:0;top:0;z-index:3200;display:flex;justify-content:center;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0}
+.fxtoast{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:420px;width:100%;box-sizing:border-box;padding:12px 16px;background:#fff;color:#573647;border:2.5px solid #ee3f8e;border-radius:16px;box-shadow:0 0 0 3px #fff,0 8px 20px rgba(238,63,142,.28);font-weight:800;font-size:14px;line-height:1.45;transform:translateY(-140%);opacity:0;transition:transform .32s cubic-bezier(.2,.9,.3,1.1),opacity .28s}
+.fxtoast.in{transform:translateY(0);opacity:1}.fxtoast.out{transform:translateY(-140%);opacity:0}
+.fxtoast.ok{border-color:#2fa563}.fxtoast.err{border-color:#d9453b;color:#8a2a22}
+.fxtoast .fxi{flex:none;display:flex}.fxtoast .fxm{flex:1;min-width:0;word-break:break-word}
+.fxbusy{position:fixed;inset:0;z-index:3100;display:flex;align-items:center;justify-content:center;background:rgba(255,246,250,.72);opacity:0;pointer-events:none;transition:opacity .22s}
+.fxbusy.show{opacity:1;pointer-events:auto}
+.fxbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 26px;background:#fff;border:2.5px solid #ee3f8e;border-radius:20px;box-shadow:0 0 0 3px #fff,0 10px 26px rgba(238,63,142,.25);min-width:150px}
+.fxbt{font-weight:800;font-size:14px;color:#573647}
+.fxring{display:block;transform:rotate(-90deg)}
+.fxring circle{fill:none;stroke-width:5}
+.fxring .fxtrk{stroke:#ffd3e5}.fxring .fxarc{stroke:#ee3f8e;stroke-linecap:round}
+.fxring:not(.det){animation:fxspin 1s linear infinite}
+.fxring.det .fxarc{transition:stroke-dashoffset .35s ease}
+@keyframes fxspin{to{transform:rotate(270deg)}}
+.fxchk{flex:none;display:block}
+.fxchk .fxcc{fill:#fff;stroke:#f8a5c9;stroke-width:1.6;transition:fill .2s,stroke .2s;transition-delay:var(--d,0ms)}
+.fxchk .fxcp{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .28s ease;transition-delay:calc(var(--d,0ms) + 90ms)}
+.fxchk.on .fxcc{fill:#2fa563;stroke:#2fa563}.fxchk.on .fxcp{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){.fxtoast,.fxbusy{transition:none}.fxchk .fxcc,.fxchk .fxcp{transition:none}}
+
+/* ===== 便A: 保存ボタン(入力データを保存。見出しの位置に単独・横幅いっぱい) ===== */
+.savebar{margin:20px 0 6px}
+.savebtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;padding:15px 12px;border:3px solid #fff;border-radius:16px;background:#fe76b6;color:#fff;font-family:var(--hfont,inherit);font-size:1.15rem;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 0 3px #ee2b8f,0 6px 14px rgba(238,43,143,.28);transition:transform .15s,box-shadow .15s}
+.savebtn:active{transform:translateY(2px);box-shadow:0 0 0 3px #ee2b8f,0 2px 6px rgba(238,43,143,.28)}
+.savebtn svg{flex:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
+.savecap{margin-top:9px;text-align:center;font-size:.78rem;color:#573647;font-weight:700}
