@@ -357,7 +357,7 @@ body #menuBtn.open{border:3px solid #fff!important;box-shadow:0 0 0 2px #ee3f8e,
 #sessOv .srow{display:flex;justify-content:flex-end;margin-top:12px}
 /* パラレル情報(配列候補) */
 .parline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}
-.parbadge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.76rem;font-weight:800;white-space:nowrap}
+.parbadge{display:inline-flex;align-items:center;padding:5px 12px;border-radius:99px;font-size:.76rem;font-weight:800;white-space:nowrap;line-height:1.25}
 .parbadge.done{background:#dff3e4;color:#1f7a45;border:1.5px solid #8fd0a2}
 .parbadge.todo{background:#ffe7c2;color:#9a5a00;border:1.5px solid #f0b95a}
 .parname{flex:1;min-width:0;font-size:.82rem;font-weight:700;color:#ee3f8e;word-break:break-all}
