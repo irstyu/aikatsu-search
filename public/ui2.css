@@ -183,7 +183,7 @@ body.hide-images .cbox{display:none!important}
 .topfloat{right:12px!important;box-shadow:0 4px 14px rgba(238,63,142,.18)!important}
 
 /* 指摘14/15/21: 配列データベースのマス目は、背景色で状態を区別(確認済み/推定/不明/未登録)。文字だけでも読める */
-#dbGrid .dbc{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:5px 2px 6px;min-height:72px;border:1.5px solid #f8a5c9;opacity:1;background:#fff}
+#dbGrid .dbc{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding:4px 2px 5px;min-height:56px;border:1.5px solid #f8a5c9;opacity:1;background:#fff}
 #dbGrid .dbc b{font-size:15px;line-height:1.1}
 #dbGrid .dbc .rr{display:inline-block;min-width:26px;padding:0 6px;border-radius:99px;font-size:10px;font-weight:800;line-height:16px;background:#eef0f6}
 #dbGrid .dbc .rr:empty{display:none}
