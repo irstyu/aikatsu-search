@@ -189,12 +189,13 @@ body.hide-images .cbox{display:none!important}
 #dbGrid .dbc .rr:empty{display:none}
 #dbGrid .dbc.r-R .rr{background:#e9f1fb}
 #dbGrid .dbc.r-PR .rr{background:#e0b020}#dbGrid .dbc.r-ER .rr{background:#3fb2d4}#dbGrid .dbc.r-PAR .rr{background:#ee3f8e}
-#dbGrid .dbc .stl{font-size:10px;font-weight:800;line-height:1.2;letter-spacing:0}
+#dbGrid .dbc.r-N{background:#f4f4f6}.dbc.r-R{background:#e9f1fb}
+.dbc .stl{font-size:10px;font-weight:800;line-height:1.2;letter-spacing:0}
 #dbGrid .dbc small{display:block;font-size:9.5px;color:#ee3f8e!important;opacity:.8;line-height:1.1}
-#dbGrid .dbc.st-confirmed,.stc.st-confirmed{background:#dff3e4;border-color:#8fd0a2}
-#dbGrid .dbc.st-estimated,.stc.st-estimated{background:#fff2c7;border:1.5px solid #ecc85a}
-#dbGrid .dbc.st-unknown,.stc.st-unknown{background:#dce9f8;border-color:#93b6e0}
-#dbGrid .dbc.st-none,.stc.st-none{background:#fff;border:1.5px dashed #f0a9c8}
+#dbGrid .stc.st-confirmed{background:#dff3e4;border-color:#8fd0a2}
+#dbGrid .stc.st-estimated{background:#fff2c7;border:1.5px solid #ecc85a}
+#dbGrid .stc.st-unknown{background:#dce9f8;border-color:#93b6e0}
+#dbGrid .stc.st-none{background:#fff;border:1.5px dashed #f0a9c8}
 .stcount{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .stc{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:800;color:#ee3f8e;border:1.5px solid transparent}
 .stc.st-confirmed{border-color:#8fd0a2}.stc.st-unknown{border-color:#93b6e0}
