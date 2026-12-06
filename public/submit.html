@@ -39,6 +39,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 .edtag{display:inline-block;padding:1px 8px;border-radius:99px;background:#f3e9ff;color:#6a3fa0;font-size:.72rem;font-weight:800;margin-right:6px}
 .badge2.w{background:#ffe9d6;color:#9a4a00}.badge2.x{background:#ffe9e7;color:#b3261e}
 .cl2{margin-top:6px}.cr2{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #ffd3e5}
+.crow .im{flex:none;width:34px;height:48px;border-radius:5px;background:#fbe9f2;overflow:hidden;display:flex;align-items:center;justify-content:center}.crow .im img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .cr2 .im{flex:none;width:34px;height:48px;border-radius:5px;background:#fbe9f2;overflow:hidden;display:flex;align-items:center;justify-content:center}.cr2 .im img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .cr2 .tx{flex:1;min-width:0;font-weight:700;font-size:.85rem;word-break:break-all}.cr2 .tx small{display:block;color:#70778c;font-weight:600}
 .cr2 .ix{flex:none;width:24px;text-align:right;font-weight:900;color:#ee3f8e;font-size:.8rem}
@@ -123,7 +124,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   var h='';
   f.cards.forEach(function(c,i){
    if(i>0)h+='<div class="gap"><select data-g="'+(i-1)+'">'+['c','s','u'].map(function(g){return'<option value="'+g+'"'+(f.gaps[i-1]===g?' selected':'')+'>↓ '+GAPN[g]+'</option>'}).join('')+'</select></div>';
-   var n=nameOf(c);h+='<div class="crow"><span class="no">'+(i+1)+'</span><span class="nm">No.'+c.n+(n?'<small>'+E(n)+'</small>':'')+'</span>'+(c.s?'<span class="st">★パラレル</span>':'')+'<button type="button" class="x" data-x="'+i+'">×</button></div>'});
+   var n=nameOf(c);h+='<div class="crow"><span class="no">'+(i+1)+'</span>'+imgTag(ed(),c)+'<span class="nm">No.'+c.n+(n?'<small>'+E(n)+'</small>':'')+'</span>'+(c.s?'<span class="st">★パラレル</span>':'')+'<button type="button" class="x" data-x="'+i+'">×</button></div>'});
   $('cl').innerHTML=h||'<span class="note2">まだカードがありません。</span>';
   $('bulk').style.display=f.cards.length>1?'flex':'none';
   var m=master[ed()];$('hint').textContent=m&&Object.keys(m).length?'この弾のカードデータがあります。番号を入れると名前が出ます。':'この弾のカードデータはまだありません。番号を入力してください(名前は任意)。';
