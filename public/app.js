@@ -178,15 +178,18 @@ var ti=window.toggleImages;window.toggleImages=function(){
  var pt=document.createElement('div');pt.id='pageTitle';if(hd)hd.parentNode.insertBefore(pt,hd.nextSibling);
  var mb=document.createElement('button');mb.id='menuBtn';mb.type='button';mb.innerHTML='<span class="bars"></span><span>MENU</span>';document.body.appendChild(mb);
  var mo=document.createElement('div');mo.id='menuOv';
- mo.innerHTML='<button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuClose" type="button">×</button><div class="menupanel"><nav><a href="./#search" data-go="search">配列サーチ</a><a href="./#arrays" data-go="arrays">配列詳細</a><a href="./#db" data-go="db">配列データ</a><a href="cards.html" data-go="cards">カードリスト</a><a href="collect.html" data-go="page">データ収集状況</a><a href="updates.html" data-go="page">更新履歴</a></nav><div class="menuset"><button id="menuUpd" type="button" class="mini">最新版に更新</button></div></div>';
+ mo.innerHTML='<button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuClose" type="button">×</button><div class="menupanel"><nav></nav><div class="menuset"><button id="menuUpd" type="button" class="mini">最新版に更新</button></div></div>';
  document.body.appendChild(mo);
+ // メニュー項目は nav.js(SITE_NAV)から作る(全ページ共通の定義)。開くたびに作り直すので、管理者キーの保存状態もその場で反映される
+ function fillNav(){var nv=mo.querySelector('nav');if(!nv)return;nv.innerHTML=window.SITE_NAV?SITE_NAV.html():'<a href="./#search" data-go="search">配列サーチ</a><a href="./#arrays" data-go="arrays">配列詳細</a><a href="./#db" data-go="db">配列データ</a><a href="cards.html" data-go="cards">カードリスト</a><a href="collect.html" data-go="page">データ収集状況</a><a href="submit.html" data-go="page">データ投稿</a><a href="updates.html" data-go="page">更新履歴</a>'}
+ fillNav();
  function contOn(){return true}
- function setMenu(on){mo.classList.toggle('show',on);mb.classList.toggle('open',on);mb.innerHTML=on?'<span class="x">×</span>':'<span class="bars"></span><span>MENU</span>'}
+ function setMenu(on){if(on)fillNav();mo.classList.toggle('show',on);mb.classList.toggle('open',on);mb.innerHTML=on?'<span class="x">×</span>':'<span class="bars"></span><span>MENU</span>'}
  mb.onclick=function(){setMenu(!mo.classList.contains('show'))};
- [].forEach.call(mo.querySelectorAll('nav a'),function(l){l.onclick=function(e){var g=l.dataset.go,dv=$('dbView');if(g==='cards'||g==='page')return;e.preventDefault();setMenu(false);
+ mo.querySelector('nav').addEventListener('click',function(e){var l=e.target.closest('a');if(!l)return;var g=l.dataset.go,dv=$('dbView');if(g==='cards'||g==='page')return;e.preventDefault();setMenu(false);
   if(g==='db'){if(window.dbShow)dbShow(true)}
   else if(g==='arrays'){if(dv&&dv.classList.contains('active')&&window.dbShow)dbShow(false);showAllArrays()}
-  else{if(dv&&dv.classList.contains('active')&&window.dbShow)dbShow(false);else backToSearch()}}});
+  else{if(dv&&dv.classList.contains('active')&&window.dbShow)dbShow(false);else backToSearch()}});
  $('menuUpd').onclick=function(){if(!confirm('最新版に更新しますか?(入力中の内容や配列データは消えません)'))return;(async function(){try{var rs=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rs.length;i++)await rs[i].unregister();var ks=await caches.keys();for(var j=0;j<ks.length;j++)await caches.delete(ks[j])}catch(e){}location.reload()})()};
  var bk=document.createElement('button');bk.id='backFloat';bk.type='button';bk.innerHTML='<i class="chev l"></i><span>BACK</span>';document.body.appendChild(bk);
  bk.onclick=function(){var d=$('dbView');if(d&&d.classList.contains('active')&&window.dbShow)window.dbShow(false);else backToSearch()};
