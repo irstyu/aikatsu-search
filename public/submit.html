@@ -48,7 +48,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 #ovc{position:fixed;inset:0;z-index:1500;background:rgba(255,246,250,.97);display:none;align-items:center;justify-content:center;padding:16px}#ovc.show{display:flex}
 #ovc .pn{width:100%;max-width:420px;max-height:88vh;overflow:auto;background:#fff;border:2px solid #ee3f8e;border-radius:18px;padding:16px}
 
-</style><style>html{background:#fff0f6}body{opacity:0;transition:opacity .18s ease}body.ld{opacity:1}.inrow{grid-template-columns:76px 1fr}.card2 .inrow input.num{width:100%}</style><script>document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('ld')});setTimeout(function(){if(document.body)document.body.classList.add('ld')},2200);</script></head><body class="sub"><button id="homeFloat" type="button" title="配列サーチへ" onclick="location.href='./'"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuBtn" type="button"><span class="bars"></span><span>MENU</span></button><div id="menuOv"><button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><div class="menupanel"><nav><script src="nav.js"></script></nav></div></div><header class="top"><div class="topin"><div class="brand" id="brandTop" title="配列サーチへ"><div class="mark">A!</div><div><strong>アイカツ！アンコール</strong><small>配列サーチ・カード配列データ収集</small></div></div></div></header>
+</style><style>html{background:#fff0f6}body{opacity:0;transition:opacity .18s ease}body.ld{opacity:1}.inrow{grid-template-columns:76px 1fr}.card2 .inrow input.num{width:100%}.badge2{white-space:nowrap;display:inline-block}.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}#parent{background:#fff3f8;border:1.5px solid #f8a5c9;border-radius:10px;padding:8px 10px;font-weight:700}#postBoth{background:linear-gradient(180deg,#ff6fae,#ee2b8f);box-shadow:0 4px 12px rgba(238,43,143,.4);font-size:1.06rem;font-weight:900;padding:14px 8px}</style><script>document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('ld')});setTimeout(function(){if(document.body)document.body.classList.add('ld')},2200);</script></head><body class="sub"><button id="homeFloat" type="button" title="配列サーチへ" onclick="location.href='./'"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuBtn" type="button"><span class="bars"></span><span>MENU</span></button><div id="menuOv"><button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><div class="menupanel"><nav><script src="nav.js"></script></nav></div></div><header class="top"><div class="topin"><div class="brand" id="brandTop" title="配列サーチへ"><div class="mark">A!</div><div><strong>アイカツ！アンコール</strong><small>配列サーチ・カード配列データ収集</small></div></div></div></header>
 <h1>データ投稿</h1>
 
 <div class="wrap" id="app" style="display:none">
@@ -80,7 +80,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 (function(){
  var $=function(i){return document.getElementById(i)},E=AK.esc;
  var SIDEN={left:'左',right:'右'},GAPN={c:'連続',s:'飛ばした',u:'不明'};
- var editions=[],master={},side='right',star=false,forms={left:blank(),right:blank()},mineRows=[];
+ var editions=[],master={},side='right',star=false,forms={left:blank(),right:blank()},mineRows=[],minePage=0;
  function blank(){return{id:null,parent:null,cards:[],gaps:[],note:''}}
  // 成功は画面の上のトースト、失敗はトーストと画面内の両方で知らせる
  function msg(t,k){var m=$('msg');if(t&&k==='ok'){m.textContent='';m.className='msg';if(window.FX)FX.toast(t,'ok');return}
@@ -130,7 +130,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   var m=master[ed()];$('hint').textContent=m&&Object.keys(m).length?'この弾のカードデータがあります。番号を入れると名前が出ます。':'この弾のカードデータはまだありません。番号を入力してください(名前は任意)。';
   $('post').textContent=SIDEN[side]+'シリンダーを投稿';
   $('postBoth').disabled=!(forms.left.cards.length&&forms.right.cards.length);
-  $('post').disabled=!f.cards.length;$('draft').disabled=!f.cards.length;
+  $('post').disabled=!f.cards.length;$('draft').disabled=!(forms.left.cards.length||forms.right.cards.length);
  }
  function bodyOf(s){var f=forms[s];return{edition:ed(),side:s,cards:f.cards.map(function(c){var o={n:c.n,s:c.s?1:0};if(c.name)o.name=c.name;return o}),gaps:f.gaps.slice(),note:f.note||undefined,parent_id:f.parent||undefined}}
  async function saveDraft(s){var f=forms[s],b=bodyOf(s);b.status='draft';
@@ -176,14 +176,16 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
  var STATE=function(s){return s.status==='draft'?'<span class="badge2 d">下書き</span>':s.wd_invalidated_at?'<span class="badge2 x">無効</span>':s.wd_requested_at?'<span class="badge2 w">取り下げ申請中</span>':'<span class="badge2 s">提出済み</span>'};
  // 自分の投稿: 弾にかかわらず、下書きも提出済みも全部出す。どの弾のものかを付ける
  async function loadMine(){
-  try{var r=await AK.api('GET','/api/me/submissions');mineRows=r.submissions;
-   $('mine').innerHTML=mineRows.length?mineRows.map(function(s,i){
+  try{var r=await AK.api('GET','/api/me/submissions');mineRows=r.submissions;var tp=Math.ceil(mineRows.length/10);if(minePage>tp-1)minePage=Math.max(0,tp-1);renderMine()}
+  catch(e){$('mine').innerHTML='<span class="note2">'+E(e.message)+'</span>'}
+ }
+ function pagerHtml(){var tp=Math.ceil(mineRows.length/10);if(tp<=1)return'';return'<div class="pager"><button type="button" class="btn blue" data-pg="-1"'+(minePage<=0?' disabled':'')+'>前へ</button><span>'+(minePage+1)+' / '+tp+'ページ</span><button type="button" class="btn blue" data-pg="1"'+(minePage>=tp-1?' disabled':'')+'>次へ</button></div>'}
+ function renderMine(){
+   $('mine').innerHTML=mineRows.length?mineRows.slice(minePage*10,minePage*10+10).map(function(s,pi){var i=minePage*10+pi;
     var d=s.status==='draft';
     return'<div class="sr"><div class="t"><span class="edtag">'+E(edName(s.edition_id))+'</span>'+SIDEN[s.side]+'シリンダー '+s.card_count+'枚 '+STATE(s)+'<small>'+E((s.submitted_at||s.updated_at).slice(0,16))+(s.parent_id?' / 追記':'')+(s.note?' / '+E(s.note):'')+'</small></div>'+
      (d?'<button type="button" class="btn blue" data-open="'+s.id+'">開く</button><button type="button" class="btn red" data-del="'+s.id+'">削除</button>'
-       :'<button type="button" class="btn blue" data-view="'+i+'">見る</button>'+(s.wd_invalidated_at?'':'<button type="button" class="btn blue" data-app="'+s.id+'" data-side="'+s.side+'" data-ed="'+s.edition_id+'">追記</button>'))+'</div>'}).join(''):'<span class="note2">まだ投稿がありません。</span>'}
-  catch(e){$('mine').innerHTML='<span class="note2">'+E(e.message)+'</span>'}
- }
+       :'<button type="button" class="btn blue" data-view="'+i+'">見る</button>'+(s.wd_invalidated_at?'':'<button type="button" class="btn blue" data-app="'+s.id+'" data-side="'+s.side+'" data-ed="'+s.edition_id+'">追記</button>'))+'</div>'}).join('')+pagerHtml():'<span class="note2">まだ投稿がありません。</span>'}
  // 提出済みの投稿を見る(カード画像つき)。取り下げの申請・取り消しもここから
  async function viewMine(i){
   var s0=mineRows[i];if(!s0)return;
@@ -219,7 +221,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
  $('allc').onclick=function(){var f=forms[side];f.gaps=f.gaps.map(function(){return'c'});draw()};
  $('allu').onclick=function(){var f=forms[side];f.gaps=f.gaps.map(function(){return'u'});draw()};
  $('note').oninput=function(){forms[side].note=this.value};
- $('draft').onclick=async function(){msg('');try{await FX.run(function(){return saveDraft(side)},'保存中…');msg('下書きを保存しました','ok');loadMine()}catch(e){msg(e.message)}};
+ $('draft').onclick=async function(){msg('');try{await FX.run(async function(){var ss=['left','right'].filter(function(x){return forms[x].cards.length});for(var k=0;k<ss.length;k++)await saveDraft(ss[k])},'保存中…');msg('下書きを保存しました','ok');loadMine()}catch(e){msg(e.message)}};
  $('post').onclick=function(){doPost([side])};
  $('postBoth').onclick=function(){doPost(['left','right'])};
  // 保存データの呼び出し(サーチ画面で保存したもの)
@@ -236,7 +238,8 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
    await loadMaster();applyPrefill(p);closePanel();draw();drawPurpose();window.scrollTo({top:0,behavior:'smooth'})}})
  };
  $('mine').onclick=async function(e){
-  var o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]'),a=e.target.closest('[data-app]'),v=e.target.closest('[data-view]');
+  var o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]'),a=e.target.closest('[data-app]'),v=e.target.closest('[data-view]'),pg=e.target.closest('[data-pg]');
+   if(pg){if(!pg.disabled){minePage+=+pg.dataset.pg;renderMine()}return}
   try{
    if(v)await viewMine(+v.dataset.view);
    else if(o){var r=await AK.api('GET','/api/me/submissions/'+o.dataset.open),s=r.submission;

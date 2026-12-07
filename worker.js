@@ -178,7 +178,7 @@ async function userRoutes(request, env, path, method, url) {
   }
   if (path === '/api/cards' && method === 'GET') {
     const ed = url.searchParams.get('edition');
-    const rows = (await env.DB.prepare('SELECT card_no,star,name,rarity,type,landscape FROM cards WHERE edition_id=? ORDER BY card_no,star').bind(String(ed)).all()).results;
+    const rows = (await env.DB.prepare('SELECT card_no AS n,star AS s,name,rarity,type,landscape FROM cards WHERE edition_id=? ORDER BY card_no,star').bind(String(ed)).all()).results;
     return json({ ok: true, edition: ed, cards: rows });
   }
   if (path === '/api/stats' && method === 'GET') {
