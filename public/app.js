@@ -20,7 +20,7 @@ var st=document.createElement('style');st.textContent=
 '#backFloat{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:#e85b91;color:#fff;border:0;box-shadow:0 6px 16px rgba(232,91,145,.45);z-index:150;display:none;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:12px;letter-spacing:.03em;padding:0}#backFloat .chev{width:9px;height:9px;margin-left:4px}'+
 '.mini{padding:6px 12px;font-size:13px;border:1px solid #d9dde8;background:#fff;border-radius:12px;color:#573647;font-weight:700}.mini.on{background:#e85b91;border-color:#e85b91;color:#fff}'+
 'body.hide-sug-img .sugimg{display:none}.sugimg{width:34px;height:auto;border-radius:5px;margin-right:8px;vertical-align:middle}'+
-'#entryBox .cs{display:block;width:100%}#manualBox{background:#fff;border:1px solid #e6e9f1;border-radius:14px;padding:10px;margin-bottom:10px}#manualBox .mrow{display:flex;gap:8px;margin-top:8px}#manualBox .mrow:first-child{margin-top:0}#manualBox input,#manualBox select{flex:1;min-width:0;font-size:16px;padding:11px;border:1px solid #d9dde8;border-radius:10px;background:#fff}#manualBox input.n3{flex:none;width:76px}#manualBox .cs{flex:1;min-width:0}#manualBox .addbtn{flex:none;padding:0 18px}'+
+'#entryBox .cs{display:block;width:100%}.manualBox{background:#fff;border:1px solid #e6e9f1;border-radius:14px;padding:10px;margin-bottom:10px}.manualBox .mrow{display:flex;gap:8px;margin-top:8px}.manualBox .mrow:first-child{margin-top:0}.manualBox input,.manualBox select{flex:1;min-width:0;font-size:16px;padding:11px;border:1px solid #d9dde8;border-radius:10px;background:#fff}.manualBox input.n3{flex:none;width:76px}.manualBox .cs{flex:1;min-width:0}.manualBox .addbtn{flex:none;padding:0 18px}'+
 '#pageTitle{display:block;width:max-content;max-width:88%;margin:20px auto 8px;padding:10px 28px;border:3px solid #ee3f8e;border-radius:18px;background:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px #f8a5c9;font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;font-size:1.2rem;color:#573647;letter-spacing:.12em;text-align:center}'+
 '#menuBtn{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;border:3px solid #fff;background:#ec3f8c;color:#fff;box-shadow:0 0 0 3px #f06aa4,0 6px 14px rgba(232,63,140,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-size:9.5px;font-weight:800;letter-spacing:.05em;gap:3px}#menuBtn .bars{display:block;width:20px;height:3px;border-radius:2px;background:#fff;box-shadow:0 -6px 0 #fff,0 6px 0 #fff;margin:5px 0 3px}'+
 '#menuOv{position:fixed;inset:0;z-index:600;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;background-image:radial-gradient(circle at 20% 15%,#ffe0ee 0,transparent 40%),radial-gradient(circle at 85% 85%,#e9dcff 0,transparent 40%)}#menuOv.show{display:flex;animation:fadeIn .25s ease}#menuOv nav{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}'+
@@ -52,11 +52,11 @@ window.searchCards=function(q){var s=String(q).trim(),se=$('editionSelect'),e=se
  if(!s)return[];
  if(/^\d+$/.test(s))return cards.filter(function(c){return String(c.id).indexOf(s)===0}).slice(0,40);
  var n=norm(s);return cards.filter(function(c){return norm(c.name).indexOf(n)>=0}).slice(0,20)};
-var as0=window.addSelected;window.addSelected=function(){var q=$('cardSearch').value.trim();
- if(q&&!selected){var open=window.dbIsLocked?!dbIsLocked(($('editionSelect')||{}).value||'1'):false;
-  if(!open){if(/^\d+$/.test(q)){var ex=cards.filter(function(c){return String(c.id)===q});if(ex.length)selected=ex.filter(function(c){return!c.star})[0]||ex[0]}
-   else{var nm=window.searchCards(q).filter(function(c){return norm(c.name)===norm(q)});if(nm.length)selected=nm.filter(function(c){return!c.star})[0]||nm[0]}}}
- return as0.apply(this,arguments)};
+var as0=window.addSelected;window.addSelected=function(side){side=side||currentSide;var q=$('cardSearch-'+side).value.trim();
+ if(q&&!sel[side]){var open=window.dbIsLocked?!dbIsLocked(($('editionSelect')||{}).value||'1'):false;
+  if(!open){if(/^\d+$/.test(q)){var ex=cards.filter(function(c){return String(c.id)===q});if(ex.length)sel[side]=ex.filter(function(c){return!c.star})[0]||ex[0]}
+   else{var nm=window.searchCards(q).filter(function(c){return norm(c.name)===norm(q)});if(nm.length)sel[side]=nm.filter(function(c){return!c.star})[0]||nm[0]}}}
+ return as0.call(this,side)};
 ['deleteHistory','deleteAllHistories','renameHistory'].forEach(function(n){var f=window[n];if(!f)return;window[n]=function(){var y=window.scrollY,v=f.apply(this,arguments);window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y)});return v}});
 
 // ===== タイトル: タップで最新版に更新 =====
@@ -169,12 +169,12 @@ var ti=window.toggleImages;window.toggleImages=function(){
  document.body.classList.toggle('hide-sug-img',get(KS)==='0');
  function sl(){if(sb){var on=!document.body.classList.contains('hide-sug-img');sb.textContent='候補画像 '+(on?'ON':'OFF');sb.classList.toggle('on',on)}}
  if(sb){sb.onclick=function(){var h=document.body.classList.toggle('hide-sug-img');set(KS,h?'0':'1');sl()};sl()}
- var box=$('suggestions');
- if(box&&window.MutationObserver){new MutationObserver(function(){var items=box.querySelectorAll('.suggestion'),m=window.currentMatches||[];
-  [].forEach.call(items,function(el,i){if(el.dataset.img)return;el.dataset.img='1';var c=m[i];if(!c)return;var first=el.querySelector('span');if(!first)return;
-   if(c.name===''){first.innerHTML='<b>'+c.id+'</b>'}
-   else{var p=window.getCardImagePath?getCardImagePath(c.id,c.star):'';if(p){var im=document.createElement('img');im.className='sugimg';im.src=p;im.loading='lazy';first.insertBefore(im,first.firstChild)}}})
- }).observe(box,{childList:true})}
+ ['left','right'].forEach(function(side){var box=$('suggestions-'+side);
+  if(box&&window.MutationObserver){new MutationObserver(function(){var items=box.querySelectorAll('.suggestion'),m=(window.currentMatches||{})[side]||[];
+   [].forEach.call(items,function(el,i){if(el.dataset.img)return;el.dataset.img='1';var c=m[i];if(!c)return;var first=el.querySelector('span');if(!first)return;
+    if(c.name===''){first.innerHTML='<b>'+c.id+'</b>'}
+    else{var p=window.getCardImagePath?getCardImagePath(c.id,c.star):'';if(p){var im=document.createElement('img');im.className='sugimg';im.src=p;im.loading='lazy';first.insertBefore(im,first.firstChild)}}})
+  }).observe(box,{childList:true})}});
 })();
 
 // ===== MENU・ページ見出し・BACK・配列の続き =====
@@ -229,19 +229,21 @@ var ti=window.toggleImages;window.toggleImages=function(){
 })();
 
 // ===== 確定していない弾の入力方式 =====
-(function(){var sx=document.querySelector('.searchbox'),sg=$('suggestions');if(!sx||!sx.parentNode)return;
+(function(){var ip=$('inpair');if(!ip||!ip.parentNode)return;
  var hint=document.createElement('div');hint.className='hint';
  var ex=(typeof cards!=='undefined'?cards.filter(function(c){return c.id===24})[0]:null);hint.textContent='例: 24  '+(ex?ex.name:'');
- sx.parentNode.insertBefore(hint,sx.nextSibling);
  var box=document.createElement('div');box.id='entryBox';box.style.display='none';
- box.innerHTML='<label class="fl">入力方式を選択 ※カードリストがない場合のみ</label><select id="entryMode"><option value="num">カード番号を入力</option><option value="manual">カード番号・カード名・レアリティを入力</option></select>'+
- '<div id="manualBox" style="display:none"><div class="mrow"><input id="ma1" class="n3" inputmode="numeric" maxlength="3" placeholder="番号"><input id="ma2" placeholder="カード名(不明なら空欄)"></div><div class="mrow"><select id="ma3"><option value="PR">PR(プレミアムレア)</option><option value="ER">ER(アンコールレア)</option><option value="R">R(レア)</option><option value="N">N(ノーマル)</option><option value="PAR">PR★(パラレル)</option></select><select id="ma4"><option value="">タイプ(任意)</option><option value="cute">キュート</option><option value="cool">クール</option><option value="sexy">セクシー</option><option value="pop">ポップ</option></select><button type="button" id="maAdd" class="addbtn">追加</button></div></div>';
- sx.parentNode.insertBefore(box,sx);
+ box.innerHTML='<label class="fl">入力方式を選択 ※カードリストがない場合のみ</label><select id="entryMode"><option value="num">カード番号を入力</option><option value="manual">カード番号・カード名・レアリティを入力</option></select>';
+ ip.parentNode.insertBefore(box,ip);ip.parentNode.insertBefore(hint,ip);
+ // カード名などを手で入れる欄は、左右の入力欄それぞれに付ける
+ function manual(side){return '<div id="manualBox-'+side+'" class="manualBox" style="display:none"><div class="mrow"><input id="ma1-'+side+'" class="n3" inputmode="numeric" maxlength="3" placeholder="番号"><input id="ma2-'+side+'" placeholder="カード名(不明なら空欄)"></div><div class="mrow"><select id="ma3-'+side+'"><option value="PR">PR(プレミアムレア)</option><option value="ER">ER(アンコールレア)</option><option value="R">R(レア)</option><option value="N">N(ノーマル)</option><option value="PAR">PR★(パラレル)</option></select><select id="ma4-'+side+'"><option value="">タイプ(任意)</option><option value="cute">キュート</option><option value="cool">クール</option><option value="sexy">セクシー</option><option value="pop">ポップ</option></select><button type="button" id="maAdd-'+side+'" class="addbtn">追加</button></div></div>'}
+ ['left','right'].forEach(function(side){var sx=$('pane-'+side).querySelector('.searchbox');sx.insertAdjacentHTML('beforebegin',manual(side));
+  $('maAdd-'+side).onclick=function(){var n=parseInt($('ma1-'+side).value,10);if(!(n>0)){alert('カード番号を入力してください。');return}
+   histories[side].push({id:n,name:$('ma2-'+side).value.trim(),rarity:$('ma3-'+side).value,type:$('ma4-'+side).value});$('ma1-'+side).value='';$('ma2-'+side).value='';currentSide=side;render()}});
  function sync(){var se=$('editionSelect'),e=se?se.value:'1',open=window.dbIsLocked?!dbIsLocked(e):false,man=open&&$('entryMode').value==='manual';
-  box.style.display=open?'block':'none';$('manualBox').style.display=man?'block':'none';sx.style.display=man?'none':'';hint.style.display=open?'none':'';if(man&&sg)sg.classList.remove('show')}
+  box.style.display=open?'block':'none';hint.style.display=open?'none':'';
+  ['left','right'].forEach(function(side){$('manualBox-'+side).style.display=man?'block':'none';$('pane-'+side).querySelector('.searchbox').style.display=man?'none':'';var sg=$('suggestions-'+side);if(man&&sg)sg.classList.remove('show')})}
  $('entryMode').addEventListener('change',sync);
- $('maAdd').onclick=function(){var n=parseInt($('ma1').value,10);if(!(n>0)){alert('カード番号を入力してください。');return}
-  histories[currentSide].push({id:n,name:$('ma2').value.trim(),rarity:$('ma3').value,type:$('ma4').value});$('ma1').value='';$('ma2').value='';render()};
  var se=$('editionSelect');if(se)se.addEventListener('change',sync);setTimeout(sync,0)})();
 
 // ===== すべての選択欄を「下に一覧が開く」方式に統一 =====

@@ -237,20 +237,27 @@ body{background-color:#fff6fa!important;background-image:url("data:image/svg+xml
 <section id="searchView" class="view active">
 <div class="hero"><div class="eyebrow">CARD ARRAY FINDER</div><h1>次のレアカードを見つけよう。</h1><p>出たカードを順番に入力すると、左右それぞれの配列候補を絞り込めます。集まった記録で、確認できる配列がどんどん増えます。</p></div>
 <div id="sessBar" class="sessbar"></div>
-<div class="edition"><label for="editionSelect">弾を選択</label><select id="editionSelect"><option value="1">第1弾</option><option value="2" disabled>第2弾(データ追加待ち)</option></select><button id="sugImgBtn" class="mini" type="button" style="margin-left:auto">候補画像 ON</button></div><div class="searchbox"><input id="cardSearch" autocomplete="off" placeholder="番号・カード名で検索"><button class="addbtn" onclick="addSelected()">追加</button></div>
-<div id="suggestions" class="suggestions"></div>
-<div class="switchrow">
-<button id="leftTab" class="tab" onclick="switchSide('left')"><span class="circle">左</span>シリンダー</button>
-<button class="allbtn" onclick="showAllArrays()">全配列表</button>
-<button id="rightTab" class="tab active" onclick="switchSide('right')"><span class="circle">右</span>シリンダー</button>
-</div>
+<div class="edition"><label for="editionSelect">弾を選択</label><select id="editionSelect"><option value="1">第1弾</option><option value="2" disabled>第2弾(データ追加待ち)</option></select><button id="sugImgBtn" class="mini" type="button" style="margin-left:auto">候補画像 ON</button></div>
 <div class="resulttitle" id="histTitle"><h2>入力したカード</h2></div>
-<div class="history">
-<div class="historytop hhead"><div class="hleft"><div class="legendin"><span class="badge par">PR★</span><span class="badge pr">PR</span><span class="badge er">ER</span><span class="badge r">R</span><span class="badge n">N</span></div></div><div class="sidebox"><strong id="sideTitle">右シリンダー</strong></div></div>
+<div class="legendin inlegend"><span class="badge par">PR★</span><span class="badge pr">PR</span><span class="badge er">ER</span><span class="badge r">R</span><span class="badge n">N</span></div>
 <div id="loadedName" class="loadedname"></div>
-<div class="historytop hacts"><span id="inputCount">0枚入力済み</span><div class="actions"><button class="ghost undo" onclick="undo()">1つ戻す</button><button class="ghost clr" onclick="clearCurrent()">クリア</button></div></div>
-<div id="historyChips" class="chips"></div>
+<div class="inpair" id="inpair">
+<div class="history inpane" id="pane-left" data-side="left">
+<div class="inhead"><div class="sidebox"><strong class="sideTitle"><span class="circle">左</span>シリンダー</strong></div><span class="actag">候補を表示中</span></div>
+<div class="searchbox"><input id="cardSearch-left" autocomplete="off" placeholder="番号・カード名で検索"><button class="addbtn" type="button" onclick="addSelected('left')">追加</button></div>
+<div id="suggestions-left" class="suggestions"></div>
+<div id="chips-left" class="chips"></div>
+<div class="historytop hacts"><span class="inputCount" id="inputCount-left">0枚入力済み</span><div class="actions"><button class="ghost undo" type="button" onclick="undo('left')">1つ戻す</button><button class="ghost clr" type="button" onclick="clearCurrent('left')">クリア</button></div></div>
 </div>
+<div class="history inpane" id="pane-right" data-side="right">
+<div class="inhead"><div class="sidebox"><strong class="sideTitle"><span class="circle">右</span>シリンダー</strong></div><span class="actag">候補を表示中</span></div>
+<div class="searchbox"><input id="cardSearch-right" autocomplete="off" placeholder="番号・カード名で検索"><button class="addbtn" type="button" onclick="addSelected('right')">追加</button></div>
+<div id="suggestions-right" class="suggestions"></div>
+<div id="chips-right" class="chips"></div>
+<div class="historytop hacts"><span class="inputCount" id="inputCount-right">0枚入力済み</span><div class="actions"><button class="ghost undo" type="button" onclick="undo('right')">1つ戻す</button><button class="ghost clr" type="button" onclick="clearCurrent('right')">クリア</button></div></div>
+</div>
+</div>
+<div class="switchrow one"><button class="allbtn" type="button" onclick="showAllArrays()">全配列表</button></div>
 <div class="savebar"><button type="button" id="saveAllBtn" class="savebtn" onclick="saveCurrentHistory()"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="#fff"/><path d="M8 3v5h7V3" fill="#ffd3e5"/><rect x="7" y="13" width="10" height="7" rx="1" fill="#ffd3e5"/></svg><span>入力データを保存</span></button><div class="savecap">左右の入力を、まとめて保存します</div></div>
 <div style="margin-top: 20px;">
   <div class="resulttitle"><h2>保存データ</h2><button class="mini danger" type="button" onclick="deleteAllHistories()">一括削除</button></div>
@@ -258,7 +265,7 @@ body{background-color:#fff6fa!important;background-image:url("data:image/svg+xml
   <div id="savedListContainer" class="saved-data-list"></div>
 </div>
 
-<div class="resulttitle"><h2>配列候補</h2><div style="display:flex;align-items:center;gap:10px"><button id="resImgBtn" class="mini on" type="button">画像 ON</button><span id="candidateCount">入力待ち</span></div></div>
+<div class="resulttitle"><h2>配列候補</h2><div style="display:flex;align-items:center;gap:10px"><button id="resImgBtn" class="mini on" type="button">画像 ON</button><span id="candSide"></span><span id="candidateCount">入力待ち</span></div></div>
 <div id="results" class="empty">カードを入力すると、候補配列と次の高レア枠を表示します。</div>
 <div class="note">・連続一致を最優先で表示します。<br>・間に未入力カードがある場合も、順番が合えば候補に残します。<br>・複数のカード名がある枠は、1枠のランダム候補として判定します。</div>
 </section>
@@ -297,7 +304,8 @@ const arrays= {"1":[{"n":1,"rarity":"N","options":[{"id":24,"star":false,"name":
 if(typeof CARD_INFO!=='undefined'){Object.values(arrays).forEach(sl=>sl.forEach(s=>{if(s.rarity==='N'&&s.options.length&&s.options.every(o=>!o.star&&CARD_INFO.rarityR.includes(o.id)))s.rarity='R'}))}
 
 const histories={left:[],right:[]};
-let currentSide='right';
+let currentSide='right'; // 最後に触った側(候補・保存の対象)。切替操作はなく、入力欄に触れると自動で移る
+const SIDES=['left','right'],SIDE_NAME={left:'左',right:'右'};
 let currentActiveArray = null;
 let currentActiveSlotIndex = -1;
 
@@ -337,31 +345,42 @@ function toggleImages() {
 }
 
 function searchCards(q){q=q.trim().toLowerCase();if(!q)return[];return cards.filter(c=>String(c.id)===q||c.name.toLowerCase().includes(q)||String(c.id).includes(q)).slice(0,12)}
-let selected=null;
-function updateSuggestions(){
- const q=$('cardSearch').value, found=searchCards(q), box=$('suggestions');
- selected=found.length===1?found[0]:null;
+const sel={left:null,right:null};
+window.currentMatches={left:[],right:[]};
+function updateSuggestions(side){
+ side=side||currentSide;
+ const q=$('cardSearch-'+side).value, found=searchCards(q), box=$('suggestions-'+side);
+ sel[side]=found.length===1?found[0]:null;
  if(!q.trim()||!found.length){box.classList.remove('show');box.innerHTML='';return}
- box.innerHTML=found.map((c,i)=>`<button class="suggestion" onclick="chooseCard(${i})"><span><b>${c.id}</b>:${esc(c.name)}</span><span>${badge(rarOf[c.id+'|'+c.name+'|'+(c.star?1:0)]||c.rarity)}</span></button>`).join('');
+ box.innerHTML=found.map((c,i)=>`<button class="suggestion" onclick="chooseCard('${side}',${i})"><span><b>${c.id}</b>:${esc(c.name)}</span><span>${badge(rarOf[c.id+'|'+c.name+'|'+(c.star?1:0)]||c.rarity)}</span></button>`).join('');
  box.classList.add('show');
- window.currentMatches=found;
+ window.currentMatches[side]=found;
 }
-function chooseCard(i){selected=window.currentMatches[i];$('cardSearch').value=selected.id+':'+selected.name+(selected.star?' PR★':'');$('suggestions').classList.remove('show')}
-function addSelected(){
- const q=$('cardSearch').value.trim();
+function chooseCard(side,i){const c=window.currentMatches[side][i];if(!c)return;sel[side]=c;$('cardSearch-'+side).value=c.id+':'+c.name+(c.star?' PR★':'');$('suggestions-'+side).classList.remove('show')}
+function addSelected(side){
+ side=side||currentSide;
+ const inp=$('cardSearch-'+side),q=inp.value.trim();
  if(!q)return;
- let c=selected;
- if(!c){const found=searchCards(q);if(found.length===1)c=found[0];else if(found.length>1){updateSuggestions();return}}
+ let c=sel[side];
+ if(!c){const found=searchCards(q);if(found.length===1)c=found[0];else if(found.length>1){updateSuggestions(side);return}}
  if(!c){alert('カード番号か名前を確認してね。');return}
- histories[currentSide].push({id:c.id,name:c.name,star:!!c.star});
- $('cardSearch').value='';selected=null;$('suggestions').classList.remove('show');render();
+ histories[side].push({id:c.id,name:c.name,star:!!c.star});
+ inp.value='';sel[side]=null;$('suggestions-'+side).classList.remove('show');currentSide=side;render();
 }
-$('cardSearch').addEventListener('input',updateSuggestions);
-$('cardSearch').addEventListener('keydown',e=>{if(e.key==='Enter')addSelected()});
-function switchSide(side){currentSide=side;$('leftTab').classList.toggle('active',side==='left');$('rightTab').classList.toggle('active',side==='right');render()}
-function undo(){histories[currentSide].pop();render()}
-function removeCard(i){histories[currentSide].splice(i,1);render()}
-function clearCurrent(){if(histories[currentSide].length&&!confirm('この側の入力履歴をすべて消す？'))return;histories[currentSide]=[];render()}
+// 左右どちらの入力欄も、常に入力できる。欄に触れた側が「候補を表示する側」になる(切替の操作は要らない)
+function activateSide(side){if(currentSide===side)return;currentSide=side;render()}
+SIDES.forEach(side=>{
+ const inp=$('cardSearch-'+side),pn=$('pane-'+side);
+ inp.addEventListener('input',()=>updateSuggestions(side));
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')addSelected(side)});
+ pn.addEventListener('focusin',()=>activateSide(side));
+ pn.addEventListener('click',()=>activateSide(side));
+});
+// 読み込み・セッション切替など、プログラムから側を指定するとき用
+function switchSide(side){currentSide=side==='left'?'left':'right';render()}
+function undo(side){side=side||currentSide;histories[side].pop();currentSide=side;render()}
+function removeCard(i,side){side=side||currentSide;histories[side].splice(i,1);currentSide=side;render()}
+function clearCurrent(side){side=side||currentSide;if(histories[side].length&&!confirm('この側の入力履歴をすべて消す？'))return;histories[side]=[];currentSide=side;render()}
 function matchSlot(slot,card){return slot.options.some(o=>o.id===card.id&&o.name===card.name)}
 function bestMatch(slots,input){
  if(!input.length)return null;
@@ -456,9 +475,18 @@ function sectionHtml(cls,title,list,hist,extra,note,far){
   return `<div class="sect sect-${cls}"><div class="secthead"><h3>${title}</h3><span class="sectcnt">${list.length+far.length}件</span>${extra||''}</div>${note?`<div class="sectnote">${note}</div>`:''}${list.map(x=>cardResultHtml(x,hist)).join('')}${none}${farHtml}</div>`;
 }
 
+const chipCache={};
+function renderChips(side){
+ const hist=histories[side];
+ $('inputCount-'+side).textContent=hist.length+'枚入力済み';
+ const html=hist.map((c,i)=>{const rr=c.star?'PAR':(rarOf[c.id+'|'+c.name+'|0']||c.rarity||'');return `<span class="chip"><span class="cn">${i+1}</span><span class="cname">${c.id}${c.name?':'+esc(c.name):''}</span>${rr?badge(rr):''}<button type="button" onclick="removeCard(${i},'${side}')">×</button></span>`}).join('')||'<span class="note">まだカードが入力されていません。</span>';
+ // 中身が変わらないときは作り直さない(タップ中のボタンが消えないように)
+ if(chipCache[side]!==html){chipCache[side]=html;$('chips-'+side).innerHTML=html}
+}
 function render(){
- const hist=histories[currentSide];$('sideTitle').textContent=currentSide==='right'?'右シリンダー':'左シリンダー';$('inputCount').textContent=hist.length+'枚入力済み';
- $('historyChips').innerHTML=hist.map((c,i)=>{const rr=c.star?'PAR':(rarOf[c.id+'|'+c.name+'|0']||c.rarity||'');return `<span class="chip"><span class="cn">${i+1}</span><span class="cname">${c.id}${c.name?':'+esc(c.name):''}</span>${rr?badge(rr):''}<button onclick="removeCard(${i})">×</button></span>`}).join('')||'<span class="note">まだカードが入力されていません。</span>';
+ SIDES.forEach(renderChips);
+ SIDES.forEach(s=>$('pane-'+s).classList.toggle('active',s===currentSide));
+ const hist=histories[currentSide];$('candSide').textContent=SIDE_NAME[currentSide]+'シリンダー';
  if(!hist.length){$('candidateCount').textContent='入力待ち';$('results').className='empty';$('results').textContent='カードを入力すると、候補配列と次の高レア枠を表示します。';return}
  const th=partTh(), c=classify(hist,th), total=c.cont.length+c.ord.length+c.part.length;
  $('candidateCount').textContent=total+'件';
