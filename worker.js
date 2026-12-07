@@ -329,9 +329,15 @@ async function adminRoutes(request, env, path, method, url) {
   // 管理者による完全削除(テスト投稿の掃除用。投稿者側からは消せない)
   m = path.match(/^\/api\/admin\/submissions\/([\w-]+)$/);
   if (m && method === 'DELETE') {
-    await env.DB.prepare('DELETE FROM withdrawals WHERE submission_id=?').bind(m[1]).run();
-    const r = await env.DB.prepare('DELETE FROM submissions WHERE id=?').bind(m[1]).run();
-    if (!r.meta || !r.meta.changes) fail(404, 'not_found', '見つかりません');
+    // 提出済みは sub_no_delete トリガーで削除禁止が原則。管理者の明示操作の時だけ一時的に外し、必ず戻す
+    await env.DB.prepare('DROP TRIGGER IF EXISTS sub_no_delete').run();
+    try {
+      await env.DB.prepare('DELETE FROM withdrawals WHERE submission_id=?').bind(m[1]).run();
+      const r = await env.DB.prepare('DELETE FROM submissions WHERE id=?').bind(m[1]).run();
+      if (!r.meta || !r.meta.changes) fail(404, 'not_found', '見つかりません');
+    } finally {
+      await env.DB.prepare("CREATE TRIGGER IF NOT EXISTS sub_no_delete BEFORE DELETE ON submissions WHEN OLD.status='submitted' BEGIN SELECT RAISE(ABORT,'submitted is immutable'); END").run();
+    }
     return json({ ok: true });
   }
   // 無効化 / 有効に戻す(投稿そのものは書き換えない。無効の投稿は集計から外れる)
