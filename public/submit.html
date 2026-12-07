@@ -71,7 +71,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   <div class="acts"><button id="post" type="button" class="btn fill">投稿</button><button id="postBoth" type="button" class="btn fill">左右とも投稿</button><button id="draft" type="button" class="btn blue full">下書き保存</button></div>
   <div class="note2">間の指定:<br>「連続」= 前のカードの次に出た<br>「飛ばした」= 間に記録していないカードがある<br>「不明」= 分からない</div>
  </div>
- <div class="card2"><h2>自分の投稿</h2><div class="note2">下書きも、提出した投稿も、弾にかかわらず全部ここに出ます。</div><div class="sl" id="mine"><span class="note2">読み込み中…</span></div></div>
+ <div class="card2"><h2>自分の投稿</h2><div class="note2">下書きも、提出した投稿も、弾にかかわらず全部ここに出ます。</div><div class="note2" style="margin-top:6px"><label><input type="checkbox" id="invTgl"> 無効にした投稿も表示する</label></div><div class="sl" id="mine"><span class="note2">読み込み中…</span></div></div>
 </div>
 <div id="ovc"><div class="pn" id="pn"></div></div>
 
@@ -80,7 +80,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 (function(){
  var $=function(i){return document.getElementById(i)},E=AK.esc;
  var SIDEN={left:'左',right:'右'},GAPN={c:'連続',s:'飛ばした',u:'不明'};
- var editions=[],master={},side='right',star=false,forms={left:blank(),right:blank()},mineRows=[],minePage=0;
+ var editions=[],master={},side='right',star=false,forms={left:blank(),right:blank()},mineRows=[],minePage=0,showInv=localStorage.getItem('aikatsu_show_invalid_v1')==='1';
  function blank(){return{id:null,parent:null,cards:[],gaps:[],note:''}}
  // 成功は画面の上のトースト、失敗はトーストと画面内の両方で知らせる
  function msg(t,k){var m=$('msg');if(t&&k==='ok'){m.textContent='';m.className='msg';if(window.FX)FX.toast(t,'ok');return}
@@ -111,7 +111,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
  function applyPrefill(pf){
   ['left','right'].forEach(function(s){var a=pf[s]||[];forms[s]={id:null,parent:null,cards:a.slice(0,200),gaps:a.slice(1,200).map(function(){return'c'}),note:pf.name||''}});
   side=pf.side==='left'?'left':'right';
-  FX.toast('保存データ「'+(pf.name||'')+'」を読み込みました。カードの間は「連続」にしてあります。実際と違うところだけ、間の指定で直してください。','info');
+  setImp('保存データ「'+(pf.name||'')+'」を読み込みました。カードの間は「連続」にしてあります。実際と違うところだけ、間の指定で直してください。');
  }
  async function loadMaster(e){e=e||ed();if(master[e]!==undefined)return;master[e]=null;try{var r=await AK.api('GET','/api/cards?edition='+encodeURIComponent(e));var m={};r.cards.forEach(function(c){m[c.n+':'+c.s]=c.name});master[e]=r.cards.length?m:{}}catch(x){master[e]={}}}
  function drawPurpose(){var e=edObj(ed()),p=AK.purpose(e);$('purpose').innerHTML='<b>'+E(e?e.label:'')+'の収集目的: '+E(p.title)+'</b>'}
@@ -176,16 +176,17 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
  var STATE=function(s){return s.status==='draft'?'<span class="badge2 d">下書き</span>':s.wd_invalidated_at?'<span class="badge2 x">無効</span>':s.wd_requested_at?'<span class="badge2 w">取り下げ申請中</span>':'<span class="badge2 s">提出済み</span>'};
  // 自分の投稿: 弾にかかわらず、下書きも提出済みも全部出す。どの弾のものかを付ける
  async function loadMine(){
-  try{var r=await AK.api('GET','/api/me/submissions');mineRows=r.submissions;var tp=Math.ceil(mineRows.length/10);if(minePage>tp-1)minePage=Math.max(0,tp-1);renderMine()}
+  try{var r=await AK.api('GET','/api/me/submissions');mineRows=r.submissions;var tp=Math.ceil(mineView().length/10);if(minePage>tp-1)minePage=Math.max(0,tp-1);renderMine()}
   catch(e){$('mine').innerHTML='<span class="note2">'+E(e.message)+'</span>'}
  }
- function pagerHtml(){var tp=Math.ceil(mineRows.length/10);if(tp<=1)return'';return'<div class="pager"><button type="button" class="btn blue" data-pg="-1"'+(minePage<=0?' disabled':'')+'>前へ</button><span>'+(minePage+1)+' / '+tp+'ページ</span><button type="button" class="btn blue" data-pg="1"'+(minePage>=tp-1?' disabled':'')+'>次へ</button></div>'}
+ function pagerHtml(){var tp=Math.ceil(mineView().length/10);if(tp<=1)return'';return'<div class="pager"><button type="button" class="btn blue" data-pg="-1"'+(minePage<=0?' disabled':'')+'>前へ</button><span>'+(minePage+1)+' / '+tp+'ページ</span><button type="button" class="btn blue" data-pg="1"'+(minePage>=tp-1?' disabled':'')+'>次へ</button></div>'}
+ function mineView(){var v=[];mineRows.forEach(function(s,i){if(showInv||!s.wd_invalidated_at)v.push({s:s,i:i})});return v}
  function renderMine(){
-   $('mine').innerHTML=mineRows.length?mineRows.slice(minePage*10,minePage*10+10).map(function(s,pi){var i=minePage*10+pi;
+   $('mine').innerHTML=mineView().length?mineView().slice(minePage*10,minePage*10+10).map(function(x,pi){var s=x.s,i=x.i;
     var d=s.status==='draft';
     return'<div class="sr"><div class="t"><span class="edtag">'+E(edName(s.edition_id))+'</span>'+SIDEN[s.side]+'シリンダー '+s.card_count+'枚 '+STATE(s)+'<small>'+E((s.submitted_at||s.updated_at).slice(0,16))+(s.parent_id?' / 追記':'')+(s.note?' / '+E(s.note):'')+'</small></div>'+
      (d?'<button type="button" class="btn blue" data-open="'+s.id+'">開く</button><button type="button" class="btn red" data-del="'+s.id+'">削除</button>'
-       :'<button type="button" class="btn blue" data-view="'+i+'">見る</button>'+(s.wd_invalidated_at?'':'<button type="button" class="btn blue" data-app="'+s.id+'" data-side="'+s.side+'" data-ed="'+s.edition_id+'">追記</button>'))+'</div>'}).join('')+pagerHtml():'<span class="note2">まだ投稿がありません。</span>'}
+       :'<button type="button" class="btn blue" data-view="'+i+'">見る</button>'+(s.wd_invalidated_at?'':'<button type="button" class="btn blue" data-app="'+s.id+'" data-side="'+s.side+'" data-ed="'+s.edition_id+'">追記</button>'))+'</div>'}).join('')+pagerHtml():'<span class="note2">'+(mineRows.length?'無効にした投稿だけです。上の「無効にした投稿も表示する」をオンにすると出ます。':'まだ投稿がありません。')+'</span>'}
  // 提出済みの投稿を見る(カード画像つき)。取り下げの申請・取り消しもここから
  async function viewMine(i){
   var s0=mineRows[i];if(!s0)return;
@@ -237,7 +238,8 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
    if(p.ed&&editions.some(function(x){return x.id===String(p.ed)&&x.accepting}))$('ed').value=String(p.ed);
    await loadMaster();applyPrefill(p);closePanel();draw();drawPurpose();window.scrollTo({top:0,behavior:'smooth'})}})
  };
- $('mine').onclick=async function(e){
+ $('invTgl').checked=showInv;$('invTgl').onchange=function(){showInv=this.checked;localStorage.setItem('aikatsu_show_invalid_v1',showInv?'1':'0');minePage=0;renderMine()};
+  $('mine').onclick=async function(e){
   var o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]'),a=e.target.closest('[data-app]'),v=e.target.closest('[data-view]'),pg=e.target.closest('[data-pg]');
    if(pg){if(!pg.disabled){minePage+=+pg.dataset.pg;renderMine()}return}
   try{
