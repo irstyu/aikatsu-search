@@ -61,14 +61,13 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   <div class="tabs" style="margin-top:8px"><button id="tL" type="button">左シリンダー</button><button id="tR" type="button" class="on">右シリンダー</button></div>
   <div class="note2" id="parent" style="margin-top:8px;display:none"></div>
   <div class="qrow"><input id="q" placeholder="番号・カード名で検索"><button id="add" type="button" class="btn fill">追加</button></div><div id="sug" class="sug"></div>
-  <div class="note2" style="margin:2px 0 6px">候補をタップしても追加できます。パラレルは候補に★パラレルとして出ます。</div>
   <div class="note2" id="hint"></div>
   <div class="cl" id="cl"></div>
   <div class="row2" id="bulk" style="display:none"><span class="note2">カードの間を一括で:</span><button id="allc" type="button" class="btn blue">すべて連続</button><button id="allu" type="button" class="btn">すべて不明</button></div>
   <div class="row2"><label>メモ(任意)</label><input id="note" class="wide" maxlength="200" placeholder="例: 店名・号機など"></div>
   <div class="msg" id="msg"></div>
   <div class="acts"><button id="post" type="button" class="btn fill">投稿</button><button id="postBoth" type="button" class="btn fill">左右とも投稿</button><button id="draft" type="button" class="btn blue full">下書き保存</button></div>
-  <div class="note2">間の指定:<br>「連続」= 前のカードの次に出た<br>「飛ばした」= 間に記録していないカードがある<br>「不明」= 分からない</div>
+  <div class="note2">間の指定:「連続」= 次に出た / 「飛ばした」= 間に記録していないカードがある / 「不明」= 分からない</div>
  </div>
  <div class="card2"><h2>自分の投稿</h2><div class="note2">下書きも、提出した投稿も、弾にかかわらず全部ここに出ます。</div><div class="note2" style="margin-top:6px"><label><input type="checkbox" id="invTgl"> 無効にした投稿も表示する</label></div><div class="sl" id="mine"><span class="note2">読み込み中…</span></div></div>
 </div>
@@ -126,7 +125,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
    var n=nameOf(c);h+='<div class="crow"><span class="no">'+(i+1)+'</span>'+imgTag(ed(),c)+'<span class="nm">No.'+c.n+(n?'<small>'+E(n)+'</small>':'')+'</span>'+(c.s?'<span class="st">★パラレル</span>':'')+'<button type="button" class="x" data-x="'+i+'">×</button></div>'});
   $('cl').innerHTML=h||'<span class="note2">追加したカードがここに並びます。</span>';
   $('bulk').style.display=f.cards.length>1?'flex':'none';
-  var m=master[ed()];$('hint').textContent=m&&Object.keys(m).length?'この弾のカードデータがあります。番号・カード名で検索すると候補が出ます。':'この弾のカードデータはまだありません。番号を入力して「追加」を押してください。';
+  var m=master[ed()];$('hint').textContent=m&&Object.keys(m).length?'番号・カード名で検索すると候補が出ます。候補をタップしても追加できます。パラレルは候補に★パラレルとして出ます。':'この弾のカードデータはまだありません。番号を入力して「追加」を押してください。';
   $('post').textContent=SIDEN[side]+'シリンダーを投稿';
   $('postBoth').disabled=!(forms.left.cards.length&&forms.right.cards.length);
   $('post').disabled=!f.cards.length;$('draft').disabled=!(forms.left.cards.length||forms.right.cards.length);

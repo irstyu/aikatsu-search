@@ -40,7 +40,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 .big{font-size:1.5rem;letter-spacing:.12em;font-weight:900;color:#ee3f8e;text-align:center;padding:12px;border:2px dashed #ee3f8e;border-radius:14px;background:#fff7fb;word-break:break-all}
 .edrow{border:1.5px solid #f8a5c9;border-radius:14px;padding:10px;margin-top:8px}.edrow .row2{margin:4px 0}
 textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
-.runs{margin-top:10px}.runs .sr{display:block}.miss{color:#9a5a00;font-weight:700}
+.runs{margin-top:10px}.runs .sr{display:block}.miss{color:#9a5a00;font-weight:700}.navrow{display:flex;gap:8px}.navrow .btn{flex:1;text-align:center}.filt .per{grid-column:1/-1;display:flex;align-items:center;gap:8px}.filt .per label{display:inline;margin:0}.filt .per input{flex:1;width:auto}
 </style><style>html{background:#fff0f6}body{opacity:0;transition:opacity .18s ease}body.ld{opacity:1}</style><script>document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('ld')});setTimeout(function(){if(document.body)document.body.classList.add('ld')},2200);</script></head><body class="sub"><button id="homeFloat" type="button" title="配列サーチへ" onclick="location.href='./'"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuBtn" type="button"><span class="bars"></span><span>MENU</span></button><div id="menuOv"><button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><div class="menupanel"><nav><script src="nav.js"></script></nav></div></div><header class="top"><div class="topin"><div class="brand" id="brandTop" title="配列サーチへ"><div class="mark">A!</div><div><strong>アイカツ！アンコール</strong><small>配列サーチ・カード配列データ収集</small></div></div></div></header>
 <h1>管理画面</h1>
 <div class="wrap" id="app">
@@ -56,10 +56,9 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
   <div class="card2" id="p1" style="margin-top:12px"><h2>投稿の一覧と判定</h2>
    <div class="note2">みなさんが提出した投稿(下書きは含みません)を見る画面です。行をタップすると、カードの並びと、既知の配列との突き合わせ結果が見られます。取り下げ申請が来た投稿や、おかしな投稿は、詳細から「無効にする」と集計から外せます(元のデータは残ります)。</div>
    <div class="filt">
-    <div><label>弾</label><select id="fEd"></select></div><div><label>左右</label><select id="fSide"><option value="">すべて</option><option value="left">左</option><option value="right">右</option></select></div>
+    <div class="per"><label>期間</label><input id="fFrom" type="date"><span>〜</span><input id="fTo" type="date"></div><div><label>弾</label><select id="fEd"></select></div><div><label>左右</label><select id="fSide"><option value="">すべて</option><option value="left">左</option><option value="right">右</option></select></div>
     <div><label>投稿者</label><select id="fUser"></select></div><div><label>取り下げ・無効</label><select id="fWd"><option value="">すべて</option><option value="requested">取り下げ申請中</option><option value="invalid">無効にした投稿</option><option value="valid">有効な投稿</option></select></div>
     <div><label>判定</label><select id="fJ"><option value="">すべて</option><option value="ng">一致なしのみ</option><option value="ok">一致ありのみ</option></select></div>
-    <div><label>期間(から)</label><input id="fFrom" type="date"></div><div><label>期間(まで)</label><input id="fTo" type="date"></div>
    </div>
    <div class="row2" style="margin-top:10px"><button id="go" type="button" class="btn fill">検索</button><span class="note2" id="total"></span></div>
    <div class="note2">判定は、第1弾の既知の12配列に対して行います(連続で出たカードの並びが3枚以上ある部分だけ)。第1弾以外は、既知の配列が無いので判定しません。</div>
@@ -80,7 +79,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
    <div class="note2">弾ごとのカード(番号・名前・レアリティ・タイプ)を登録して、投稿画面でカードを選べるようにする場所です。※ 今後、公式の情報をJSONで取り込む形に置き換える予定です。<br>1行に1枚、「番号,カード名,レアリティ,タイプ,パラレル」の形で入力します。レアリティは N / R / PR / ER、タイプは cute / cool / sexy / pop、パラレルは 1(★)か空欄です。例: <b>12,ドリーミースターパンプス,R,cute,</b></div>
    <div class="row2"><label>弾</label><select id="cEd"></select><button id="cLoad" type="button" class="btn blue">いまの登録を表示</button></div>
    <textarea id="cText" class="t card2" placeholder="1,カード名,N,cute,"></textarea>
-   <div class="row2"><button id="cSave" type="button" class="btn fill">登録(同じ番号は上書き)</button><button id="cSeed" type="button" class="btn blue">カードリストの内容を一括投入(第1弾・第2弾)</button></div></div>
+   <div class="row2"><button id="cSave" type="button" class="btn fill" style="flex:1">登録(同じ番号は上書き)</button></div><div class="row2" style="margin-top:8px"><button id="cSeed" type="button" class="btn blue" style="flex:1">カードリストの内容を一括投入(第1弾・第2弾)</button></div></div>
 
   <div class="card2" id="p4" style="display:none;margin-top:12px"><h2>書き出し(バックアップ)</h2>
    <div class="note2">投稿・投稿者の呼び名・弾の設定を、JSONで書き出します(アクセスコードは含まれません)。こまめに保管してください。</div>
@@ -155,7 +154,9 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
   var any=function(x){return near(x)||x.res.ord.length||x.res.part.length};
   if(judged.some(function(x){return !any(x)}))return{kind:'ng',label:'一致なし',runs:rs};
   if(judged.every(near))return{kind:'ok',label:judged.some(function(x){return x.res.cont.length})?'連続一致':'順番一致',runs:rs};
-  return{kind:'part',label:judged.some(function(x){return x.res.part.length})?'部分一致':'順番一致(間が大きい)',runs:rs};
+  if(judged.some(function(x){return x.res.part.length}))return{kind:'part',label:'部分一致',runs:rs};
+   if(judged.some(near))return{kind:'ok',label:judged.some(function(x){return x.res.cont.length})?'連続一致':'順番一致',runs:rs};
+   return{kind:'far',label:'順番一致(間が大きい)',runs:rs};
  }
  function wdPill(s){return s.wd_invalidated_at?'<span class="pill2 ng">無効</span>':s.wd_requested_at?'<span class="pill2 dr">取り下げ申請中</span>':''}
  function pillOf(j){return'<span class="pill2 '+(j.kind==='ok'?'ok':j.kind==='part'?'part':j.kind==='ng'?'ng':'na')+'">'+E(j.label)+'</span>'}
@@ -175,7 +176,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
   var f=$('fJ').value,h='',shown=0;
   rows.forEach(function(s,i){
    var j=judgeSub(s);s._j=j;
-   if(f==='ng'&&j.kind!=='ng')return;if(f==='ok'&&!(j.kind==='ok'||j.kind==='part'))return;
+   if(f==='ng'&&!(j.kind==='ng'||j.kind==='far'))return;if(f==='ok'&&!(j.kind==='ok'||j.kind==='part'))return;
    shown++;
    h+='<div class="sr" data-i="'+i+'" style="cursor:pointer"><div class="t">'+E(s.user_label)+' / '+E(edName(s.edition_id))+' / '+SN[s.side]+' '+s.card_count+'枚<small>'+E((s.submitted_at||s.created_at).slice(0,16))+(s.parent_id?' / 追記':'')+(s.note?' / '+E(s.note):'')+'</small></div>'+wdPill(s)+pillOf(j)+'</div>';
   });
@@ -231,7 +232,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
    '<div class="row2"><label>名前</label><input class="wide" data-f="label" value="'+E(e.label)+'"></div>'+
    '<div class="row2"><label>状態</label><select data-f="status">'+['collecting','provisional','confirmed'].map(function(s){return'<option value="'+s+'"'+(e.status===s?' selected':'')+'>'+ST[s]+'</option>'}).join('')+'</select>'+
    '<label><input type="checkbox" data-f="accepting"'+(e.accepting?' checked':'')+'> 投稿を受け付ける</label></div>'+
-   '<div class="row2"><button class="btn fill" data-sv="'+e.id+'" type="button">保存</button></div></div>'}).join('');
+   '<div class="row2"><button class="btn fill" style="flex:1" data-sv="'+e.id+'" type="button">保存</button></div></div>'}).join('');
  }
  $('eds').onclick=async function(e){var b=e.target.closest('[data-sv]');if(!b)return;var box=b.closest('.edrow'),g=function(f){return box.querySelector('[data-f="'+f+'"]')};
   try{await A('PUT','/api/admin/editions/'+b.dataset.sv,{label:g('label').value,status:g('status').value,accepting:g('accepting').checked});msg('保存しました','ok');await loadEditions()}catch(x){msg(x.message)}};
@@ -252,7 +253,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
  var TABS=['1','2','3','4'];
  function tab(n){TABS.forEach(function(k){$('p'+k).style.display=k===n?'':'none';$('b'+k).className=k===n?'on':''})}
  TABS.forEach(function(k){$('b'+k).onclick=function(){msg('');tab(k)}});
- $('logout').onclick=function(){AK.clearOwnerKey();location.reload()};
+ $('logout').onclick=function(){if(!confirm('この端末に保存した管理者キーを削除します。次回はキーの入力が必要になります。よろしいですか?'))return;AK.clearOwnerKey();location.reload()};
  function am(t){var m=$('amsg');m.textContent=t||'';m.className='msg'+(t?' show err':'')}
  async function enter(){
   try{await A('POST','/api/admin/check')}catch(e){AK.clearOwnerKey();$('auth').style.display='';$('main').style.display='none';am(e.message);return false}
