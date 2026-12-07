@@ -54,7 +54,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 <div class="wrap" id="app" style="display:none">
  <div class="card2">
   <h2>投稿する</h2>
-  <div class="note2">実際に出たカードを、出た順に入力して、サーバーへ投稿します。投稿(提出)した記録は、あとから変更・削除できません。まちがえたときは「自分の投稿」から取り下げを申請できます。追記は、新しい投稿として保存されます。</div>
+  <div class="note2">出た順に入力して投稿します。投稿した記録は変更・削除できません。まちがえたときは「自分の投稿」から取り下げを申請できます。</div>
   <div class="row2"><label>弾</label><select id="ed"></select><span class="note2" id="who"></span></div>
   <div class="purpose" id="purpose"></div>
   <div class="row2"><button id="loadSaved" type="button" class="btn blue">保存データから読み込む</button><span class="note2">サーチ画面で保存した記録を呼び出せます</span></div>
@@ -111,10 +111,10 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
  function applyPrefill(pf){
   ['left','right'].forEach(function(s){var a=pf[s]||[];forms[s]={id:null,parent:null,cards:a.slice(0,200),gaps:a.slice(1,200).map(function(){return'c'}),note:pf.name||''}});
   side=pf.side==='left'?'left':'right';
-  setImp('保存データ「'+(pf.name||'')+'」を読み込みました。カードの間は「連続」にしてあります。実際と違うところだけ、間の指定で直してください。');
+  FX.toast('保存データ「'+(pf.name||'')+'」を読み込みました。カードの間は「連続」にしてあります。実際と違うところだけ、間の指定で直してください。','info');
  }
  async function loadMaster(e){e=e||ed();if(master[e]!==undefined)return;master[e]=null;try{var r=await AK.api('GET','/api/cards?edition='+encodeURIComponent(e));var m={};r.cards.forEach(function(c){m[c.n+':'+c.s]=c.name});master[e]=r.cards.length?m:{}}catch(x){master[e]={}}}
- function drawPurpose(){var e=edObj(ed()),p=AK.purpose(e);$('purpose').innerHTML='<b>'+E(e?e.label:'')+'の収集目的: '+E(p.title)+'</b>'+E(p.text)}
+ function drawPurpose(){var e=edObj(ed()),p=AK.purpose(e);$('purpose').innerHTML='<b>'+E(e?e.label:'')+'の収集目的: '+E(p.title)+'</b>'}
  function draw(){
   var f=forms[side];
   $('tL').className=side==='left'?'on':'';$('tR').className=side==='right'?'on':'';
