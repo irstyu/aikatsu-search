@@ -82,26 +82,22 @@
   if($('sessClose'))$('sessClose').onclick=closeChooser}
  // ---- 入力欄の出入りの動き(追加=ふわっと出る、削除=ふわっと消える、シリンダー切替・候補の更新=ふわっと入れ替え) ----
  function restart(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
- var prev={side:null,n:{left:0,right:0},sig:{left:'',right:''}};
- function sigOf(h){return h.map(function(c){return c.id+':'+(c.star?1:0)}).join(',')}
+ var prev={side:null,n:0,sig:''};
  function afterRender(){
-  var swapped=prev.side!==null&&prev.side!==currentSide,changed=false;
-  ['left','right'].forEach(function(sd){
-   var hist=histories[sd],sg=sigOf(hist),chips=$('chips-'+sd);
-   if(sg!==prev.sig[sd]){
-    changed=true;
-    if(hist.length===prev.n[sd]+1&&chips){var last=chips.querySelector('.chip:last-child');if(last)restart(last,'new')}
-    else if(prev.sig[sd]!==''&&chips)restart(chips,'swap')}
-   prev.n[sd]=hist.length;prev.sig[sd]=sg});
-  // 候補は、触った側が変わったとき・その側の入力が変わったときに、ふわっと入れ替える
-  if(swapped||changed)restart($('results'),'swap');
-  prev.side=currentSide}
+  var hist=histories[currentSide],sig=currentSide+'|'+hist.map(function(c){return c.id+':'+(c.star?1:0)}).join(',');
+  var chips=$('historyChips');
+  if(prev.side!==null&&prev.side!==currentSide){restart(chips,'swap');restart($('results'),'swap');restart($('inputCount'),'swap');restart($('sideTitle'),'swap')}
+  else if(sig!==prev.sig){
+   if(prev.side===currentSide&&hist.length===prev.n+1&&chips){var last=chips.querySelector('.chip:last-child');if(last)restart(last,'new')}
+   else if(prev.sig!==''&&chips)restart(chips,'swap');
+   restart($('results'),'swap')}
+  prev={side:currentSide,n:hist.length,sig:sig}}
  var leaveMs=200;
- var rc=window.removeCard;window.removeCard=function(i,side){side=side||currentSide;var el=document.querySelectorAll('#chips-'+side+' .chip')[i];if(el){el.classList.add('leaving');setTimeout(function(){rc(i,side)},leaveMs)}else rc(i,side)};
- var ud=window.undo;window.undo=function(side){side=side||currentSide;var els=document.querySelectorAll('#chips-'+side+' .chip'),el=els[els.length-1];if(el){el.classList.add('leaving');setTimeout(function(){ud(side)},leaveMs)}else ud(side)};
- window.clearCurrent=function(side){side=side||currentSide;var h=histories[side];if(h.length&&!confirm('この側の入力履歴をすべて消す？'))return;
-  var els=document.querySelectorAll('#chips-'+side+' .chip');[].forEach.call(els,function(e){e.classList.add('leaving')});
-  setTimeout(function(){histories[side]=[];currentSide=side;render()},els.length?leaveMs:0)};
+ var rc=window.removeCard;window.removeCard=function(i){var el=document.querySelectorAll('#historyChips .chip')[i];if(el){el.classList.add('leaving');setTimeout(function(){rc(i)},leaveMs)}else rc(i)};
+ var ud=window.undo;window.undo=function(){var els=document.querySelectorAll('#historyChips .chip'),el=els[els.length-1];if(el){el.classList.add('leaving');setTimeout(ud,leaveMs)}else ud()};
+ window.clearCurrent=function(){var h=histories[currentSide];if(h.length&&!confirm('この側の入力履歴をすべて消す？'))return;
+  var els=document.querySelectorAll('#historyChips .chip');[].forEach.call(els,function(e){e.classList.add('leaving')});
+  setTimeout(function(){histories[currentSide]=[];render()},els.length?leaveMs:0)};
  // ---- 初期化 ----
  var r0=window.render;window.render=function(){var v=r0.apply(this,arguments);try{sync();if(window.updateLoadedName)updateLoadedName();afterRender()}catch(e){console.error(e)}return v};
  var sid=null;try{sid=sessionStorage.getItem(TK)}catch(e){}

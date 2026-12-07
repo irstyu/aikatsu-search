@@ -10,14 +10,14 @@
 .resulttitle h2,.arrayhead h2{font-family:var(--hfont);font-weight:800;color:#ee3f8e}
 
 /* 選択欄: 枠はピンク、矢印はなめらかに入れ替わる */
-.cs-btn,.mini,.manualBox input,.destrow select{border-color:#ee3f8e!important}
+.cs-btn,.mini,#manualBox input,.destrow select{border-color:#ee3f8e!important}
 .cs-btn{border-width:1.5px!important}
 .caret{border-color:#ee3f8e!important;transition:transform .35s cubic-bezier(.4,0,.2,1),margin .35s!important}
 .edition label,.fl{color:#ee3f8e!important;font-weight:800}
 .history,.searchbox{border-color:#ee3f8e!important}
 
 /* 手入力欄・連続一致 */
-.manualBox{border:2px solid #ee3f8e!important;box-shadow:0 6px 18px rgba(232,91,145,.16)}
+#manualBox{border:2px solid #ee3f8e!important;box-shadow:0 6px 18px rgba(232,91,145,.16)}
 .cardresult.cont{border:3px solid #ee3f8e!important;box-shadow:0 0 0 4px rgba(238,63,142,.15),0 8px 22px rgba(238,63,142,.25)!important}
 
 /* BACK: MENUと同じ大きさ、普段は半透明でやさしく光る */
@@ -70,10 +70,10 @@
 /* F10: 弾の選択の文字 */
 .edition .cs-btn,.edition .cs-btn span,.edition .cs-item{color:#ee3f8e!important}
 /* F11 / F40: 手入力フォームの文字と枠(通常の選択欄と同じ仕様) */
-.manualBox input,.manualBox .cs-btn,.manualBox .cs-btn span,.manualBox .cs-item{color:#ee3f8e!important}
-.manualBox input::placeholder{color:#ee3f8e;opacity:.55}
-.manualBox input,.manualBox .cs-btn{border:1.5px solid #ee3f8e!important}
-.manualBox input:focus{outline:0;box-shadow:0 0 0 2px rgba(232,91,145,.18)}
+#manualBox input,#manualBox .cs-btn,#manualBox .cs-btn span,#manualBox .cs-item{color:#ee3f8e!important}
+#manualBox input::placeholder{color:#ee3f8e;opacity:.55}
+#manualBox input,#manualBox .cs-btn{border:1.5px solid #ee3f8e!important}
+#manualBox input:focus{outline:0;box-shadow:0 0 0 2px rgba(232,91,145,.18)}
 /* F13: 配列候補のNo.・この先の高レア枠・件数はピンク(No.と高レア枠は白フチ) */
 .rhead strong,.rares b{color:#ee3f8e;text-shadow:-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff,0 -1px 0 #fff,0 1px 0 #fff,-1px 0 0 #fff,1px 0 0 #fff}
 #candidateCount{color:#ee3f8e!important}
@@ -210,10 +210,10 @@ body #backFloat:active{transform:scale(.97)}
 @keyframes floatIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes floatOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px)}}
 @keyframes viewIn{from{opacity:0}to{opacity:1}}
-#topFloat,#arrayFabContainer,#contTab,#entryBox,.manualBox{animation:floatIn .25s ease}
+#topFloat,#arrayFabContainer,#contTab,#entryBox,#manualBox{animation:floatIn .25s ease}
 #arrayFabContainer{transition:none}
 body #backFloat{animation:floatIn .25s ease!important}
-#topFloat.fx-out,#backFloat.fx-out,#arrayFabContainer.fx-out,#contTab.fx-out,#contWrap.fx-out,#entryBox.fx-out,.manualBox.fx-out,.searchbox.fx-out{animation:floatOut .22s ease forwards!important;pointer-events:none}
+#topFloat.fx-out,#backFloat.fx-out,#arrayFabContainer.fx-out,#contTab.fx-out,#contWrap.fx-out,#entryBox.fx-out,#manualBox.fx-out,.searchbox.fx-out{animation:floatOut .22s ease forwards!important;pointer-events:none}
 .searchbox{animation:viewIn .22s ease}
 .topfloat{transition:bottom .25s ease}
 /* サジェスト一覧: 出る=上からふわっと、消える=逆 */
@@ -510,19 +510,3 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 .savecap{margin-top:9px;text-align:center;font-size:.78rem;color:#573647;font-weight:700}
 
 .cs.open{position:relative;z-index:600}
-
-/* 左右の入力欄(同時入力): 左右とも常に入力でき、触れた側の候補を表示する */
-.inpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:8px 0 12px}
-.inpair .inpane{margin:0;min-width:0;border-color:#f8a5c9!important;box-shadow:none;transition:border-color .2s,box-shadow .2s}
-.inpair .inpane.active{border-color:#ee3f8e!important;box-shadow:0 6px 18px rgba(232,91,145,.16)}
-.inpane .inhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.inpane .sidebox{flex-direction:row;padding:6px 12px 6px 8px;gap:0}
-.inpane .sideTitle{display:inline-flex;align-items:center;font-family:"Zen Maru Gothic",system-ui,sans-serif;font-size:.95rem;font-weight:800;color:#ee3f8e}
-.sideTitle .circle{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#ee3f8e;color:#fff;margin-right:6px;font-size:.85rem}
-.inpane .actag{display:none;font-size:.7rem;font-weight:800;color:#fff;background:#ee3f8e;border-radius:99px;padding:3px 10px;white-space:nowrap}
-.inpane.active .actag{display:inline-block}
-.inpane .searchbox{padding:6px 6px 6px 8px;margin:0}
-.inpane .inputCount{font-size:.76rem;color:#ee3f8e;font-weight:700}
-.inpane .hacts{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
-.inlegend{margin:0 2px 8px}
-.switchrow.one{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 13px}
