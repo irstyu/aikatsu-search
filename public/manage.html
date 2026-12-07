@@ -199,11 +199,12 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
      h+='<small>'+(L.length?L.join('<br>'):'<span class="miss">既知のどの配列にも一致しません(新しい配列・入力の間違い・別の弾の可能性)</span>')+'</small>'}
     h+='</div></div>'});
    h+='</div>'}
-  h+='<div class="row2" style="justify-content:flex-end;margin-top:12px"><button class="btn '+(s.wd_invalidated_at?'blue':'red')+'" id="dInv" type="button">'+(s.wd_invalidated_at?'有効に戻す':'無効にする')+'</button><button class="btn" id="dClose" type="button">閉じる</button></div>';
+  h+='<div class="row2" style="justify-content:flex-end;margin-top:12px"><button class="btn '+(s.wd_invalidated_at?'blue':'red')+'" id="dInv" type="button">'+(s.wd_invalidated_at?'有効に戻す':'無効にする')+'</button><button class="btn red" id="dDel" type="button">完全に削除</button><button class="btn" id="dClose" type="button">閉じる</button></div>';
   $('pn').innerHTML=h;$('ovc').classList.add('show');$('dClose').onclick=function(){$('ovc').classList.remove('show')};
   $('dInv').onclick=async function(){var on=!s.wd_invalidated_at;
    if(!confirm(on?'この投稿を無効にします。集計・照合から外れます(元のデータは残ります)。よろしいですか?':'この投稿を有効に戻します。よろしいですか?'))return;
    try{await FX.run(function(){return A('POST','/api/admin/submissions/'+s.id+'/invalidate',{invalid:on})},'更新中…');$('ovc').classList.remove('show');msg(on?'無効にしました':'有効に戻しました','ok');await search(false)}catch(e){msg(e.message)}};
+   $('dDel').onclick=async function(){if(!confirm('この投稿を完全に削除します。元に戻せません。よろしいですか?'))return;try{await FX.run(function(){return A('DELETE','/api/admin/submissions/'+s.id)},'削除中…');$('ovc').classList.remove('show');msg('削除しました','ok');await search(false)}catch(e){msg(e.message)}};
  }
  $('list').onclick=function(e){var r=e.target.closest('[data-i]');if(r)detail(rows[+r.dataset.i])};
  $('go').onclick=function(){search(true)};$('fJ').onchange=draw;
