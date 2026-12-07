@@ -356,6 +356,15 @@ async function adminRoutes(request, env, path, method, url) {
     return json({ ok: true, id: s0.id, invalid: on });
   }
   m = path.match(/^\/api\/admin\/editions\/(\d{1,3})$/);
+  if (m && method === 'DELETE') {
+    const sub = await env.DB.prepare('SELECT COUNT(*) AS c FROM submissions WHERE edition_id=?').bind(m[1]).first();
+    const crd = await env.DB.prepare('SELECT COUNT(*) AS c FROM cards WHERE edition_id=?').bind(m[1]).first();
+    if ((sub && sub.c) || (crd && crd.c)) fail(409, 'has_data', '投稿やカードが登録されている弾は削除できません');
+    const r = await env.DB.prepare('DELETE FROM editions WHERE id=?').bind(m[1]).run();
+    if (!r.meta || !r.meta.changes) fail(404, 'not_found', '見つかりません');
+    return json({ ok: true });
+  }
+  m = path.match(/^\/api\/admin\/editions\/(\d{1,3})$/);
   if (m && method === 'PUT') {
     const b = await readJson(request), sets = [], args = [];
     if (b.label !== undefined) { const l = String(b.label).trim().slice(0, 30); if (!l) fail(400, 'bad_label', '名前が空です'); sets.push('label=?'); args.push(l); }

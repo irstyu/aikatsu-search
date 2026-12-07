@@ -40,7 +40,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 .big{font-size:1.5rem;letter-spacing:.12em;font-weight:900;color:#ee3f8e;text-align:center;padding:12px;border:2px dashed #ee3f8e;border-radius:14px;background:#fff7fb;word-break:break-all}
 .edrow{border:1.5px solid #f8a5c9;border-radius:14px;padding:10px;margin-top:8px}.edrow .row2{margin:4px 0}
 textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
-.runs{margin-top:10px}.runs .sr{display:block}.miss{color:#9a5a00;font-weight:700}.navrow{display:flex;gap:8px}.navrow .btn{flex:1;text-align:center}.filt .per{grid-column:1/-1;display:flex;align-items:center;gap:8px}.filt .per label{display:inline;margin:0}.filt .per input{flex:1;width:auto}
+.runs{margin-top:10px}.runs .sr{display:block}.miss{color:#9a5a00;font-weight:700}.navrow{display:flex;gap:8px}.navrow .btn{flex:1;text-align:center}.filt .per{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.filt .per label{display:block;flex:0 0 100%;margin:0}.filt .per input{flex:1;width:auto}
 </style><style>html{background:#fff0f6}body{opacity:0;transition:opacity .18s ease}body.ld{opacity:1}</style><script>document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('ld')});setTimeout(function(){if(document.body)document.body.classList.add('ld')},2200);</script></head><body class="sub"><button id="homeFloat" type="button" title="配列サーチへ" onclick="location.href='./'"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuBtn" type="button"><span class="bars"></span><span>MENU</span></button><div id="menuOv"><button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><div class="menupanel"><nav><script src="nav.js"></script></nav></div></div><header class="top"><div class="topin"><div class="brand" id="brandTop" title="配列サーチへ"><div class="mark">A!</div><div><strong>アイカツ！アンコール</strong><small>配列サーチ・カード配列データ収集</small></div></div></div></header>
 <h1>管理画面</h1>
 <div class="wrap" id="app">
@@ -60,7 +60,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
     <div><label>投稿者</label><select id="fUser"></select></div><div><label>取り下げ・無効</label><select id="fWd"><option value="">すべて</option><option value="requested">取り下げ申請中</option><option value="invalid">無効にした投稿</option><option value="valid">有効な投稿</option></select></div>
     <div><label>判定</label><select id="fJ"><option value="">すべて</option><option value="ng">一致なしのみ</option><option value="ok">一致ありのみ</option></select></div>
    </div>
-   <div class="row2" style="margin-top:10px"><button id="go" type="button" class="btn fill">検索</button><span class="note2" id="total"></span></div>
+   <div class="row2" style="margin-top:10px"><button id="go" type="button" class="btn fill" style="flex:1">検索</button><span class="note2" id="total"></span></div>
    <div class="note2">判定は、第1弾の既知の12配列に対して行います(連続で出たカードの並びが3枚以上ある部分だけ)。第1弾以外は、既知の配列が無いので判定しません。</div>
    <div class="sl" id="list"></div>
    <div class="row2"><button id="prev" type="button" class="btn">前へ</button><button id="next" type="button" class="btn">次へ</button><span class="note2" id="pg"></span></div>
@@ -79,7 +79,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
    <div class="note2">弾ごとのカード(番号・名前・レアリティ・タイプ)を登録して、投稿画面でカードを選べるようにする場所です。※ 今後、公式の情報をJSONで取り込む形に置き換える予定です。<br>1行に1枚、「番号,カード名,レアリティ,タイプ,パラレル」の形で入力します。レアリティは N / R / PR / ER、タイプは cute / cool / sexy / pop、パラレルは 1(★)か空欄です。例: <b>12,ドリーミースターパンプス,R,cute,</b></div>
    <div class="row2"><label>弾</label><select id="cEd"></select><button id="cLoad" type="button" class="btn blue">いまの登録を表示</button></div>
    <textarea id="cText" class="t card2" placeholder="1,カード名,N,cute,"></textarea>
-   <div class="row2"><button id="cSave" type="button" class="btn fill" style="flex:1">登録(同じ番号は上書き)</button></div><div class="row2" style="margin-top:8px"><button id="cSeed" type="button" class="btn blue" style="flex:1">カードリストの内容を一括投入(第1弾・第2弾)</button></div></div>
+   <div class="row2"><button id="cSave" type="button" class="btn fill" style="flex:1">登録(同じ番号は上書き)</button></div><div class="row2" style="margin-top:8px"><button id="cSeed" type="button" class="btn blue" style="flex:1">カードリストの内容を一括投入</button></div></div>
 
   <div class="card2" id="p4" style="display:none;margin-top:12px"><h2>書き出し(バックアップ)</h2>
    <div class="note2">投稿・投稿者の呼び名・弾の設定を、JSONで書き出します(アクセスコードは含まれません)。こまめに保管してください。</div>
@@ -232,13 +232,13 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
    '<div class="row2"><label>名前</label><input class="wide" data-f="label" value="'+E(e.label)+'"></div>'+
    '<div class="row2"><label>状態</label><select data-f="status">'+['collecting','provisional','confirmed'].map(function(s){return'<option value="'+s+'"'+(e.status===s?' selected':'')+'>'+ST[s]+'</option>'}).join('')+'</select>'+
    '<label><input type="checkbox" data-f="accepting"'+(e.accepting?' checked':'')+'> 投稿を受け付ける</label></div>'+
-   '<div class="row2"><button class="btn fill" style="flex:1" data-sv="'+e.id+'" type="button">保存</button></div></div>'}).join('');
+   '<div class="row2"><button class="btn fill" style="flex:1" data-sv="'+e.id+'" type="button">保存</button><button class="btn red" data-del="'+e.id+'" type="button">削除</button></div></div>'}).join('');
  }
- $('eds').onclick=async function(e){var b=e.target.closest('[data-sv]');if(!b)return;var box=b.closest('.edrow'),g=function(f){return box.querySelector('[data-f="'+f+'"]')};
+ $('eds').onclick=async function(e){var d=e.target.closest('[data-del]');if(d){if(!confirm('この弾を削除します。投稿やカードが1件でもある弾は削除できません。よろしいですか?'))return;try{await A('DELETE','/api/admin/editions/'+d.dataset.del);msg('弾を削除しました','ok');await loadEditions()}catch(x){msg(x.message)}return}var b=e.target.closest('[data-sv]');if(!b)return;var box=b.closest('.edrow'),g=function(f){return box.querySelector('[data-f="'+f+'"]')};
   try{await A('PUT','/api/admin/editions/'+b.dataset.sv,{label:g('label').value,status:g('status').value,accepting:g('accepting').checked});msg('保存しました','ok');await loadEditions()}catch(x){msg(x.message)}};
  $('newEd').onclick=async function(){try{await A('POST','/api/admin/editions',{id:$('newId').value.trim(),label:$('newLabel').value.trim()});$('newId').value='';$('newLabel').value='';msg('弾を追加しました','ok');await loadEditions()}catch(x){msg(x.message)}};
  $('cLoad').onclick=async function(){try{var r=await A('GET','/api/admin/cards?edition='+encodeURIComponent($('cEd').value));$('cText').value=r.cards.map(function(c){return[c.card_no,c.name,c.rarity||'',c.type||'',c.star?1:''].join(',')}).join('\n');msg(r.cards.length+'枚を表示しました','ok')}catch(x){msg(x.message)}};
- $('cSeed').onclick=async function(){if(!confirm('カードリスト(第1弾・第2弾)の内容を、サーバーのカード表へ一括投入します。よろしいですか?'))return;try{var r=await FX.run(function(){return A('POST','/api/admin/cards/seed')},'投入中…');msg('カードマスタを'+r.count+'件投入しました','ok')}catch(e){msg(e.message)}};
+ $('cSeed').onclick=async function(){if(!confirm('カードリストの内容を、サーバーのカード表へ一括投入します。よろしいですか?'))return;try{var r=await FX.run(function(){return A('POST','/api/admin/cards/seed')},'投入中…');msg('カードマスタを'+r.count+'件投入しました','ok')}catch(e){msg(e.message)}};
   $('cSave').onclick=async function(){
   var cards=[],bad=null;
   $('cText').value.split('\n').forEach(function(line,i){line=line.trim();if(!line||bad)return;var p=line.split(',').map(function(x){return x.trim()});
