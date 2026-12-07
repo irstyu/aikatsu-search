@@ -16,20 +16,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 .card2 input.num{width:96px}.card2 input.wide{flex:1;min-width:0}
 .btn{border:1.5px solid #ee3f8e;background:#fff;color:#ee3f8e;border-radius:99px;padding:9px 16px;font-weight:800;font-family:inherit;font-size:14px}
 .btn.fill{background:#ee3f8e;color:#fff}.btn.blue{background:#e4f8ff;border-color:#94dced;color:#075b70}.btn.red{background:#fff;border-color:#e0b4ae;color:#d32f2f}.btn:disabled{opacity:.45}
-.sides{display:grid;grid-template-columns:1fr;gap:12px;margin-top:8px}.pane{min-width:0}
-/* 同時表示: 幅が足りるときは左右に並べ、足りないときは自動で縦に積む */
-.sides.dual{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}.sides.dual .pane{padding:10px;border:1.5px solid #f8a5c9;border-radius:14px;background:#fffafd}
-.sides.dual .qrow{margin-top:10px}.acts.one{grid-template-columns:1fr}
-/* 左右の切替: サーチ画面(index.html)と同じ見た目 */
-:root{--line:#e6e9f1}
-.switchrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 6px}.switchrow.one{grid-template-columns:1fr}
-.tab,.allbtn{border:1px solid var(--line);border-radius:12px;padding:12px 8px;background:#fff;color:#616a80;font:inherit;font-weight:800;box-shadow:0 3px 10px #2221;position:relative;white-space:nowrap}
-.tab.active{background:linear-gradient(145deg,#f28bb1,#df4f88);border-color:transparent;color:#fff;box-shadow:0 7px 17px #e85b9133}
-.tab .circle{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#ffffff25;margin-right:5px}
-.allbtn{background:#573647;color:#fff;border-color:#573647;letter-spacing:.03em}
-.tab .tcnt{position:absolute;top:-7px;right:-4px;min-width:18px;height:18px;box-sizing:border-box;padding:0 4px;border-radius:99px;background:#fff;border:1.5px solid #ee3f8e;color:#ee3f8e;font-size:.68rem;font-weight:900;line-height:15px;text-align:center}
-.tab.phead{display:block;padding:8px;margin:0 0 4px;text-align:center;box-shadow:0 3px 10px #2221}.tab.phead .pcnt{font-size:.8rem;font-weight:700;margin-left:2px}
-@media(max-width:600px){.switchrow{gap:6px}.tab,.allbtn{font-size:.83rem;padding:11px 2px}.tab.phead{padding:8px}}@media(max-width:380px){.tab .circle{width:22px;height:22px;margin-right:3px}}
+.tabs{display:flex;gap:8px}.tabs button{flex:1;padding:11px 6px;border-radius:14px;border:1.5px solid #f8a5c9;background:#fff;color:#ee3f8e;font-weight:800;font-family:inherit;font-size:14px}.tabs button.on{background:#ee3f8e;color:#fff;border-color:#ee3f8e}
 .note2{font-size:.8rem;color:#70778c;line-height:1.6}
 .msg{padding:9px 12px;border-radius:12px;font-size:.85rem;font-weight:700;display:none}.msg.show{display:block}.msg.err{background:#ffe9e7;color:#b3261e;border:1.5px solid #e0b4ae}.msg.ok{background:#dff3e4;color:#1f7a45;border:1.5px solid #8fd0a2}
 .cl{display:flex;flex-direction:column;gap:0;margin-top:8px}
@@ -61,7 +48,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 #ovc{position:fixed;inset:0;z-index:1500;background:rgba(255,246,250,.97);display:none;align-items:center;justify-content:center;padding:16px}#ovc.show{display:flex}
 #ovc .pn{width:100%;max-width:420px;max-height:88vh;overflow:auto;background:#fff;border:2px solid #ee3f8e;border-radius:18px;padding:16px}
 
-</style><style>html{background:#fff0f6}body{opacity:0;transition:opacity .18s ease}body.ld{opacity:1}.inrow{grid-template-columns:76px 1fr}.card2 .inrow input.num{width:100%}.badge2{white-space:nowrap;display:inline-block}.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}#parent{background:#fff3f8;border:1.5px solid #f8a5c9;border-radius:10px;padding:8px 10px;font-weight:700}.btn.fill.postBtn{background:#fff;color:#ee2b8f;border:2px solid #ee2b8f;box-shadow:none;font-weight:700}.qrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0 6px}.qrow input{width:100%;min-width:0}.sug:empty{display:none}.sgi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:1.5px solid #f8a5c9;border-radius:12px;padding:5px 10px;margin:0 0 6px;font-size:.92rem;font-weight:700;color:#573647}.sug{background:#fff;border:1px solid #e6e9f1;border-radius:12px;overflow:hidden;box-shadow:0 3px 10px rgba(34,34,34,.13);margin:2px 0 6px}.sug:empty{display:none}.sgi{border:0;border-bottom:1px solid #f0f1f5;border-radius:0;margin:0;padding:6px 10px}.sgi:last-child{border-bottom:0}.sgi img{width:34px;height:48px;object-fit:contain;background:#f4f5f8;border-radius:5px}.sgi .st{color:#ee2b8f;font-weight:900}.purpose{background:none;border:none;padding:2px 0;color:#70778c;border-radius:0}.imp{background:none;border:none;padding:2px 0;color:#573647}</style><script>document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('ld')});setTimeout(function(){if(document.body)document.body.classList.add('ld')},2200);</script></head><body class="sub"><button id="homeFloat" type="button" title="配列サーチへ" onclick="location.href='./'"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuBtn" type="button"><span class="bars"></span><span>MENU</span></button><div id="menuOv"><button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><div class="menupanel"><nav><script src="nav.js"></script></nav></div></div><header class="top"><div class="topin"><div class="brand" id="brandTop" title="配列サーチへ"><div class="mark">A!</div><div><strong>アイカツ！アンコール</strong><small>配列サーチ・カード配列データ収集</small></div></div></div></header>
+</style><style>html{background:#fff0f6}body{opacity:0;transition:opacity .18s ease}body.ld{opacity:1}.inrow{grid-template-columns:76px 1fr}.card2 .inrow input.num{width:100%}.badge2{white-space:nowrap;display:inline-block}.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}#parent{background:#fff3f8;border:1.5px solid #f8a5c9;border-radius:10px;padding:8px 10px;font-weight:700}#post{background:#fff;color:#ee2b8f;border:2px solid #ee2b8f;box-shadow:none;font-weight:700}.qrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0 6px}.qrow input{width:100%;min-width:0}.sug:empty{display:none}.sgi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:1.5px solid #f8a5c9;border-radius:12px;padding:5px 10px;margin:0 0 6px;font-size:.92rem;font-weight:700;color:#573647}.sug{background:#fff;border:1px solid #e6e9f1;border-radius:12px;overflow:hidden;box-shadow:0 3px 10px rgba(34,34,34,.13);margin:2px 0 6px}.sug:empty{display:none}.sgi{border:0;border-bottom:1px solid #f0f1f5;border-radius:0;margin:0;padding:6px 10px}.sgi:last-child{border-bottom:0}.sgi img{width:34px;height:48px;object-fit:contain;background:#f4f5f8;border-radius:5px}.sgi .st{color:#ee2b8f;font-weight:900}.purpose{background:none;border:none;padding:2px 0;color:#70778c;border-radius:0}.imp{background:none;border:none;padding:2px 0;color:#573647}</style><script>document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('ld')});setTimeout(function(){if(document.body)document.body.classList.add('ld')},2200);</script></head><body class="sub"><button id="homeFloat" type="button" title="配列サーチへ" onclick="location.href='./'"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><button id="menuBtn" type="button"><span class="bars"></span><span>MENU</span></button><div id="menuOv"><button id="menuBack" type="button" title="配列サーチに戻る"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="3" width="14" height="19" rx="2.5" fill="#ffd3e5" stroke="#ee3f8e" stroke-width="2"/><circle cx="19" cy="19" r="6" fill="#fff" stroke="#ee3f8e" stroke-width="2.4"/><path d="M23.5 23.5L28 28" stroke="#ee3f8e" stroke-width="3" stroke-linecap="round"/></svg></button><div class="menupanel"><nav><script src="nav.js"></script></nav></div></div><header class="top"><div class="topin"><div class="brand" id="brandTop" title="配列サーチへ"><div class="mark">A!</div><div><strong>アイカツ！アンコール</strong><small>配列サーチ・カード配列データ収集</small></div></div></div></header>
 <h1>データ投稿</h1>
 
 <div class="wrap" id="app" style="display:none">
@@ -71,11 +58,15 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   <div class="row2"><label>弾</label><select id="ed"></select><span class="note2" id="who"></span></div>
   <div class="purpose" id="purpose"></div><div class="row2"><button id="loadSaved" type="button" class="btn fill" style="flex:1">保存データから読み込む</button></div>
   <div class="imp" id="imp"></div>
-  <div class="switchrow" id="sw"></div>
-  <div class="note2" id="hintTop" style="margin-top:8px;display:none"></div>
-  <div class="sides" id="sides"></div>
+  <div class="tabs" style="margin-top:8px"><button id="tL" type="button">左シリンダー</button><button id="tR" type="button" class="on">右シリンダー</button></div>
+  <div class="note2" id="parent" style="margin-top:8px;display:none"></div>
+  <div class="qrow"><input id="q" placeholder="番号・カード名で検索"><button id="add" type="button" class="btn fill">追加</button></div><div id="sug" class="sug"></div>
+  <div class="note2" id="hint"></div>
+  <div class="cl" id="cl"></div>
+  <div class="row2" id="bulk" style="display:none"><span class="note2">カードの間を一括で:</span><button id="allc" type="button" class="btn blue">すべて連続</button><button id="allu" type="button" class="btn">すべて不明</button></div>
+  <div class="row2"><label>メモ(任意)</label><input id="note" class="wide" maxlength="200" placeholder="例: 店名・号機など"></div>
   <div class="msg" id="msg"></div>
-  <div class="acts" id="acts"></div>
+  <div class="acts"><button id="post" type="button" class="btn fill">投稿</button><button id="postBoth" type="button" class="btn fill">左右とも投稿</button><button id="draft" type="button" class="btn blue full">下書き保存</button></div>
   <div class="note2">間の指定:「連続」= 次に出た / 「飛ばした」= 間に記録していないカードがある / 「不明」= 分からない</div>
  </div>
  <div class="card2"><h2>自分の投稿</h2><div class="note2">下書きも、提出した投稿も、弾にかかわらず全部ここに出ます。</div><div class="note2" style="margin-top:6px"><label><input type="checkbox" id="invTgl"> 無効にした投稿も表示する</label></div><div class="sl" id="mine"><span class="note2">読み込み中…</span></div></div>
@@ -87,7 +78,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 (function(){
  var $=function(i){return document.getElementById(i)},E=AK.esc;
  var SIDEN={left:'左',right:'右'},GAPN={c:'連続',s:'飛ばした',u:'不明'};
- var editions=[],master={},masterList={},side='right',star=false,forms={left:blank(),right:blank()},mode=(function(){try{return localStorage.getItem('aikatsu_submit_mode_v1')==='single'?'single':'dual'}catch(e){return'dual'}})(),qv={left:'',right:''},built=[],builtKey='',mineRows=[],minePage=0,showInv=localStorage.getItem('aikatsu_show_invalid_v1')==='1';
+ var editions=[],master={},masterList={},side='right',star=false,forms={left:blank(),right:blank()},mineRows=[],minePage=0,showInv=localStorage.getItem('aikatsu_show_invalid_v1')==='1';
  function blank(){return{id:null,parent:null,cards:[],gaps:[],note:''}}
  // 成功は画面の上のトースト、失敗はトーストと画面内の両方で知らせる
  function msg(t,k){var m=$('msg');if(t&&k==='ok'){m.textContent='';m.className='msg';if(window.FX)FX.toast(t,'ok');return}
@@ -122,63 +113,22 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
  }
  async function loadMaster(e){e=e||ed();if(master[e]!==undefined)return;master[e]=null;try{var r=await AK.api('GET','/api/cards?edition='+encodeURIComponent(e));var m={};r.cards.forEach(function(c){m[c.n+':'+c.s]=c.name});masterList[e]=r.cards;master[e]=r.cards.length?m:{}}catch(x){master[e]={};masterList[e]=[]}}
  function drawPurpose(){var e=edObj(ed()),p=AK.purpose(e);$('purpose').innerHTML='<b>'+E(e?e.label:'')+'の収集目的: '+E(p.title)+'</b>'}
- // ---- 入力エリア(左右同時表示 / 片側表示) ----
- function shown(){return mode==='dual'?['left','right']:[side]}
- function pane(s){return $('sides').querySelector('.pane[data-side="'+s+'"]')}
- function pq(s,c){var p=pane(s);return p?p.querySelector(c):null}
- // 検索欄に入力中の文字は、作り直しても消えないよう側ごとに控えておく
- function keepQ(){built.forEach(function(s){var i=pq(s,'.pq');if(i)qv[s]=i.value})}
- function paneHtml(s){var d=mode==='dual';
-  return'<div class="pane" data-side="'+s+'">'+
-   (d?'<div class="tab active phead"><span class="circle">'+SIDEN[s]+'</span>シリンダー<span class="pcnt"></span></div>':'')+
-   '<div class="note2 pparent" style="margin-top:8px;display:none"></div>'+
-   '<div class="qrow"><input class="pq" placeholder="番号・カード名で検索"><button type="button" class="btn fill padd">追加</button></div><div class="sug"></div>'+
-   (d?'':'<div class="note2 phint"></div>')+
-   '<div class="cl"></div>'+
-   '<div class="row2 pbulk" style="display:none"><span class="note2">カードの間を一括で:</span><button type="button" class="btn blue pallc">すべて連続</button><button type="button" class="btn pallu">すべて不明</button></div>'+
-   '<div class="row2"><label>メモ(任意)</label><input class="pmemo wide" maxlength="200" placeholder="例: 店名・号機など"></div>'+
-   (d?'<div class="acts one"><button type="button" class="btn fill postBtn" data-post="'+s+'"></button></div>':'')+
-  '</div>'}
- function build(){
-  var d=mode==='dual',sw=$('sw');
-  sw.className='switchrow'+(d?' one':'');
-  sw.innerHTML=d?'<button type="button" class="allbtn" id="swMode" title="左右を1つずつ表示する" aria-label="片側表示に切り替える">片側表示</button>'
-   :'<button type="button" id="tL" class="tab"><span class="circle">左</span>シリンダー<span class="tcnt"></span></button><button type="button" class="allbtn" id="swMode" title="左右を同時に表示する" aria-label="同時表示に切り替える">同時表示</button><button type="button" id="tR" class="tab"><span class="circle">右</span>シリンダー<span class="tcnt"></span></button>';
-  $('sides').className='sides'+(d?' dual':'');
-  built=shown();builtKey=mode+':'+(d?'':side);
-  $('sides').innerHTML=built.map(paneHtml).join('');
-  $('acts').innerHTML=d?'<button id="postBoth" type="button" class="btn fill">左右とも投稿</button><button id="draft" type="button" class="btn blue">下書き保存</button>'
-   :'<button id="post" type="button" class="btn fill postBtn" data-post="'+side+'"></button><button id="postBoth" type="button" class="btn fill">左右とも投稿</button><button id="draft" type="button" class="btn blue full">下書き保存</button>';
-  built.forEach(function(s){pq(s,'.pq').value=qv[s]||'';renderSug(s)});
- }
- function setMode(m){if(m===mode)return;keepQ();mode=m;try{localStorage.setItem('aikatsu_submit_mode_v1',m)}catch(e){}draw()}
- function selectSide(s){if(mode!=='single'||s===side)return;keepQ();qv[s]=qv[side];qv[side]='';side=s;draw()}
- // 失敗や注意の表示。同時表示のときは、どちら側の話かが分かるよう頭に付ける
- function pmsg(s,t){msg(t&&mode==='dual'?SIDEN[s]+'シリンダー: '+t:t)}
  function draw(){
-  if(builtKey!==mode+':'+(mode==='dual'?'':side)){keepQ();build()}
-  var m=master[ed()],hintTxt=m&&Object.keys(m).length?'番号・カード名で検索すると候補が出ます。候補をタップしても追加できます。パラレルは候補に★パラレルとして出ます。':'この弾のカードデータはまだありません。番号を入力して「追加」を押してください。';
-  var ht=$('hintTop');ht.style.display=mode==='dual'?'':'none';ht.textContent=hintTxt;
-  ['left','right'].forEach(function(s){var t=$(s==='left'?'tL':'tR');if(!t)return;t.classList.toggle('active',side===s);
-   var c=t.querySelector('.tcnt'),n=forms[s].cards.length;c.textContent=n||'';c.style.display=n?'':'none'});
-  shown().forEach(function(s){drawPane(s,hintTxt)});
-  var L=forms.left.cards.length,R=forms.right.cards.length;
-  $('postBoth').disabled=!(L&&R);$('draft').disabled=!(L||R);
-  if(mode==='single'){$('post').textContent=SIDEN[side]+'シリンダーを投稿';$('post').disabled=!forms[side].cards.length}
- }
- function drawPane(s,hintTxt){
-  var f=forms[s],p=pane(s);if(!p)return;
-  var memo=p.querySelector('.pmemo');if(memo.value!==(f.note||''))memo.value=f.note||'';
-  var pr=p.querySelector('.pparent');pr.style.display=f.parent?'block':'none';pr.textContent=f.parent?'この投稿の続きを入力しています(新しい投稿として保存されます)':'';
+  var f=forms[side];
+  $('tL').className=side==='left'?'on':'';$('tR').className=side==='right'?'on':'';
+  $('tL').textContent='左シリンダー('+forms.left.cards.length+'枚)';$('tR').textContent='右シリンダー('+forms.right.cards.length+'枚)';
+  $('note').value=f.note||'';
+  $('parent').style.display=f.parent?'block':'none';$('parent').textContent=f.parent?'この投稿の続きを入力しています(新しい投稿として保存されます)':'';
   var h='';
   f.cards.forEach(function(c,i){
    if(i>0)h+='<div class="gap"><select data-g="'+(i-1)+'">'+['c','s','u'].map(function(g){return'<option value="'+g+'"'+(f.gaps[i-1]===g?' selected':'')+'>↓ '+GAPN[g]+'</option>'}).join('')+'</select></div>';
    var n=nameOf(c);h+='<div class="crow"><span class="no">'+(i+1)+'</span>'+imgTag(ed(),c)+'<span class="nm">No.'+c.n+(n?'<small>'+E(n)+'</small>':'')+'</span>'+(c.s?'<span class="st">★パラレル</span>':'')+'<button type="button" class="x" data-x="'+i+'">×</button></div>'});
-  p.querySelector('.cl').innerHTML=h||'<span class="note2">追加したカードがここに並びます。</span>';
-  p.querySelector('.pbulk').style.display=f.cards.length>1?'flex':'none';
-  var ph=p.querySelector('.phint');if(ph)ph.textContent=hintTxt;
-  var pc=p.querySelector('.pcnt');if(pc)pc.textContent='('+f.cards.length+'枚)';
-  var pb=p.querySelector('[data-post]');if(pb){pb.textContent=SIDEN[s]+'シリンダーを投稿';pb.disabled=!f.cards.length}
+  $('cl').innerHTML=h||'<span class="note2">追加したカードがここに並びます。</span>';
+  $('bulk').style.display=f.cards.length>1?'flex':'none';
+  var m=master[ed()];$('hint').textContent=m&&Object.keys(m).length?'番号・カード名で検索すると候補が出ます。候補をタップしても追加できます。パラレルは候補に★パラレルとして出ます。':'この弾のカードデータはまだありません。番号を入力して「追加」を押してください。';
+  $('post').textContent=SIDEN[side]+'シリンダーを投稿';
+  $('postBoth').disabled=!(forms.left.cards.length&&forms.right.cards.length);
+  $('post').disabled=!f.cards.length;$('draft').disabled=!(forms.left.cards.length||forms.right.cards.length);
  }
  function bodyOf(s){var f=forms[s];return{edition:ed(),side:s,cards:f.cards.map(function(c){var o={n:c.n,s:c.s?1:0};if(c.name)o.name=c.name;return o}),gaps:f.gaps.slice(),note:f.note||undefined,parent_id:f.parent||undefined}}
  async function saveDraft(s){var f=forms[s],b=bodyOf(s);b.status='draft';
@@ -206,7 +156,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
  }
  async function doPost(sides){
   msg('');
-  for(var i=0;i<sides.length;i++){var mi=pq(sides[i],'.pmemo');if(mi)forms[sides[i]].note=mi.value}
+  for(var i=0;i<sides.length;i++)forms[sides[i]].note=(sides[i]===side?$('note').value:forms[sides[i]].note);
   if(!(await confirmBox(sides)))return;
   var e=ed(),snaps=[],err='',b=window.FX?FX.busy('送信中…'):null;
   try{
@@ -254,45 +204,35 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
    }catch(x){msg(x.message)}};
  }
  $('ed').onchange=async function(){await loadMaster();draw();drawPurpose()};
- $('sw').onclick=function(e){var b=e.target.closest('button');if(!b)return;
-  if(b.id==='swMode')setMode(mode==='dual'?'single':'dual');
-  else if(b.id==='tL')selectSide('left');else if(b.id==='tR')selectSide('right')};
- function pushCard(s,n,s2){var f=forms[s];if(f.cards.length>=200){pmsg(s,'1件に入れられるのは200枚までです');return false}
-  if(s2&&f.cards.some(function(c){return c.s})){pmsg(s,'★パラレルは、1件に1か所までです');return false}
+ $('tL').onclick=function(){forms[side].note=$('note').value;side='left';draw()};$('tR').onclick=function(){forms[side].note=$('note').value;side='right';draw()};
+ 
+ function pushCard(n,s2){var f=forms[side];if(f.cards.length>=200){msg('1件に入れられるのは200枚までです');return false}
+  if(s2&&f.cards.some(function(c){return c.s})){msg('★パラレルは、1件に1か所までです');return false}
   msg('');if(f.cards.length)f.gaps.push('c');f.cards.push({n:n,s:s2?1:0});return true}
- function sugDone(s){var i=pq(s,'.pq');i.value='';qv[s]='';pq(s,'.sug').innerHTML='';draw();i.focus()}
- function renderSug(s){var inp=pq(s,'.pq'),box=pq(s,'.sug');if(!inp||!box)return;var q=inp.value.trim();if(!q){box.innerHTML='';return}
+ function sugDone(){$('q').value='';$('sug').innerHTML='';draw();$('q').focus()}
+ function renderSug(){var q=$('q').value.trim(),box=$('sug');if(!q){box.innerHTML='';return}
   var L=masterList[ed()]||[],dig=/^\d+$/.test(q),out=[];
   for(var i=0;i<L.length&&out.length<12;i++){var c=L[i];if(dig?String(c.n).indexOf(q)===0:c.name.indexOf(q)>=0)out.push(c)}
   box.innerHTML=out.map(function(c){return'<button type="button" class="sgi" data-n="'+c.n+'" data-s="'+c.s+'">'+imgTag(ed(),c)+'<span>No.'+c.n+' '+E(c.name)+(c.s?' <span class="st">★パラレル</span>':'')+'</span></button>'}).join('')}
- function addClick(s){var q=pq(s,'.pq').value.trim();if(!q){pmsg(s,'番号かカード名を入力してください');return}
-  if(/^\d+$/.test(q)){var n=parseInt(q,10);if(!(n>=1&&n<=999)){pmsg(s,'カード番号は1〜999で入力してください');return}
-   var m=master[ed()];if(m&&Object.keys(m).length&&!m[n+':0']){pmsg(s,'この弾に無いカード番号です(★パラレルの有無も確認してください)');return}
-   if(pushCard(s,n,false))sugDone(s);return}
+ $('q').oninput=renderSug;
+ $('sug').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;if(pushCard(+b.dataset.n,b.dataset.s==='1'))sugDone()};
+ $('add').onclick=function(){var q=$('q').value.trim();if(!q){msg('番号かカード名を入力してください');return}
+  if(/^\d+$/.test(q)){var n=parseInt(q,10);if(!(n>=1&&n<=999)){msg('カード番号は1〜999で入力してください');return}
+   var m=master[ed()];if(m&&Object.keys(m).length&&!m[n+':0']){msg('この弾に無いカード番号です(★パラレルの有無も確認してください)');return}
+   if(pushCard(n,false))sugDone();return}
   var L=masterList[ed()]||[],hit=L.filter(function(c){return c.name.indexOf(q)>=0});
-  if(hit.length===1){if(pushCard(s,hit[0].n,hit[0].s))sugDone(s)}
-  else if(hit.length>1)pmsg(s,'候補が複数あります。下の候補から選んでください');
-  else pmsg(s,'その名前のカードは見つかりませんでした')}
- // 各側の入力欄の操作(左右どちらの側かは、押した場所の枠から分かる)
- function sideOf(e){var p=e.target.closest&&e.target.closest('.pane');return p?p.dataset.side:null}
- $('sides').addEventListener('focusin',function(e){var s=sideOf(e);if(s)side=s});
- $('sides').oninput=function(e){var s=sideOf(e);if(!s)return;
-  if(e.target.classList.contains('pq')){qv[s]=e.target.value;renderSug(s)}
-  else if(e.target.classList.contains('pmemo'))forms[s].note=e.target.value};
- $('sides').onkeydown=function(e){var s=sideOf(e);if(s&&e.key==='Enter'&&e.target.classList.contains('pq'))addClick(s)};
- $('sides').onchange=function(e){var s=sideOf(e),g=e.target.closest('[data-g]');if(s&&g)forms[s].gaps[+g.dataset.g]=g.value};
- $('sides').onclick=function(e){var s=sideOf(e);if(!s)return;side=s;var t=e.target,f=forms[s],b;
-  if((b=t.closest('[data-n]'))){if(pushCard(s,+b.dataset.n,b.dataset.s==='1'))sugDone(s);return}
-  if(t.closest('.padd')){addClick(s);return}
-  if((b=t.closest('[data-x]'))){var i=+b.dataset.x;f.cards.splice(i,1);if(f.gaps.length)f.gaps.splice(i>0?i-1:0,1);draw();return}
-  if(t.closest('.pallc')){f.gaps=f.gaps.map(function(){return'c'});draw();return}
-  if(t.closest('.pallu')){f.gaps=f.gaps.map(function(){return'u'});draw();return}
-  if((b=t.closest('[data-post]'))){if(!b.disabled)doPost([s])}};
- $('acts').onclick=function(e){var b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.id==='postBoth')doPost(['left','right']);
-  else if(b.id==='draft')saveDrafts();
-  else if(b.dataset.post)doPost([b.dataset.post])};
- async function saveDrafts(){msg('');try{await FX.run(async function(){var ss=['left','right'].filter(function(x){return forms[x].cards.length});for(var k=0;k<ss.length;k++)await saveDraft(ss[k])},'保存中…');msg('下書きを保存しました','ok');loadMine()}catch(e){msg(e.message)}}
+  if(hit.length===1){if(pushCard(hit[0].n,hit[0].s))sugDone()}
+  else if(hit.length>1)msg('候補が複数あります。下の候補から選んでください');
+  else msg('その名前のカードは見つかりませんでした')};
+ $('q').onkeydown=function(e){if(e.key==='Enter')$('add').click()};
+ $('cl').onclick=function(e){var x=e.target.closest('[data-x]');if(!x)return;var i=+x.dataset.x,f=forms[side];f.cards.splice(i,1);if(f.gaps.length)f.gaps.splice(i>0?i-1:0,1);draw()};
+ $('cl').onchange=function(e){var g=e.target.closest('[data-g]');if(g)forms[side].gaps[+g.dataset.g]=g.value};
+ $('allc').onclick=function(){var f=forms[side];f.gaps=f.gaps.map(function(){return'c'});draw()};
+ $('allu').onclick=function(){var f=forms[side];f.gaps=f.gaps.map(function(){return'u'});draw()};
+ $('note').oninput=function(){forms[side].note=this.value};
+ $('draft').onclick=async function(){msg('');try{await FX.run(async function(){var ss=['left','right'].filter(function(x){return forms[x].cards.length});for(var k=0;k<ss.length;k++)await saveDraft(ss[k])},'保存中…');msg('下書きを保存しました','ok');loadMine()}catch(e){msg(e.message)}};
+ $('post').onclick=function(){doPost([side])};
+ $('postBoth').onclick=function(){doPost(['left','right'])};
  // 保存データの呼び出し(サーチ画面で保存したもの)
  $('loadSaved').onclick=function(){
   var L=AK.savedItems(),h='<h2 class="hd">保存データから読み込む</h2><div class="note2">配列サーチで保存した記録を、ここに読み込みます。カードの間は「連続」で始まります。</div>';
