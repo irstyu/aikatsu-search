@@ -80,7 +80,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
    <div class="note2">弾ごとのカード(番号・名前・レアリティ・タイプ)を登録して、投稿画面でカードを選べるようにする場所です。※ 今後、公式の情報をJSONで取り込む形に置き換える予定です。<br>1行に1枚、「番号,カード名,レアリティ,タイプ,パラレル」の形で入力します。レアリティは N / R / PR / ER、タイプは cute / cool / sexy / pop、パラレルは 1(★)か空欄です。例: <b>12,ドリーミースターパンプス,R,cute,</b></div>
    <div class="row2"><label>弾</label><select id="cEd"></select><button id="cLoad" type="button" class="btn blue">いまの登録を表示</button></div>
    <textarea id="cText" class="t card2" placeholder="1,カード名,N,cute,"></textarea>
-   <div class="row2"><button id="cSave" type="button" class="btn fill">登録(同じ番号は上書き)</button></div></div>
+   <div class="row2"><button id="cSave" type="button" class="btn fill">登録(同じ番号は上書き)</button><button id="cSeed" type="button" class="btn blue">カードリストの内容を一括投入(第1弾・第2弾)</button></div></div>
 
   <div class="card2" id="p4" style="display:none;margin-top:12px"><h2>書き出し(バックアップ)</h2>
    <div class="note2">投稿・投稿者の呼び名・弾の設定を、JSONで書き出します(アクセスコードは含まれません)。こまめに保管してください。</div>
@@ -237,7 +237,8 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
   try{await A('PUT','/api/admin/editions/'+b.dataset.sv,{label:g('label').value,status:g('status').value,accepting:g('accepting').checked});msg('保存しました','ok');await loadEditions()}catch(x){msg(x.message)}};
  $('newEd').onclick=async function(){try{await A('POST','/api/admin/editions',{id:$('newId').value.trim(),label:$('newLabel').value.trim()});$('newId').value='';$('newLabel').value='';msg('弾を追加しました','ok');await loadEditions()}catch(x){msg(x.message)}};
  $('cLoad').onclick=async function(){try{var r=await A('GET','/api/admin/cards?edition='+encodeURIComponent($('cEd').value));$('cText').value=r.cards.map(function(c){return[c.card_no,c.name,c.rarity||'',c.type||'',c.star?1:''].join(',')}).join('\n');msg(r.cards.length+'枚を表示しました','ok')}catch(x){msg(x.message)}};
- $('cSave').onclick=async function(){
+ $('cSeed').onclick=async function(){if(!confirm('カードリスト(第1弾・第2弾)の内容を、サーバーのカード表へ一括投入します。よろしいですか?'))return;try{var r=await FX.run(function(){return A('POST','/api/admin/cards/seed')},'投入中…');msg('カードマスタを'+r.count+'件投入しました','ok')}catch(e){msg(e.message)}};
+  $('cSave').onclick=async function(){
   var cards=[],bad=null;
   $('cText').value.split('\n').forEach(function(line,i){line=line.trim();if(!line||bad)return;var p=line.split(',').map(function(x){return x.trim()});
    var n=parseInt(p[0],10);if(!(n>=1&&n<=999)||!p[1]){bad=(i+1)+'行目: 番号(1〜999)とカード名が必要です';return}
