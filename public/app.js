@@ -146,11 +146,16 @@ window.openCardList=function(){location.href='cards.html'};
 
 // ===== 画像表示の切り替え =====
 var ti=window.toggleImages;window.toggleImages=function(){
+ // 画像ON/OFFで枠の高さが変わっても、画面の中央に見えていた「枠の中の同じ場所」を中央に保つ(現在位置へは戻さない。パラレルへ移動したあとでも、見ている所のまま)
  var els=document.querySelectorAll('#arrayDetail .slot'),best=null,bd=1e9,mid=window.innerHeight/2;
- [].forEach.call(els,function(el){var r=el.getBoundingClientRect(),d=Math.abs((r.top+r.bottom)/2-mid);if(d<bd){bd=d;best=el}});
- var before=best?best.getBoundingClientRect().top:0;ti.apply(this,arguments);
- // 切り替え前に画面の中央にあった枠を、同じ位置に保つ(現在位置へは戻さない。パラレルへ移動したあとでも、見ている所のまま)
- if(best){void best.offsetHeight;var after=best.getBoundingClientRect().top;if(after!==before)window.scrollBy({top:after-before,behavior:'instant'})}};
+ [].forEach.call(els,function(el){var r=el.getBoundingClientRect();if(!r.height)return;var d=Math.abs((r.top+r.bottom)/2-mid);if(d<bd){bd=d;best=el}});
+ var f=0,ex=0;
+ if(best){var r0=best.getBoundingClientRect(),off=mid-r0.top;f=Math.min(1,Math.max(0,off/r0.height));ex=off-f*r0.height}
+ function keep(){if(!best)return;for(var i=0;i<4;i++){void best.offsetHeight;var r=best.getBoundingClientRect(),d=r.top+f*r.height+ex-mid;if(Math.abs(d)<0.4)break;window.scrollBy({top:d,behavior:'instant'})}}
+ ti.apply(this,arguments);
+ keep();
+ // 画像の読み込みなどで、あとから高さが動いた分だけ追従する(その間に自分でスクロールしたら何もしない)
+ var y1=window.scrollY;[120,400].forEach(function(t){setTimeout(function(){if(window.scrollY===y1)keep();y1=window.scrollY},t)})};
 (function(){
  var cb=$('showImageToggle'),lab=cb&&cb.closest('label'),KA='aikatsu_img_arr',KS='aikatsu_img_sug';
  if(lab)lab.style.display='none';
