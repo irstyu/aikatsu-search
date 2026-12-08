@@ -568,3 +568,5 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 .inwrap.dual #card-right::before{content:"右";position:absolute;top:-9px;right:12px;background:#fff;border:2px solid #ee2b8f;color:#e85b91;font-weight:900;font-size:.78rem;line-height:1;padding:3px 10px;border-radius:999px;z-index:3}
 /* nyoro-fix-20261208-b5: 切替ボタンの同時色は追加ボタンと完全に同じ色（--accent #e85b91） */
 #layoutBtn.dual-on{background:#e85b91!important;border-color:#e85b91!important}
+/* nyoro-fix-20261208-b6: 同時表示の左右の枠の間をギリギリまで詰める */
+.inwrap.dual{column-gap:4px}
