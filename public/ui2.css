@@ -626,3 +626,7 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 /* nyoro-fix-20261208-b18: サジェストは画像と名前を別の列に（名前が画像の下に回り込まない） */
 .suggestion .sugimg{flex:none}
 .suggestion .sugimg + span{flex:1;min-width:0}
+
+/* nyoro-fix-20261208-b20: 全配列表を濃い水色＋カード3枚アイコン＋案A（文字拡大・グラデ・影）で目立たせる（両表示共通） */
+.allbtn{font-size:1.05rem;background:linear-gradient(180deg,#0b7d9e,#075b70);border-color:#075b70;box-shadow:0 4px 12px rgba(7,91,112,.35)}
+.allbtn svg{height:.95em;width:auto;vertical-align:-.14em;margin-right:6px}
