@@ -178,7 +178,7 @@ body.hide-images .cbox{display:none!important}
 /* 18: 浮動ボタンの統一。右側は同じ幅の細長い縦ドック(白地+ピンク文字、現在位置だけピンク) */
 #arrayFabContainer{right:6px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;gap:5px!important;padding:6px;background:rgba(255,255,255,.62);border:1px solid #f8a5c9;border-radius:18px;backdrop-filter:blur(6px)}
 #arrayFabContainer .fab-btn,.topfloat{width:82px!important;min-width:82px!important;height:34px!important;padding:0 6px!important;border-radius:12px!important;font-size:12px!important;font-weight:800!important;background:#fff!important;color:#ee3f8e!important;border:1px solid #f8a5c9!important;box-shadow:none!important;gap:3px!important}
-#arrayFabContainer .fab-btn.primary{background:#ee3f8e!important;color:#fff!important;border-color:#ee3f8e!important}
+#arrayFabContainer .fab-btn.primary{background:#e85b91!important;color:#fff!important;border-color:#e85b91!important}
 #arrayFabContainer .fab-btn.on{background:#fff!important;color:#ee3f8e!important}
 .topfloat{right:12px!important;box-shadow:0 4px 14px rgba(238,63,142,.18)!important}
 
