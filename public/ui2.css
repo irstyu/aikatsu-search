@@ -575,3 +575,8 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 .segctl{display:inline-flex;border:2px solid #573647;border-radius:999px;overflow:hidden;background:#fff}
 .segctl .seg{border:0;background:#fff;color:#573647;font-family:inherit;font-weight:800;font-size:.85rem;padding:6px 16px;cursor:pointer;line-height:1.2}
 .segctl .seg.on{background:#573647;color:#fff}
+/* nyoro-fix-20261208-b8: 左右マーカーは枠の外角の三角フラッグ（L/R、入力欄に被らない位置）／同時表示の戻す・クリアは右寄せ */
+.inwrap.dual #card-left::before,.inwrap.dual #card-right::before{width:28px;height:28px;top:-11px;background:#e85b91;color:#fff;border:0;border-radius:0;font-size:.72rem;padding:0;display:flex}
+.inwrap.dual #card-left::before{content:"L";left:-4px;clip-path:polygon(0 0,100% 0,0 100%);align-items:flex-start;justify-content:flex-start;padding:2px 0 0 4px}
+.inwrap.dual #card-right::before{content:"R";right:-4px;clip-path:polygon(0 0,100% 0,100% 100%);align-items:flex-start;justify-content:flex-end;padding:2px 4px 0 0}
+.inwrap.dual .hacts .actions{margin-left:auto}
