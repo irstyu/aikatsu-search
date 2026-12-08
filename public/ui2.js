@@ -35,7 +35,7 @@
  }).observe(document.body,{childList:true});
 
  // ヘルプ「?」: 丸い?をタップで説明。ほかの場所をタップ/タブ切替で、ふわっと消える
- var HELP={'入力したカード':'・入力したカードが、出た順に並びます\n・右側の表示で、入力中のシリンダー(左／右)が分かります\n・PR★・PR・ER・R・Nのマークは、カードのレアリティです\n・入力したカードの枚数は、マークの下に「○枚入力済み」と表示されます','保存データ':'保存した並びの一覧です。「読込」で入力欄に戻し、「投稿」でデータ投稿の画面へ進めます。','配列候補':'入力した並びに合う配列と、この先の高レア枠を表示します。\n・タップすると、その配列の全カードを見られます。\n・連続一致を最優先で表示します。\n・間に未入力カードがある場合も、順番が合えば候補に残します。\n・複数のカード名がある枠は、1枠のランダム候補として判定します。','マス目の見かた':'・マスの色は、その枠の情報の確かさを表します\n・緑＝確定（実際に確かめた）\n・黄＝推定（並びから推測した）\n・青＝不明（登録はしたが、確かでない）\n・白の点線＝未登録（まだ何も入れていない）\n・マスの上のPR★・PR・ER・R・Nはレアリティです','入力欄':'カードの取り出し口の左側から出たカードは「左シリンダー」、右側から出たカードは「右シリンダー」のタブで、出た順に1枚ずつ入力します。'};
+ var HELP={'入力したカード':'・入力したカードが、出た順に並びます\n・従来表示では、左右のタブで入力する側を切り替えます。同時表示では、左右の入力欄が並び、タップした側にそのまま入力できます(切り替えボタンは入力欄の上)\n・PR★・PR・ER・R・Nのマークは、カードのレアリティです\n・入力したカードの枚数は、各入力欄に「○枚入力済み」と表示されます','保存データ':'保存した並びの一覧です。「読込」で入力欄に戻し、「投稿」でデータ投稿の画面へ進めます。','配列候補':'入力した並びに合う配列と、この先の高レア枠を表示します。\n・タップすると、その配列の全カードを見られます。\n・連続一致を最優先で表示します。\n・間に未入力カードがある場合も、順番が合えば候補に残します。\n・複数のカード名がある枠は、1枠のランダム候補として判定します。','マス目の見かた':'・マスの色は、その枠の情報の確かさを表します\n・緑＝確定（実際に確かめた）\n・黄＝推定（並びから推測した）\n・青＝不明（登録はしたが、確かでない）\n・白の点線＝未登録（まだ何も入れていない）\n・マスの上のPR★・PR・ER・R・Nはレアリティです','入力欄':'カードの取り出し口の左側から出たカードは「左シリンダー」、右側から出たカードは「右シリンダー」に、出た順に1枚ずつ入力します。従来表示は左右のタブで切り替え、同時表示は左右の入力欄にそのまま入力できます。'};
  var ARR_HELP='No.1〜12はそれぞれ別々の100枠の配列です。枠内に複数の名前がある場合は、その中からランダムに1枚排出されます。';
  function helpText(t){return HELP[t]||(/^第\d+弾$/.test(t)?ARR_HELP:'')}
  var curQ=null,helpPop=null;
@@ -68,16 +68,16 @@
    }else{var c=getComputedStyle(el).display;if(c!=='none')cd=c}
   }).observe(el,{attributes:true,attributeFilter:['style']});
  }
- ['topFloat','backFloat','arrayFabContainer','contTab','contWrap','entryBox','manualBox'].forEach(function(id){smooth(document.getElementById(id))});
- smooth(document.querySelector('.searchbox'));
+ ['topFloat','backFloat','arrayFabContainer','contTab','contWrap','entryBox','manualBox-left','manualBox-right'].forEach(function(id){smooth(document.getElementById(id))});
+ [].forEach.call(document.querySelectorAll('.searchbox'),smooth);
  // 候補のサジェスト一覧: 消えるときも内容を残したまま ふわっと消す
- var sg=document.getElementById('suggestions');
- if(sg&&window.MutationObserver){var last='';
-  new MutationObserver(function(){
-   if(sg._ghost){if(sg.classList.contains('show')){sg._ghost=false;sg.classList.remove('ghost')}return}
-   if(sg.innerHTML.trim()){last=sg.innerHTML;return}
-   if(last){sg._ghost=true;sg.innerHTML=last;sg.classList.add('ghost');
-    setTimeout(function(){if(sg._ghost&&!sg.classList.contains('show')){sg.innerHTML='';sg.classList.remove('ghost');sg._ghost=false;last=''}},230)}
-  }).observe(sg,{childList:true,attributes:true,attributeFilter:['class']});
- }
+ ['left','right'].forEach(function(side){var sg=document.getElementById('suggestions-'+side);
+  if(sg&&window.MutationObserver){var last='';
+   new MutationObserver(function(){
+    if(sg._ghost){if(sg.classList.contains('show')){sg._ghost=false;sg.classList.remove('ghost')}return}
+    if(sg.innerHTML.trim()){last=sg.innerHTML;return}
+    if(last){sg._ghost=true;sg.innerHTML=last;sg.classList.add('ghost');
+     setTimeout(function(){if(sg._ghost&&!sg.classList.contains('show')){sg.innerHTML='';sg.classList.remove('ghost');sg._ghost=false;last=''}},230)}
+   }).observe(sg,{childList:true,attributes:true,attributeFilter:['class']});
+  }});
 })();
