@@ -622,3 +622,7 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 /* nyoro-fix-20261208-b17: サジェストの文字を小さく（画像は不変）／全配列表の文字を両表示共通で少し大きく */
 .suggestion{font-size:.85rem}
 .allbtn{font-size:.95rem}
+
+/* nyoro-fix-20261208-b18: サジェストは画像と名前を別の列に（名前が画像の下に回り込まない） */
+.suggestion .sugimg{flex:none}
+.suggestion .sugimg + span{flex:1;min-width:0}

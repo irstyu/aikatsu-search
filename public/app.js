@@ -173,7 +173,7 @@ var ti=window.toggleImages;window.toggleImages=function(){
   if(box&&window.MutationObserver){new MutationObserver(function(){var items=box.querySelectorAll('.suggestion'),m=(window.currentMatches||{})[side]||[];
    [].forEach.call(items,function(el,i){if(el.dataset.img)return;el.dataset.img='1';var c=m[i];if(!c)return;var first=el.querySelector('span');if(!first)return;
     if(c.name===''){first.innerHTML='<b>'+c.id+'</b>'}
-    else{var p=window.getCardImagePath?getCardImagePath(c.id,c.star):'';if(p){var im=document.createElement('img');im.className='sugimg';im.src=p;im.loading='lazy';first.insertBefore(im,first.firstChild)}}})
+    else{var p=window.getCardImagePath?getCardImagePath(c.id,c.star):'';if(p){var im=document.createElement('img');im.className='sugimg';im.src=p;im.loading='lazy';el.insertBefore(im,first)}}})
   }).observe(box,{childList:true})}});
 })();
 
