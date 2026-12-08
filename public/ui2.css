@@ -637,3 +637,5 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 .allbtn{background:#bfeaf7;border-color:#bfeaf7;color:#075b70;box-shadow:0 3px 10px #2221}
 /* nyoro-fix-20261208-b23: 全配列表に水色の枠線を追加（薄い塗りだけでは背景に埋もれるため） */
 .allbtn{border:2px solid #18a9d4}
+/* nyoro-fix-20261208-b24: 全配列表の文字に白ふち（テキストシャドウで縁取り） */
+.allbtn{text-shadow:1px 0 0 #fff,-1px 0 0 #fff,0 1px 0 #fff,0 -1px 0 #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
