@@ -205,7 +205,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
   $('dInv').onclick=async function(){var on=!s.wd_invalidated_at;
    if(!confirm(on?'この投稿を無効にします。集計・照合から外れます(元のデータは残ります)。よろしいですか?':'この投稿を有効に戻します。よろしいですか?'))return;
    try{await FX.run(function(){return A('POST','/api/admin/submissions/'+s.id+'/invalidate',{invalid:on})},'更新中…');$('ovc').classList.remove('show');msg(on?'無効にしました':'有効に戻しました','ok');await search(false)}catch(e){msg(e.message)}};
-   $('dDel').onclick=async function(){if(!confirm('この投稿を完全に削除します。元に戻せません。よろしいですか?'))return;try{await FX.run(function(){return A('DELETE','/api/admin/submissions/'+s.id)},'削除中…');$('ovc').classList.remove('show');msg('削除しました','ok');await search(false)}catch(e){msg(e.message)}};
+   $('dDel').onclick=async function(){if(!await FX.swipe('この投稿を完全に削除します。\n元に戻せません。','スワイプで完全に削除'))return;try{await FX.run(function(){return A('DELETE','/api/admin/submissions/'+s.id)},'削除中…');$('ovc').classList.remove('show');msg('削除しました','ok');await search(false)}catch(e){msg(e.message)}};
  }
  $('list').onclick=function(e){var r=e.target.closest('[data-i]');if(r)detail(rows[+r.dataset.i])};
  $('go').onclick=function(){search(true)};$('fJ').onchange=draw;
@@ -221,7 +221,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
   try{msg('');var r=await A('POST','/api/admin/users',{label:l});$('codeTxt').textContent=r.code;$('newcode').style.display='';$('ulabel').value='';await loadUsers()}catch(e){msg(e.message)}
  };
  $('codeCopy').onclick=function(){try{navigator.clipboard.writeText($('codeTxt').textContent);msg('コピーしました','ok')}catch(e){msg('コピーできませんでした。文字を選んでコピーしてください')}};
- $('ulist').onclick=async function(e){var b=e.target.closest('[data-rv]');if(!b)return;if(!confirm('このコードを失効しますか?(その人は使えなくなります。投稿は残ります)'))return;
+ $('ulist').onclick=async function(e){var b=e.target.closest('[data-rv]');if(!b)return;if(!await FX.swipe('このコードを失効します。\nその人は使えなくなります(投稿は残ります)。','スワイプで失効'))return;
   try{await A('POST','/api/admin/users/'+b.dataset.rv+'/revoke');await loadUsers()}catch(x){msg(x.message)}};
  // ================= 弾・カード =================
  async function loadEditions(){
@@ -234,7 +234,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
    '<label><input type="checkbox" data-f="accepting"'+(e.accepting?' checked':'')+'> 投稿を受け付ける</label></div>'+
    '<div class="row2"><button class="btn fill" style="flex:1" data-sv="'+e.id+'" type="button">保存</button><button class="btn red" data-del="'+e.id+'" type="button">削除</button></div></div>'}).join('');
  }
- $('eds').onclick=async function(e){var d=e.target.closest('[data-del]');if(d){if(!confirm('この弾を削除します。投稿やカードが1件でもある弾は削除できません。よろしいですか?'))return;try{await A('DELETE','/api/admin/editions/'+d.dataset.del);msg('弾を削除しました','ok');await loadEditions()}catch(x){msg(x.message)}return}var b=e.target.closest('[data-sv]');if(!b)return;var box=b.closest('.edrow'),g=function(f){return box.querySelector('[data-f="'+f+'"]')};
+ $('eds').onclick=async function(e){var d=e.target.closest('[data-del]');if(d){if(!await FX.swipe('この弾を削除します。\n投稿やカードが1件でもある弾は削除できません。','スワイプで削除'))return;try{await A('DELETE','/api/admin/editions/'+d.dataset.del);msg('弾を削除しました','ok');await loadEditions()}catch(x){msg(x.message)}return}var b=e.target.closest('[data-sv]');if(!b)return;var box=b.closest('.edrow'),g=function(f){return box.querySelector('[data-f="'+f+'"]')};
   try{await A('PUT','/api/admin/editions/'+b.dataset.sv,{label:g('label').value,status:g('status').value,accepting:g('accepting').checked});msg('保存しました','ok');await loadEditions()}catch(x){msg(x.message)}};
  $('newEd').onclick=async function(){try{await A('POST','/api/admin/editions',{id:$('newId').value.trim(),label:$('newLabel').value.trim()});$('newId').value='';$('newLabel').value='';msg('弾を追加しました','ok');await loadEditions()}catch(x){msg(x.message)}};
  $('cLoad').onclick=async function(){try{var r=await A('GET','/api/admin/cards?edition='+encodeURIComponent($('cEd').value));$('cText').value=r.cards.map(function(c){return[c.card_no,c.name,c.rarity||'',c.type||'',c.star?1:''].join(',')}).join('\n');msg(r.cards.length+'枚を表示しました','ok')}catch(x){msg(x.message)}};
@@ -253,7 +253,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
  var TABS=['1','2','3','4'];
  function tab(n){TABS.forEach(function(k){$('p'+k).style.display=k===n?'':'none';$('b'+k).className=k===n?'on':''})}
  TABS.forEach(function(k){$('b'+k).onclick=function(){msg('');tab(k)}});
- $('logout').onclick=function(){if(!confirm('この端末に保存した管理者キーを削除します。次回はキーの入力が必要になります。よろしいですか?'))return;AK.clearOwnerKey();location.reload()};
+ $('logout').onclick=async function(){if(!await FX.swipe('この端末に保存した管理者キーを削除します。\n次回はキーの入力が必要になります。','スワイプで削除'))return;AK.clearOwnerKey();location.reload()};
  function am(t){var m=$('amsg');m.textContent=t||'';m.className='msg'+(t?' show err':'')}
  async function enter(){
   try{await A('POST','/api/admin/check')}catch(e){AK.clearOwnerKey();$('auth').style.display='';$('main').style.display='none';am(e.message);return false}

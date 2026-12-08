@@ -368,7 +368,7 @@ function addSelected(side){
  if(!q)return;
  let c=sel[side];
  if(!c){const found=searchCards(q);if(found.length===1)c=found[0];else if(found.length>1){updateSuggestions(side);return}}
- if(!c){alert('カード番号か名前を確認してね。');return}
+ if(!c){if(window.FX){FX.shake(inp);FX.toast('カード番号か名前を確認してね','err')}else alert('カード番号か名前を確認してね。');return}
  histories[side].push({id:c.id,name:c.name,star:!!c.star});
  inp.value='';sel[side]=null;$('suggestions-'+side).classList.remove('show');currentSide=side;render();
 }
@@ -602,10 +602,11 @@ function updateLoadedName(){
 }
 
 function deleteHistory(index) {
-  if (!confirm('この保存データを削除してもよろしいですか？')) return;
+  (window.FX?FX.swipe('この保存データを削除します。','スワイプで削除'):Promise.resolve(confirm('この保存データを削除してもよろしいですか？'))).then(function(ok){if(!ok)return;
   const doDel=function(){const saved = readSaved();saved.splice(index, 1);writeSaved(saved);renderSavedList();};
   const row=document.querySelector('#savedListContainer .saved-item[data-i="'+index+'"]');
   if(row){row.classList.add('leaving');setTimeout(doDel,220)}else doDel();
+  });
 }
 
 function toggleSavedStar(idx){
@@ -659,10 +660,10 @@ function renameHistory(idx) {
 
 function deleteAllHistories() {
   const n = readSaved().length;
-  if (!n) { alert('削除する保存データはありません。'); return; }
-  if (!confirm('保存データ ' + n + '件をすべて削除しますか?(元に戻せません)')) return;
+  if (!n) { if(window.FX)FX.toast('削除する保存データはありません','info');else alert('削除する保存データはありません。'); return; }
+  (window.FX?FX.swipe('保存データ ' + n + '件をすべて削除します。\n元に戻せません。','スワイプで全件削除'):Promise.resolve(confirm('保存データ ' + n + '件をすべて削除しますか?(元に戻せません)'))).then(function(ok){if(!ok)return;
   localStorage.removeItem(STORAGE_KEY);
-  renderSavedList();
+  renderSavedList();});
 }
 
 // === スクロール・ナビゲーション機能 ===

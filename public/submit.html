@@ -64,12 +64,12 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   <div class="note2" id="hint"></div>
   <div class="cl" id="cl"></div>
   <div class="row2" id="bulk" style="display:none"><span class="note2">カードの間を一括で:</span><button id="allc" type="button" class="btn blue">すべて連続</button><button id="allu" type="button" class="btn">すべて不明</button></div>
-  <div class="row2"><label>メモ(任意)</label><input id="note" class="wide" maxlength="200" placeholder="例: 店名・号機など"></div>
+  <div class="row2"><span class="fxfl"><input id="note" class="wide" maxlength="200" placeholder="例: 店名・号機など"><label for="note">メモ(任意)</label></span></div>
   <div class="msg" id="msg"></div>
   <div class="acts"><button id="post" type="button" class="btn fill">投稿</button><button id="postBoth" type="button" class="btn fill">左右とも投稿</button><button id="draft" type="button" class="btn blue full">下書き保存</button></div>
   <div class="note2">間の指定:「連続」= 次に出た / 「飛ばした」= 間に記録していないカードがある / 「不明」= 分からない</div>
  </div>
- <div class="card2"><h2>自分の投稿</h2><div class="note2">下書きも、提出した投稿も、弾にかかわらず全部ここに出ます。</div><div class="note2" style="margin-top:6px"><label><input type="checkbox" id="invTgl"> 無効にした投稿も表示する</label></div><div class="sl" id="mine"><span class="note2">読み込み中…</span></div></div>
+ <div class="card2"><h2>自分の投稿</h2><div class="note2">下書きも、提出した投稿も、弾にかかわらず全部ここに出ます。</div><div class="note2" style="margin-top:6px"><label><input type="checkbox" id="invTgl"> 無効にした投稿も表示する</label></div><div class="sl" id="mine"><span class="fxsklines" aria-label="読み込み中"><i></i><i></i><i></i></span></div></div>
 </div>
 <div id="ovc"><div class="pn" id="pn"></div></div>
 
@@ -216,14 +216,14 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   box.innerHTML=out.map(function(c){return'<button type="button" class="sgi" data-n="'+c.n+'" data-s="'+c.s+'">'+imgTag(ed(),c)+'<span>No.'+c.n+' '+E(c.name)+(c.s?' <span class="st">★パラレル</span>':'')+'</span></button>'}).join('')}
  $('q').oninput=renderSug;
  $('sug').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;if(pushCard(+b.dataset.n,b.dataset.s==='1'))sugDone()};
- $('add').onclick=function(){var q=$('q').value.trim();if(!q){msg('番号かカード名を入力してください');return}
+ $('add').onclick=function(){var q=$('q').value.trim();if(!q){FX.shake($('q'));msg('番号かカード名を入力してください');return}
   if(/^\d+$/.test(q)){var n=parseInt(q,10);if(!(n>=1&&n<=999)){msg('カード番号は1〜999で入力してください');return}
    var m=master[ed()];if(m&&Object.keys(m).length&&!m[n+':0']){msg('この弾に無いカード番号です(★パラレルの有無も確認してください)');return}
    if(pushCard(n,false))sugDone();return}
   var L=masterList[ed()]||[],hit=L.filter(function(c){return c.name.indexOf(q)>=0});
   if(hit.length===1){if(pushCard(hit[0].n,hit[0].s))sugDone()}
   else if(hit.length>1)msg('候補が複数あります。下の候補から選んでください');
-  else msg('その名前のカードは見つかりませんでした')};
+  else{FX.shake($('q'));msg('その名前のカードは見つかりませんでした')}};
  $('q').onkeydown=function(e){if(e.key==='Enter')$('add').click()};
  $('cl').onclick=function(e){var x=e.target.closest('[data-x]');if(!x)return;var i=+x.dataset.x,f=forms[side];f.cards.splice(i,1);if(f.gaps.length)f.gaps.splice(i>0?i-1:0,1);draw()};
  $('cl').onchange=function(e){var g=e.target.closest('[data-g]');if(g)forms[side].gaps[+g.dataset.g]=g.value};
@@ -254,7 +254,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
    if(v)await viewMine(+v.dataset.view);
    else if(o){var r=await AK.api('GET','/api/me/submissions/'+o.dataset.open),s=r.submission;
     $('ed').value=s.edition_id;await loadMaster();side=s.side;forms[s.side]={id:s.id,parent:s.parent_id||null,cards:s.cards,gaps:s.gaps,note:s.note||''};setImp('');draw();drawPurpose();window.scrollTo({top:0,behavior:'smooth'})}
-   else if(d){if(!confirm('この下書きを削除しますか?'))return;await AK.api('DELETE','/api/submissions/'+d.dataset.del);msg('下書きを削除しました','ok');loadMine()}
+   else if(d){if(!await FX.swipe('この下書きを削除します。','スワイプで削除'))return;await AK.api('DELETE','/api/submissions/'+d.dataset.del);msg('下書きを削除しました','ok');loadMine()}
    else if(a){$('ed').value=a.dataset.ed;await loadMaster();side=a.dataset.side;forms[side]={id:null,parent:a.dataset.app,cards:[],gaps:[],note:''};setImp('');draw();drawPurpose();window.scrollTo({top:0,behavior:'smooth'})}
   }catch(x){msg(x.message)}
  };
