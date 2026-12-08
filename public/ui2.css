@@ -611,3 +611,10 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 /* nyoro-fix-20261208-b15: フラッグの色をJoy-Conイメージに（L=鮮やかな水色／R=サーモンオレンジ・未公開＝まとめて更新待ち） */
 .inwrap.dual #card-left::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 27'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2363e0f7'/%3E%3Cstop offset='1' stop-color='%2300b7e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2 L34 2 L2 25 Z' fill='url(%23g)' stroke='url(%23g)' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .inwrap.dual #card-right::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 27'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffa07e'/%3E%3Cstop offset='1' stop-color='%23ff6247'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2 L34 2 L34 25 Z' fill='url(%23g)' stroke='url(%23g)' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* nyoro-fix-20261208-b16: 同時表示はフラッグを廃し、ずらしプレート（枠の外側に左右色）＋入力中の枠線はその側の色／サジェスト行のはみ出し修正 */
+.inwrap.dual #card-left::before,.inwrap.dual #card-right::before{display:none}
+.inwrap.dual #card-left{box-shadow:-5px -5px 0 0 #0fb5e8,0 4px 14px rgba(238,63,142,.10)}
+.inwrap.dual #card-right{box-shadow:5px -5px 0 0 #ff7355,0 4px 14px rgba(238,63,142,.10)}
+.inwrap.dual #card-left.active{border-color:#00a8dd!important;box-shadow:-5px -5px 0 0 #0fb5e8,0 6px 18px rgba(0,168,221,.28)}
+.inwrap.dual #card-right.active{border-color:#ff6247!important;box-shadow:5px -5px 0 0 #ff7355,0 6px 18px rgba(255,98,71,.28)}
+.suggestion:has(.sugimg){height:auto;min-height:70px}
