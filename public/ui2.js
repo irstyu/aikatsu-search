@@ -45,7 +45,8 @@
   var w=document.createElement('span');w.className='hwrap';h.parentNode.insertBefore(w,h);w.appendChild(h);
   var b=document.createElement('button');b.type='button';b.className='helpq';b.textContent='?';b.dataset.t=t;b.setAttribute('aria-label',t+'の説明');w.appendChild(b)})}
  addHelps();
- /* 2026-12-08: 例ヒント横の？ボタンは本人の指示で撤去 */
+ var sbx=document.querySelector('.searchbox'),ab=sbx&&sbx.querySelector('.addbtn');
+ if(sbx&&ab){var qb=document.createElement('button');qb.type='button';qb.className='helpq';qb.textContent='?';qb.dataset.t='入力欄';qb.setAttribute('aria-label','入力のしかた');var ht=document.querySelector('.hint');if(ht&&ht.parentNode){var row=document.createElement('div');row.className='hwrap hintrow';ht.parentNode.insertBefore(row,ht);row.appendChild(qb);row.appendChild(ht)}else sbx.insertBefore(qb,ab)}
  var ag=document.getElementById('arrayGrid');if(ag&&window.MutationObserver)new MutationObserver(addHelps).observe(ag,{childList:true});
  document.addEventListener('click',function(e){var t=e.target;if(t.closest&&t.closest('.helppop'))return;var q=t.closest&&t.closest('.helpq'),same=q&&q===curQ;closeHelp();if(q&&!same)openHelp(q)});
  document.addEventListener('visibilitychange',closeHelp);window.addEventListener('hashchange',closeHelp);
