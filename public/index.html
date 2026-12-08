@@ -385,6 +385,7 @@ function gatherTyped(to){SIDES.forEach(s=>{if(s===to)return;const v=$('cardSearc
 $('layoutBtn').addEventListener('click',()=>setLayout(layout==='dual'?'single':'dual'));
 function switchSide(side){side=side==='left'?'left':'right';if(layout!=='dual'){const o=currentSide;currentSide=side;gatherTyped(side);if(o===side){}}else currentSide=side;render()}
 function setLayout(m){layout=m==='dual'?'dual':'single';try{localStorage.setItem('aikatsu_layout_v1',layout)}catch(e){}if(layout==='single')gatherTyped(currentSide);render()}
+function placeSearch(){SIDES.forEach(function(s){var card=$('card-'+s),sb=$('sb-'+s),sg=$('suggestions-'+s);if(!card||!sb||!sg)return;if(layout!=='dual'&&s===currentSide){var w=$('inwrap');w.insertBefore(sb,card);w.insertBefore(sg,card)}else{card.insertBefore(sb,card.firstChild);card.insertBefore(sg,sb.nextSibling)}})}
 function undo(side){side=side||currentSide;histories[side].pop();currentSide=side;render()}
 function removeCard(i,side){side=side||currentSide;histories[side].splice(i,1);currentSide=side;render()}
 function clearCurrent(side){side=side||currentSide;if(histories[side].length&&!confirm('この側の入力履歴をすべて消す？'))return;histories[side]=[];currentSide=side;render()}
@@ -497,6 +498,7 @@ function render(){
  $('inwrap').className='inwrap '+(layout==='dual'?'dual':'single s-'+currentSide);
  $('searchView').classList.toggle('dualmode',layout==='dual');
  $('layoutBtn').textContent=layout==='dual'?'従来表示にする':'同時表示にする';
+ $('layoutBtn').classList.toggle('dual-on',layout==='dual');placeSearch();
  const hist=histories[currentSide];$('candSide').textContent=SIDE_NAME[currentSide]+'シリンダー';
  if(!hist.length){$('candidateCount').textContent='入力待ち';$('results').className='empty';$('results').textContent='カードを入力すると、候補配列と次の高レア枠を表示します。';return}
  const th=partTh(), c=classify(hist,th), total=c.cont.length+c.ord.length+c.part.length;
