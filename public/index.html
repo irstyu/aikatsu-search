@@ -382,10 +382,10 @@ SIDES.forEach(side=>{
 });
 // 入力途中の文字を、見えている側の欄へ寄せる(従来表示は検索欄が1つに見えるため)
 function gatherTyped(to){SIDES.forEach(s=>{if(s===to)return;const v=$('cardSearch-'+s).value;if(v&&!$('cardSearch-'+to).value){$('cardSearch-'+to).value=v;$('cardSearch-'+s).value='';sel[s]=null;updateSuggestions(s);updateSuggestions(to)}})}
-$('layoutSeg').addEventListener('click',function(e){var b=e.target.closest('.seg');if(b)setLayout(b.dataset.m)});
+$('layoutSeg').addEventListener('click',()=>setLayout(layout==='dual'?'single':'dual'));
 function switchSide(side){side=side==='left'?'left':'right';if(layout!=='dual'){const o=currentSide;currentSide=side;gatherTyped(side);if(o===side){}}else currentSide=side;render()}
 function setLayout(m){layout=m==='dual'?'dual':'single';try{localStorage.setItem('aikatsu_layout_v1',layout)}catch(e){}if(layout==='single')gatherTyped(currentSide);render()}
-function placeSearch(){var ln=$('loadedName');SIDES.forEach(function(s){var card=$('card-'+s),sb=$('sb-'+s),sg=$('suggestions-'+s);if(!card||!sb||!sg)return;if(layout!=='dual'&&s===currentSide){var ed=document.querySelector('.edition');ed.parentNode.insertBefore(sb,ed.nextSibling);ed.parentNode.insertBefore(sg,sb.nextSibling);if(ln){var hh=card.querySelector('.hhead');if(hh)card.insertBefore(ln,hh.nextSibling)}}else{card.insertBefore(sb,card.firstChild);card.insertBefore(sg,sb.nextSibling)}});if(layout==='dual'&&ln){$('inwrap').insertBefore(ln,$('card-left'))}}
+function placeSearch(){var ln=$('loadedName');function mv(el,parent,before){if(!el||!parent)return;if(el.parentNode===parent&&(before?el.nextSibling===before:parent.lastChild===el))return;if(before)parent.insertBefore(el,before);else parent.appendChild(el)}SIDES.forEach(function(s){var card=$('card-'+s),sb=$('sb-'+s),sg=$('suggestions-'+s);if(!card||!sb||!sg)return;if(layout!=='dual'&&s===currentSide){var ed=document.querySelector('.edition');mv(sb,ed.parentNode,ed.nextSibling);mv(sg,ed.parentNode,sb.nextSibling);if(ln){var hh=card.querySelector('.hhead');if(hh)mv(ln,card,hh.nextSibling)}}else{mv(sb,card,card.firstChild);mv(sg,card,sb.nextSibling)}});if(layout==='dual'&&ln){mv(ln,$('inwrap'),$('card-left'))}}
 function undo(side){side=side||currentSide;histories[side].pop();currentSide=side;render()}
 function removeCard(i,side){side=side||currentSide;histories[side].splice(i,1);currentSide=side;render()}
 function clearCurrent(side){side=side||currentSide;if(histories[side].length&&!confirm('この側の入力履歴をすべて消す？'))return;histories[side]=[];currentSide=side;render()}

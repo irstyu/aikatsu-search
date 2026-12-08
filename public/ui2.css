@@ -580,3 +580,8 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 .inwrap.dual #card-left::before{content:"L";left:-4px;clip-path:polygon(0 0,100% 0,0 100%);align-items:flex-start;justify-content:flex-start;padding:2px 0 0 4px}
 .inwrap.dual #card-right::before{content:"R";right:-4px;clip-path:polygon(0 0,100% 0,100% 100%);align-items:flex-start;justify-content:flex-end;padding:2px 4px 0 0}
 .inwrap.dual .hacts .actions{margin-left:auto}
+
+/* nyoro-fix-20261208-b9: L/Rフラッグを大きく（他の要素の幅・余白は不変） */
+.inwrap.dual #card-left::before,.inwrap.dual #card-right::before{width:38px;height:38px;top:-16px;font-size:.95rem}
+.inwrap.dual #card-left::before{left:-5px;padding:3px 0 0 5px}
+.inwrap.dual #card-right::before{right:-5px;padding:3px 5px 0 0}
