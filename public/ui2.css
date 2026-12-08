@@ -633,3 +633,5 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 
 /* nyoro-fix-20261208-b21: 全配列表の水色を明るめ寄りに（濃すぎたため） */
 .allbtn{background:linear-gradient(180deg,#18a9d4,#0d8ab5);border-color:#0d8ab5;box-shadow:0 4px 12px rgba(13,138,181,.35)}
+/* nyoro-fix-20261208-b22: 全配列表を案1に（薄い水色ベタ＋濃い水色文字・グラデなし） */
+.allbtn{background:#bfeaf7;border-color:#bfeaf7;color:#075b70;box-shadow:0 3px 10px #2221}
