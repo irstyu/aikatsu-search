@@ -244,7 +244,7 @@ body{background-color:#fff6fa!important;background-image:url("data:image/svg+xml
 <button class="allbtn" type="button" onclick="showAllArrays()">全配列表</button>
 <button id="rightTab" class="tab active" type="button" onclick="switchSide('right')"><span class="circle">右</span>シリンダー</button>
 </div>
-<div class="resulttitle" id="histTitle"><h2>入力したカード</h2><button id="layoutBtn" class="mini" type="button">同時表示にする</button></div>
+<div class="resulttitle" id="histTitle"><h2>入力したカード</h2><span class="segctl" id="layoutSeg"><button type="button" class="seg" data-m="single">従来</button><button type="button" class="seg" data-m="dual">同時</button></span></div>
 <div id="loadedName" class="loadedname"></div>
 <div class="history hcard side-left" id="card-left" data-side="left">
 <div class="sbcell side-left" id="sb-left"><div class="searchbox"><input id="cardSearch-left" autocomplete="off" placeholder="番号・カード名で検索"><button class="addbtn" type="button" onclick="addSelected('left')">追加</button></div></div>
@@ -382,7 +382,7 @@ SIDES.forEach(side=>{
 });
 // 入力途中の文字を、見えている側の欄へ寄せる(従来表示は検索欄が1つに見えるため)
 function gatherTyped(to){SIDES.forEach(s=>{if(s===to)return;const v=$('cardSearch-'+s).value;if(v&&!$('cardSearch-'+to).value){$('cardSearch-'+to).value=v;$('cardSearch-'+s).value='';sel[s]=null;updateSuggestions(s);updateSuggestions(to)}})}
-$('layoutBtn').addEventListener('click',()=>setLayout(layout==='dual'?'single':'dual'));
+$('layoutSeg').addEventListener('click',function(e){var b=e.target.closest('.seg');if(b)setLayout(b.dataset.m)});
 function switchSide(side){side=side==='left'?'left':'right';if(layout!=='dual'){const o=currentSide;currentSide=side;gatherTyped(side);if(o===side){}}else currentSide=side;render()}
 function setLayout(m){layout=m==='dual'?'dual':'single';try{localStorage.setItem('aikatsu_layout_v1',layout)}catch(e){}if(layout==='single')gatherTyped(currentSide);render()}
 function placeSearch(){var ln=$('loadedName');SIDES.forEach(function(s){var card=$('card-'+s),sb=$('sb-'+s),sg=$('suggestions-'+s);if(!card||!sb||!sg)return;if(layout!=='dual'&&s===currentSide){var ed=document.querySelector('.edition');ed.parentNode.insertBefore(sb,ed.nextSibling);ed.parentNode.insertBefore(sg,sb.nextSibling);if(ln){var hh=card.querySelector('.hhead');if(hh)card.insertBefore(ln,hh.nextSibling)}}else{card.insertBefore(sb,card.firstChild);card.insertBefore(sg,sb.nextSibling)}});if(layout==='dual'&&ln){$('inwrap').insertBefore(ln,$('card-left'))}}
@@ -497,8 +497,7 @@ function render(){
  $('leftTab').classList.toggle('active',currentSide==='left');$('rightTab').classList.toggle('active',currentSide==='right');
  $('inwrap').className='inwrap '+(layout==='dual'?'dual':'single s-'+currentSide);
  $('searchView').classList.toggle('dualmode',layout==='dual');
- $('layoutBtn').textContent=layout==='dual'?'従来表示にする':'同時表示にする';
- $('layoutBtn').classList.toggle('dual-on',layout==='dual');placeSearch();
+ $('layoutSeg').querySelectorAll('.seg').forEach(function(b){b.classList.toggle('on',b.dataset.m===layout)});placeSearch();
  SIDES.forEach(function(s){var t=$('card-'+s).querySelector('.sideTitle');if(t)t.textContent=layout==='dual'?(s==='left'?'左':'右'):(s==='left'?'左シリンダー':'右シリンダー')});
  const hist=histories[currentSide];$('candSide').textContent=SIDE_NAME[currentSide]+'シリンダー';
  if(!hist.length){$('candidateCount').textContent='入力待ち';$('results').className='empty';$('results').textContent='カードを入力すると、候補配列と次の高レア枠を表示します。';return}

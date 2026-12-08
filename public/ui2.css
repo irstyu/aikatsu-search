@@ -570,3 +570,8 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 #layoutBtn.dual-on{background:#e85b91!important;border-color:#e85b91!important}
 /* nyoro-fix-20261208-b6: 同時表示の左右の枠の間をギリギリまで詰める */
 .inwrap.dual{column-gap:4px}
+
+/* nyoro-fix-20261208-b7: 表示切替を従来｜同時の2択トグルに */
+.segctl{display:inline-flex;border:2px solid #573647;border-radius:999px;overflow:hidden;background:#fff}
+.segctl .seg{border:0;background:#fff;color:#573647;font-family:inherit;font-weight:800;font-size:.85rem;padding:6px 16px;cursor:pointer;line-height:1.2}
+.segctl .seg.on{background:#573647;color:#fff}
