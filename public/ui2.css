@@ -642,3 +642,6 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 /* nyoro-fix-20261208-b25: 全配列表を白文字＋水色ふちに反転（記号にも水色ふち） */
 .allbtn{color:#fff;text-shadow:1px 0 0 #0d8ab5,-1px 0 0 #0d8ab5,0 1px 0 #0d8ab5,0 -1px 0 #0d8ab5,1px 1px 0 #0d8ab5,-1px -1px 0 #0d8ab5,1px -1px 0 #0d8ab5,-1px 1px 0 #0d8ab5}
 .allbtn svg{filter:drop-shadow(1px 0 0 #0d8ab5) drop-shadow(-1px 0 0 #0d8ab5) drop-shadow(0 1px 0 #0d8ab5) drop-shadow(0 -1px 0 #0d8ab5)}
+/* nyoro-fix-20261208-b26: 白文字＋水色ふちは見づらいため、濃い水色文字（ふち無し）に戻す */
+.allbtn{color:#075b70;text-shadow:none}
+.allbtn svg{filter:none}
