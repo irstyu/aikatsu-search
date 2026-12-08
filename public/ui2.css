@@ -560,3 +560,9 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 .inwrap.dual .history{margin:6px 0}
 
 .inwrap.dual .legendin{display:none}
+/* nyoro-fix-20261208-b4: 切替ボタンの同時色をピンクに戻す／同時表示の左・右は枠の角タグへ（中の見出し行は畳む） */
+#layoutBtn.dual-on{background:#ee2b8f!important;color:#fff!important;border-color:#ee2b8f!important}
+.inwrap.dual .history{position:relative;margin-top:10px}
+.inwrap.dual .history .hhead{display:none}
+.inwrap.dual #card-left::before{content:"左";position:absolute;top:-9px;left:12px;background:#fff;border:2px solid #ee2b8f;color:#e85b91;font-weight:900;font-size:.78rem;line-height:1;padding:3px 10px;border-radius:999px;z-index:3}
+.inwrap.dual #card-right::before{content:"右";position:absolute;top:-9px;right:12px;background:#fff;border:2px solid #ee2b8f;color:#e85b91;font-weight:900;font-size:.78rem;line-height:1;padding:3px 10px;border-radius:999px;z-index:3}
