@@ -547,7 +547,10 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 /* nyoro-fix-20261208-b2: 切替ボタンの色・同時表示の余白とラベル位置・名前の行数制限 */
 #layoutBtn.dual-on{background:#573647!important;color:#fff!important;border-color:#573647!important}
 .inwrap.dual .history{padding:7px}
-.inwrap.dual #card-right .sidebox{align-self:flex-end}
+.inwrap.dual #card-left .sidebox{align-self:flex-start;margin:0 auto 0 0}
+.inwrap.dual #card-right .sidebox{align-self:flex-end;margin:0 0 0 auto}
+.inwrap.dual .sidebox{padding:3px 10px}
+.inwrap.dual #loadedName:empty{display:none}
 .inwrap.dual .chip .cname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 
 /* nyoro-fix-20261208-b3: 同時表示の縦の間隔を圧縮 */

@@ -499,6 +499,7 @@ function render(){
  $('searchView').classList.toggle('dualmode',layout==='dual');
  $('layoutBtn').textContent=layout==='dual'?'従来表示にする':'同時表示にする';
  $('layoutBtn').classList.toggle('dual-on',layout==='dual');placeSearch();
+ SIDES.forEach(function(s){var t=$('card-'+s).querySelector('.sideTitle');if(t)t.textContent=layout==='dual'?(s==='left'?'左':'右'):(s==='left'?'左シリンダー':'右シリンダー')});
  const hist=histories[currentSide];$('candSide').textContent=SIDE_NAME[currentSide]+'シリンダー';
  if(!hist.length){$('candidateCount').textContent='入力待ち';$('results').className='empty';$('results').textContent='カードを入力すると、候補配列と次の高レア枠を表示します。';return}
  const th=partTh(), c=classify(hist,th), total=c.cont.length+c.ord.length+c.part.length;
