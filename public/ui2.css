@@ -533,3 +533,12 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 .inwrap.dual .history .hacts{flex-wrap:wrap;gap:6px}
 .inwrap.dual .chip{padding:7px 8px;gap:6px;font-size:.8rem}
 #searchView:not(.dualmode) #candSide{display:none}
+
+/* nyoro-fix-20261208: 検索欄を入力したカードの枠内へ / 凡例バッジ撤去 / シリンダー名を中央揃え / 読込中は枠外の全幅へ */
+.hcard .searchbox{border:0!important;box-shadow:none!important;background:transparent;padding:2px 0 0}
+.hcard .suggestions{box-shadow:none}
+.inwrap.dual>.hint,.inwrap.dual>.switchrow,.inwrap.dual>#histTitle,.inwrap.dual>#loadedName{grid-column:1/-1}
+.history .hhead{justify-content:center!important}
+.inwrap.dual .history .sidebox{align-self:center}
+#histTitle{gap:10px}
+#loadedName{margin:2px 0 6px}

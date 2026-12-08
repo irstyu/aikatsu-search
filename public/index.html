@@ -237,27 +237,26 @@ body{background-color:#fff6fa!important;background-image:url("data:image/svg+xml
 <section id="searchView" class="view active">
 <div class="hero"><div class="eyebrow">CARD ARRAY FINDER</div><h1>次のレアカードを見つけよう。</h1><p>出たカードを順番に入力すると、左右それぞれの配列候補を絞り込めます。集まった記録で、確認できる配列がどんどん増えます。</p></div>
 <div id="sessBar" class="sessbar"></div>
-<div class="edition"><label for="editionSelect">弾を選択</label><select id="editionSelect"><option value="1">第1弾</option><option value="2" disabled>第2弾(データ追加待ち)</option></select><button id="sugImgBtn" class="mini" type="button" style="margin-left:auto">候補画像 ON</button><button id="layoutBtn" class="mini" type="button">同時表示にする</button></div><div id="inwrap" class="inwrap single s-right">
-<div class="sbcell side-left" id="sb-left"><div class="searchbox"><input id="cardSearch-left" autocomplete="off" placeholder="番号・カード名で検索"><button class="addbtn" type="button" onclick="addSelected('left')">追加</button></div></div>
-<div class="sbcell side-right" id="sb-right"><div class="searchbox"><input id="cardSearch-right" autocomplete="off" placeholder="番号・カード名で検索"><button class="addbtn" type="button" onclick="addSelected('right')">追加</button></div></div>
+<div class="edition"><label for="editionSelect">弾を選択</label><select id="editionSelect"><option value="1">第1弾</option><option value="2" disabled>第2弾(データ追加待ち)</option></select><button id="sugImgBtn" class="mini" type="button" style="margin-left:auto">候補画像 ON</button></div><div id="inwrap" class="inwrap single s-right">
 <div class="hint" id="exHint"></div>
-<div id="suggestions-left" class="suggestions side-left"></div>
-<div id="suggestions-right" class="suggestions side-right"></div>
 <div class="switchrow">
 <button id="leftTab" class="tab" type="button" onclick="switchSide('left')"><span class="circle">左</span>シリンダー</button>
 <button class="allbtn" type="button" onclick="showAllArrays()">全配列表</button>
 <button id="rightTab" class="tab active" type="button" onclick="switchSide('right')"><span class="circle">右</span>シリンダー</button>
 </div>
-<div class="resulttitle" id="histTitle"><h2>入力したカード</h2></div>
+<div class="resulttitle" id="histTitle"><h2>入力したカード</h2><button id="layoutBtn" class="mini" type="button">同時表示にする</button></div>
+<div id="loadedName" class="loadedname"></div>
 <div class="history hcard side-left" id="card-left" data-side="left">
-<div class="historytop hhead"><div class="hleft"><div class="legendin"><span class="badge par">PR★</span><span class="badge pr">PR</span><span class="badge er">ER</span><span class="badge r">R</span><span class="badge n">N</span></div></div><div class="sidebox"><strong class="sideTitle">左シリンダー</strong></div></div>
-<div id="loadedName-left" class="loadedname"></div>
+<div class="sbcell side-left" id="sb-left"><div class="searchbox"><input id="cardSearch-left" autocomplete="off" placeholder="番号・カード名で検索"><button class="addbtn" type="button" onclick="addSelected('left')">追加</button></div></div>
+<div id="suggestions-left" class="suggestions side-left"></div>
+<div class="historytop hhead"><div class="sidebox"><strong class="sideTitle">左シリンダー</strong></div></div>
 <div class="historytop hacts"><span class="inputCount" id="inputCount-left">0枚入力済み</span><div class="actions"><button class="ghost undo" type="button" onclick="undo('left')">1つ戻す</button><button class="ghost clr" type="button" onclick="clearCurrent('left')">クリア</button></div></div>
 <div id="chips-left" class="chips"></div>
 </div>
 <div class="history hcard side-right" id="card-right" data-side="right">
-<div class="historytop hhead"><div class="hleft"><div class="legendin"><span class="badge par">PR★</span><span class="badge pr">PR</span><span class="badge er">ER</span><span class="badge r">R</span><span class="badge n">N</span></div></div><div class="sidebox"><strong class="sideTitle">右シリンダー</strong></div></div>
-<div id="loadedName-right" class="loadedname"></div>
+<div class="sbcell side-right" id="sb-right"><div class="searchbox"><input id="cardSearch-right" autocomplete="off" placeholder="番号・カード名で検索"><button class="addbtn" type="button" onclick="addSelected('right')">追加</button></div></div>
+<div id="suggestions-right" class="suggestions side-right"></div>
+<div class="historytop hhead"><div class="sidebox"><strong class="sideTitle">右シリンダー</strong></div></div>
 <div class="historytop hacts"><span class="inputCount" id="inputCount-right">0枚入力済み</span><div class="actions"><button class="ghost undo" type="button" onclick="undo('right')">1つ戻す</button><button class="ghost clr" type="button" onclick="clearCurrent('right')">クリア</button></div></div>
 <div id="chips-right" class="chips"></div>
 </div>
@@ -592,12 +591,12 @@ function loadHistory(index) {
 
 // 入力欄に「読込中: 保存名」を出す(入力を変えたら「(編集中)」)
 function updateLoadedName(){
-  const els=['left','right'].map(s=>document.getElementById('loadedName-'+s)).filter(Boolean);if(!els.length)return;
+  const el=document.getElementById('loadedName');if(!el)return;
   const ref=window.loadedRef;
-  if(!ref || (!histories.left.length && !histories.right.length)){window.loadedRef=null;els.forEach(el=>{el.innerHTML='';el.classList.remove('show')});return}
+  if(!ref || (!histories.left.length && !histories.right.length)){window.loadedRef=null;el.innerHTML='';el.classList.remove('show');return}
   const same=cardSig(histories.left)===ref.l && cardSig(histories.right)===ref.r;
-  const html='読込中: <b>'+esc(ref.name)+'</b>'+(same?'':'<span class="edited">(編集中)</span>');
-  els.forEach(el=>{el.innerHTML=html;el.classList.add('show')});
+  el.innerHTML='読込中: <b>'+esc(ref.name)+'</b>'+(same?'':'<span class="edited">(編集中)</span>');
+  el.classList.add('show');
 }
 
 function deleteHistory(index) {
