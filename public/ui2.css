@@ -647,3 +647,5 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 .allbtn svg{filter:none}
 /* nyoro-fix-20261208-b27: 全配列表の地を水色パステルに（枠線と濃い文字は維持） */
 .allbtn{background:#d6f2fc}
+/* nyoro-fix-20261208-b28: 全配列表に白い内枠ライン（案A・試行） */
+.allbtn{box-shadow:inset 0 0 0 2px #fff,0 3px 10px #2221}
