@@ -618,3 +618,7 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 .inwrap.dual #card-left.active{border-color:#00a8dd!important;box-shadow:-5px -5px 0 0 #0fb5e8,0 6px 18px rgba(0,168,221,.28)}
 .inwrap.dual #card-right.active{border-color:#ff6247!important;box-shadow:5px -5px 0 0 #ff7355,0 6px 18px rgba(255,98,71,.28)}
 .suggestion:has(.sugimg){height:auto;min-height:70px}
+
+/* nyoro-fix-20261208-b17: サジェストの文字を小さく（画像は不変）／全配列表の文字を両表示共通で少し大きく */
+.suggestion{font-size:.85rem}
+.allbtn{font-size:.95rem}
