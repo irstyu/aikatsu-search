@@ -645,3 +645,5 @@ body.hide-images #arrayDetail .cbox{display:none!important}
 /* nyoro-fix-20261208-b26: 白文字＋水色ふちは見づらいため、濃い水色文字（ふち無し）に戻す */
 .allbtn{color:#075b70;text-shadow:none}
 .allbtn svg{filter:none}
+/* nyoro-fix-20261208-b27: 全配列表の地を水色パステルに（枠線と濃い文字は維持） */
+.allbtn{background:#d6f2fc}
