@@ -78,7 +78,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
    <h2 style="margin-top:18px">カード情報のJSON取り込み</h2>
    <div class="note2">公式のカード情報(JSON)を取り込んで、カードリスト・配列サーチの候補・投稿画面で使うカードマスタを更新する場所です。<br>・形式は、1枚ずつの { } を並べた JSON の配列です。項目: <b>edition_id</b>(弾。例 "1"・"2"・プロモは "P")、<b>card_no</b>(番号 1〜999)、<b>star</b>(パラレルなら 1、それ以外 0)、<b>name</b>(カード名)、<b>rarity</b>(N / R / PR / ER / PAR)、type(cute / cool / sexy / pop。省略可)、landscape(横向きなら 1。省略時 0)。太字は必須です。<br>・同じ弾・番号・★のカードがすでにあれば上書き、無ければ追加します(消すことはしません)。<br>・まちがいのある行は取り込まず、何件目かを表示します。まず「内容を確認」で、取り込む前の結果を見られます。<br>例: <b>[{"edition_id":"2","card_no":4,"star":0,"name":"スイートレストランシャツ","rarity":"R","type":"cute","landscape":0}]</b></div>
    <div class="row2"><input id="jFile" type="file" accept=".json,application/json"><button id="jAI" type="button" class="btn blue">AIにJSONを作らせる</button></div>
-   <textarea id="jText" class="t card2" placeholder='[{"edition_id":"2","card_no":1,"star":0,"name":"カード名","rarity":"N","type":"cute","landscape":0}]'></textarea>
+   <textarea id="jText" class="t card2" placeholder="ここにJSONを貼り付け" ></textarea>
    <div class="row2"><button id="jPrev" type="button" class="btn blue" style="flex:1">内容を確認(まだ取り込みません)</button><button id="jRun" type="button" class="btn fill" style="flex:1" disabled>取り込む</button></div>
    <div id="jOut" class="note2" style="color:#573647"></div>
    <div style="margin-top:14px;padding-top:10px;border-top:1.5px dashed #f8a5c9"><b style="color:#573647">いまの登録</b></div><div class="row2" style="margin-top:6px"><label>弾</label><select id="jEd"></select><button id="jLoad" type="button" class="btn blue">いまの登録をJSONで表示</button></div></div>
