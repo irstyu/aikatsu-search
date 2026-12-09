@@ -75,11 +75,13 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
   <div class="card2" id="p3" style="display:none;margin-top:12px"><h2>弾の設定</h2>
    <div class="note2">弾(第1弾・第2弾…)ごとの状態を決める画面です。<br>・<b>状態</b>: 収集中=配列がまだ分からない / 仮確定あり=一部の並びを仮に確定した / 確定済み=100枠がそろった。<br>・<b>投稿を受け付ける</b>: 状態とは別の設定です。<b>確定済みの弾でも、チェックが入っていれば投稿を受け付けます</b>(確定した配列は投稿で書き換えません。差分の報告として集めます)。止めたいときだけ外してください。<br>・投稿画面に出る「何を集めているか」は、状態から自動で変わります。<br>※ 左右は、このゲームでは別々の配列なので、いつも別々に集めます(設定はありません)。</div><div id="eds"></div>
    <div class="row2" style="margin-top:12px"><input id="newId" class="num" inputmode="numeric" placeholder="弾の番号"><input id="newLabel" class="wide" placeholder="名前(例: 第3弾)"><button id="newEd" type="button" class="btn fill">弾を追加</button></div>
-   <h2 style="margin-top:18px">カード登録</h2>
-   <div class="note2">弾ごとのカード(番号・名前・レアリティ・タイプ)を登録して、投稿画面でカードを選べるようにする場所です。※ 今後、公式の情報をJSONで取り込む形に置き換える予定です。<br>1行に1枚、「番号,カード名,レアリティ,タイプ,パラレル」の形で入力します。レアリティは N / R / PR / ER、タイプは cute / cool / sexy / pop、パラレルは 1(★)か空欄です。例: <b>12,ドリーミースターパンプス,R,cute,</b></div>
-   <div class="row2"><label>弾</label><select id="cEd"></select><button id="cLoad" type="button" class="btn blue">いまの登録を表示</button></div>
-   <textarea id="cText" class="t card2" placeholder="1,カード名,N,cute,"></textarea>
-   <div class="row2"><button id="cSave" type="button" class="btn fill" style="flex:1">登録(同じ番号は上書き)</button></div><div class="row2" style="margin-top:8px"><button id="cSeed" type="button" class="btn blue" style="flex:1">カードリストの内容を一括投入</button></div></div>
+   <h2 style="margin-top:18px">カード情報のJSON取り込み</h2>
+   <div class="note2">公式のカード情報(JSON)を取り込んで、カードリスト・配列サーチの候補・投稿画面で使うカードマスタを更新する場所です。<br>・形式は、1枚ずつの { } を並べた JSON の配列です。項目: <b>edition_id</b>(弾。例 "1"・"2"・プロモは "P")、<b>card_no</b>(番号 1〜999)、<b>star</b>(パラレルなら 1、それ以外 0)、<b>name</b>(カード名)、<b>rarity</b>(N / R / PR / ER / PAR)、type(cute / cool / sexy / pop。省略可)、landscape(横向きなら 1。省略時 0)。太字は必須です。<br>・同じ弾・番号・★のカードがすでにあれば上書き、無ければ追加します(消すことはしません)。<br>・まちがいのある行は取り込まず、何件目かを表示します。まず「内容を確認」で、取り込む前の結果を見られます。<br>例: <b>[{"edition_id":"2","card_no":4,"star":0,"name":"スイートレストランシャツ","rarity":"R","type":"cute","landscape":0}]</b></div>
+   <div class="row2"><input id="jFile" type="file" accept=".json,application/json"></div>
+   <textarea id="jText" class="t card2" placeholder='[{"edition_id":"2","card_no":1,"star":0,"name":"カード名","rarity":"N","type":"cute","landscape":0}]'></textarea>
+   <div class="row2"><button id="jPrev" type="button" class="btn blue" style="flex:1">内容を確認(まだ取り込みません)</button><button id="jRun" type="button" class="btn fill" style="flex:1" disabled>取り込む</button></div>
+   <div id="jOut" class="note2" style="color:#573647"></div>
+   <div class="row2" style="margin-top:10px"><label>弾</label><select id="jEd"></select><button id="jLoad" type="button" class="btn blue">いまの登録をJSONで表示</button></div></div>
 
   <div class="card2" id="p4" style="display:none;margin-top:12px"><h2>書き出し(バックアップ)</h2>
    <div class="note2">投稿・投稿者の呼び名・弾の設定を、JSONで書き出します(アクセスコードは含まれません)。こまめに保管してください。</div>
@@ -227,8 +229,11 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
  async function loadEditions(){
   var r=await A('GET','/api/admin/editions');editions=r.editions;
   var opts=editions.map(function(e){return'<option value="'+e.id+'">'+E(e.label)+'</option>'}).join('');
-  $('fEd').innerHTML='<option value="">すべて</option>'+opts;$('cEd').innerHTML=opts;$('xEd').innerHTML='<option value="">すべて</option>'+opts;
-  $('eds').innerHTML=editions.map(function(e){return'<div class="edrow" data-e="'+e.id+'"><div class="row2"><b>'+E(e.label)+'</b><span class="note2">提出 '+e.submitted+'件 / カード '+e.cards+'枚</span></div>'+
+  // 数字でない弾(プロモ P)は、投稿を受け付けない弾。投稿・書き出しの選択肢と弾の設定には出さず、カード取り込みでだけ扱う
+  var allEds=editions,isNum=function(e){return/^\d+$/.test(e.id)};editions=allEds.filter(isNum);opts=editions.map(function(e){return'<option value="'+e.id+'">'+E(e.label)+'</option>'}).join('');
+  $('fEd').innerHTML='<option value="">すべて</option>'+opts;$('xEd').innerHTML='<option value="">すべて</option>'+opts;
+  var jv=$('jEd').value;$('jEd').innerHTML=allEds.map(function(e){return'<option value="'+E(e.id)+'">'+E(e.label)+'</option>'}).join('');if(jv)$('jEd').value=jv;edLabel={};allEds.forEach(function(e){edLabel[e.id]=e.label});
+  $('eds').innerHTML=allEds.filter(function(e){return!isNum(e)}).map(function(e){return'<div class="edrow"><div class="row2"><b>'+E(e.label)+'</b><span class="note2">カード '+e.cards+'枚(投稿は受け付けない弾です。カードはJSON取り込みで更新します)</span></div></div>'}).join('')+editions.map(function(e){return'<div class="edrow" data-e="'+e.id+'"><div class="row2"><b>'+E(e.label)+'</b><span class="note2">提出 '+e.submitted+'件 / カード '+e.cards+'枚</span></div>'+
    '<div class="row2"><label>名前</label><input class="wide" data-f="label" value="'+E(e.label)+'"></div>'+
    '<div class="row2"><label>状態</label><select data-f="status">'+['collecting','provisional','confirmed'].map(function(s){return'<option value="'+s+'"'+(e.status===s?' selected':'')+'>'+ST[s]+'</option>'}).join('')+'</select>'+
    '<label><input type="checkbox" data-f="accepting"'+(e.accepting?' checked':'')+'> 投稿を受け付ける</label></div>'+
@@ -237,15 +242,38 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
  $('eds').onclick=async function(e){var d=e.target.closest('[data-del]');if(d){if(!await FX.swipe('この弾を削除します。\n投稿やカードが1件でもある弾は削除できません。','スワイプで削除'))return;try{await A('DELETE','/api/admin/editions/'+d.dataset.del);msg('弾を削除しました','ok');await loadEditions()}catch(x){msg(x.message)}return}var b=e.target.closest('[data-sv]');if(!b)return;var box=b.closest('.edrow'),g=function(f){return box.querySelector('[data-f="'+f+'"]')};
   try{await A('PUT','/api/admin/editions/'+b.dataset.sv,{label:g('label').value,status:g('status').value,accepting:g('accepting').checked});msg('保存しました','ok');await loadEditions()}catch(x){msg(x.message)}};
  $('newEd').onclick=async function(){try{await A('POST','/api/admin/editions',{id:$('newId').value.trim(),label:$('newLabel').value.trim()});$('newId').value='';$('newLabel').value='';msg('弾を追加しました','ok');await loadEditions()}catch(x){msg(x.message)}};
- $('cLoad').onclick=async function(){try{var r=await A('GET','/api/admin/cards?edition='+encodeURIComponent($('cEd').value));$('cText').value=r.cards.map(function(c){return[c.card_no,c.name,c.rarity||'',c.type||'',c.star?1:''].join(',')}).join('\n');msg(r.cards.length+'枚を表示しました','ok')}catch(x){msg(x.message)}};
- $('cSeed').onclick=async function(){if(!confirm('カードリストの内容を、サーバーのカード表へ一括投入します。よろしいですか?'))return;try{var r=await FX.run(function(){return A('POST','/api/admin/cards/seed')},'投入中…');msg('カードマスタを'+r.count+'件投入しました','ok')}catch(e){msg(e.message)}};
-  $('cSave').onclick=async function(){
-  var cards=[],bad=null;
-  $('cText').value.split('\n').forEach(function(line,i){line=line.trim();if(!line||bad)return;var p=line.split(',').map(function(x){return x.trim()});
-   var n=parseInt(p[0],10);if(!(n>=1&&n<=999)||!p[1]){bad=(i+1)+'行目: 番号(1〜999)とカード名が必要です';return}
-   cards.push({n:n,name:p[1],rarity:p[2]||undefined,type:p[3]||undefined,s:(p[4]==='1'||p[4]==='★')?1:0})});
-  if(bad){msg(bad);return}if(!cards.length){msg('登録するカードがありません');return}
-  try{var r=await A('PUT','/api/admin/cards',{edition:$('cEd').value,cards:cards});msg(r.count+'枚を登録しました','ok');await loadEditions()}catch(x){msg(x.message)}};
+ // ================= カード情報のJSON取り込み(便B) =================
+ var edLabel={},jChecked=null,JCH=200;
+ function jRows(){var t=$('jText').value.trim();if(!t)throw new Error('JSON を貼り付けるか、ファイルを選んでください');var v;
+  try{v=JSON.parse(t)}catch(e){throw new Error('JSON として読めません: '+e.message)}
+  if(v&&!Array.isArray(v)&&Array.isArray(v.cards))v=v.cards;
+  if(!Array.isArray(v))throw new Error('いちばん外側を [ ] の配列にしてください');if(!v.length)throw new Error('カードが1件もありません');return v}
+ function jKey(c){return c&&typeof c==='object'?String(c.edition_id)+':'+Number(c.card_no)+':'+((c.star===1||c.star===true||c.star==='1')?1:0):null}
+ // 200件ずつ送る(1回の大きさに上限があるため)。件数・弾ごとの内訳・エラーをまとめる
+ async function jSend(rows,dry){var tot={added:0,updated:0,unchanged:0,errors:[],editions:{}};
+  if(rows.length>JCH){var seen={},dup=[];rows.forEach(function(c,i){var k=jKey(c);if(!k)return;if(seen[k])dup.push((i+1)+'件目('+seen[k]+'件目と重複)');else seen[k]=i+1});
+   if(dup.length)throw new Error('同じカード(弾・番号・★)が重複しています: '+dup.slice(0,10).join('、')+(dup.length>10?' ほか':''))}
+  for(var i=0;i<rows.length;i+=JCH){var r=await A('POST','/api/admin/cards/import',{cards:rows.slice(i,i+JCH),offset:i,dry_run:dry});
+   ['added','updated','unchanged'].forEach(function(k){tot[k]+=r[k]});tot.errors=tot.errors.concat(r.errors);
+   Object.keys(r.editions).forEach(function(e){var p=tot.editions[e]||(tot.editions[e]={added:0,updated:0,unchanged:0});['added','updated','unchanged'].forEach(function(k){p[k]+=r.editions[e][k]})})}
+  return tot}
+ function jShow(t,rows,dry){var h='<b>'+(dry?'確認の結果(まだ取り込んでいません)':'取り込みました')+'</b>: 全'+rows.length+'件 → 追加 '+t.added+'件・更新 '+t.updated+'件・変更なし '+t.unchanged+'件・エラー '+t.errors.length+'件';
+  var eds=Object.keys(t.editions).sort(function(a,b){return(/^\d+$/.test(a)?+a:1e6)-(/^\d+$/.test(b)?+b:1e6)});
+  if(eds.length)h+='<div style="margin-top:6px">'+eds.map(function(e){var p=t.editions[e];return'・'+E(edLabel[e]||('弾 '+e))+': '+(p.added+p.updated+p.unchanged)+'件(追加 '+p.added+' / 更新 '+p.updated+' / 変更なし '+p.unchanged+')'}).join('<br>')+'</div>';
+  if(t.errors.length)h+='<div style="margin-top:6px;color:#c0392b"><b>エラーの行(取り込'+(dry?'まれません':'んでいません')+')</b><br>'+t.errors.slice(0,100).map(function(x){var c=rows[x.row-1],nm=c&&typeof c==='object'&&c.name?'「'+E(String(c.name).slice(0,30))+'」':'';return x.row+'件目'+nm+': '+E(x.message)}).join('<br>')+(t.errors.length>100?'<br>ほか '+(t.errors.length-100)+'件':'')+'</div>';
+  $('jOut').innerHTML=h}
+ $('jText').addEventListener('input',function(){jChecked=null;$('jRun').disabled=true});
+ $('jFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){$('jText').value=String(rd.result||'');jChecked=null;$('jRun').disabled=true;$('jOut').textContent='ファイルを読み込みました。「内容を確認」を押してください'};rd.readAsText(f)};
+ $('jPrev').onclick=async function(){var rows;try{rows=jRows()}catch(x){msg(x.message);$('jOut').textContent=x.message;return}
+  try{var t=await FX.run(function(){return jSend(rows,true)},'確認中…');jShow(t,rows,true);jChecked=(t.added+t.updated)>0?$('jText').value:null;$('jRun').disabled=!jChecked;
+   if(!jChecked)msg(t.errors.length?'取り込めるカードがありません。エラーの行を直してください':'すべて登録済みと同じ内容です(取り込む必要はありません)','ok')}catch(x){msg(x.message)}};
+ $('jRun').onclick=async function(){if(!jChecked||jChecked!==$('jText').value){msg('先に「内容を確認」を押してください');return}var rows=jRows();
+  if(!confirm('確認した内容でカードマスタを更新します(エラーの行は取り込みません)。よろしいですか?'))return;
+  try{var t=await FX.run(function(){return jSend(rows,false)},'取り込み中…');jShow(t,rows,false);msg('追加 '+t.added+'件・更新 '+t.updated+'件・エラー '+t.errors.length+'件','ok');jChecked=null;$('jRun').disabled=true;await loadEditions()}
+  catch(x){msg(x.message+'(途中で止まった場合は、もう一度「内容を確認」から実行してください。同じ内容は上書きされるだけです)')}};
+ $('jLoad').onclick=async function(){var e=$('jEd').value;try{var r=await A('GET','/api/admin/cards?edition='+encodeURIComponent(e));
+  $('jText').value='[\n'+r.cards.map(function(c){return JSON.stringify({edition_id:e,card_no:c.card_no,star:c.star,name:c.name,rarity:c.rarity,type:c.type,landscape:c.landscape})}).join(',\n')+'\n]';
+  jChecked=null;$('jRun').disabled=true;$('jOut').textContent=(edLabel[e]||e)+'のいまの登録('+r.cards.length+'枚)を表示しました。直して「内容を確認」→「取り込む」で更新できます';msg(r.cards.length+'枚を表示しました','ok')}catch(x){msg(x.message)}};
  // ================= 書き出し =================
  $('xGo').onclick=async function(){try{var ed=$('xEd').value,r=await FX.run(function(){return A('GET','/api/admin/export'+(ed?'?edition='+encodeURIComponent(ed):''))},'書き出し中…');
   var b=new Blob([JSON.stringify(r,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='aikatsu_export_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();msg('書き出しました','ok')}catch(x){msg(x.message)}};

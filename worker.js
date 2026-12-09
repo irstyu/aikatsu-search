@@ -142,9 +142,36 @@ async function checkMaster(env, editionId, cards) {
 }
 const rowOut = r => r && ({ ...r, cards: r.cards !== undefined ? JSON.parse(r.cards) : undefined, gaps: r.gaps !== undefined ? JSON.parse(r.gaps) : undefined });
 
+// ---- カード情報の取り込み(便B) ----
+const IMPORT_MAX = 200;                       // 1回に送る件数の上限(リクエストの大きさ 64KB に収まる量)
+const RARITIES = ['N', 'R', 'PR', 'ER', 'PAR'], TYPES = ['cute', 'cool', 'sexy', 'pop'];
+const bool01 = x => (x === true || x === 1 || x === '1') ? 1 : (x === false || x === 0 || x === '0') ? 0 : null;
+// 1件を確かめる。正しければ整えた値、まちがいがあれば理由の文字列を返す
+function checkCardRow(c, eds) {
+  if (!c || typeof c !== 'object' || Array.isArray(c)) return '形式がちがいます(1件ずつ { } で書いてください)';
+  const miss = ['edition_id', 'card_no', 'star', 'name', 'rarity'].filter(k => c[k] === undefined || c[k] === null || c[k] === '');
+  if (miss.length) return '必須項目がありません: ' + miss.join('、');
+  const ed = String(c.edition_id).trim();
+  if (!eds.has(ed)) return `弾「${ed}」がありません(先に弾を追加してください)`;
+  const n = Number(c.card_no);
+  if (!Number.isInteger(n) || n < 1 || n > 999) return 'card_no は1〜999の整数で指定してください';
+  const s = bool01(c.star);
+  if (s === null) return 'star は 0 か 1 で指定してください';
+  const name = String(c.name).trim();
+  if (!name || name.length > 60) return 'name は1〜60文字で指定してください';
+  const r = String(c.rarity).trim().toUpperCase();
+  if (!RARITIES.includes(r)) return 'rarity は ' + RARITIES.join(' / ') + ' のどれかです';
+  if ((r === 'PAR') !== (s === 1)) return s ? 'star が 1(パラレル)のときは rarity を PAR にしてください' : 'rarity が PAR のときは star を 1 にしてください';
+  let t = null;
+  if (c.type !== undefined && c.type !== null && c.type !== '') { t = String(c.type).trim().toLowerCase(); if (!TYPES.includes(t)) return 'type は ' + TYPES.join(' / ') + ' のどれか(または空)です'; }
+  let l = 0;
+  if (c.landscape !== undefined && c.landscape !== null && c.landscape !== '') { l = bool01(c.landscape); if (l === null) return 'landscape は 0 か 1 で指定してください'; }
+  return { edition_id: ed, card_no: n, star: s, name, rarity: r, type: t, landscape: l };
+}
+
 // 取り下げ・無効化の表(migrations/0003)。まだ作っていない間も、他の機能が止まらないようにする
 let wdState = { ok: null, at: 0 };
-const CARD_SEED = [["1",1,0,"オーロラキスキャミソール","PR","cute",0],["1",1,1,"オーロラキスキャミソール","PAR","cute",0],["1",2,0,"オーロラキスドレープスカート","PR","cute",0],["1",2,1,"オーロラキスドレープスカート","PAR","cute",0],["1",3,0,"オーロラキスバレエシューズ","PR","cute",0],["1",3,1,"オーロラキスバレエシューズ","PAR","cute",0],["1",4,0,"オーロラキスリボン","PR","cute",1],["1",4,1,"オーロラキスリボン","PAR","cute",1],["1",5,0,"アイスブルーフリルキャミソール","R","cute",0],["1",6,0,"アイスブルーフリルパニエ","R","cute",0],["1",7,0,"アイスブルーシューズ","R","cute",0],["1",8,0,"ジュエルつきパープルリボン","R","cute",1],["1",9,0,"小花柄イエローワンピ","R","cute",0],["1",10,0,"ドリーミースタートップス","R","cute",0],["1",11,0,"ドリーミースタースカート","R","cute",0],["1",12,0,"ドリーミースターパンプス","R","cute",0],["1",13,0,"チャーミーリボントップス","R","cute",0],["1",14,0,"チャーミーリボンスカート","R","cute",0],["1",15,0,"チャーミーリボンサンダル","R","cute",0],["1",16,0,"チャーミーリボンアクセ","R","cute",1],["1",17,0,"クリアネスイエロートップス","R","cute",0],["1",18,0,"クリアネスイエロースカート","R","cute",0],["1",19,0,"クリアネスイエローパンプス","R","cute",0],["1",20,0,"クリアネスイエローアクセ","R","cute",1],["1",21,0,"ピンクステージベスト","N","cute",0],["1",22,0,"ピンクステージスカート","N","cute",0],["1",23,0,"ピンクステージシューズ","N","cute",0],["1",24,0,"パフスリーブレモンカラーボレロ","N","cute",0],["1",25,0,"ラベンダーフリルスカート","N","cute",0],["1",26,0,"イエロー編み上げブーツ","N","cute",0],["1",27,0,"ピンクブロッサムトップス","N","cute",0],["1",28,0,"ピンクブロッサムスカート","N","cute",0],["1",29,0,"ピンクブロッサムブーツ","N","cute",0],["1",30,0,"オデットスワン","ER","cute",0],["1",30,1,"オデットスワン","PAR","cute",0],["1",31,0,"リルリボンストーリー","ER","cute",0],["1",31,1,"リルリボンストーリー","PAR","cute",0],["1",32,0,"オーロラペガサス","ER","cute",0],["1",32,1,"オーロラペガサス","PAR","cute",0],["1",33,0,"天の川コズミックワンショルダー","PR","cool",0],["1",33,1,"天の川コズミックワンショルダー","PAR","cool",0],["1",34,0,"天の川コズミックスカート","PR","cool",0],["1",34,1,"天の川コズミックスカート","PAR","cool",0],["1",35,0,"天の川コズミックブーツ","PR","cool",0],["1",35,1,"天の川コズミックブーツ","PAR","cool",0],["1",36,0,"天の川コズミックカチューシャ","PR","cool",1],["1",36,1,"天の川コズミックカチューシャ","PAR","cool",1],["1",37,0,"プリズムサイバーグラフィックワンピ","R","cool",0],["1",38,0,"ブラックモダンボレロ","R","cool",0],["1",39,0,"ブラックフューチャーエナメルショートパンツ","R","cool",0],["1",40,0,"ブラックフューチャーブーツ","R","cool",0],["1",41,0,"ブルーステージブラウス","N","cool",0],["1",42,0,"ブルーステージスカート","N","cool",0],["1",43,0,"ブルーステージブーツ","N","cool",0],["1",44,0,"ブラックストライプジャケット","N","cool",0],["1",45,0,"ダイヤモンドチェックスカート","N","cool",0],["1",46,0,"ブルーストラップシューズ","N","cool",0],["1",47,0,"ネイビーブロッサムトップス","N","cool",0],["1",48,0,"ネイビーブロッサムスカート","N","cool",0],["1",49,0,"ネイビーブロッサムブーツ","N","cool",0],["1",50,0,"ドリームエミネンス","ER","cool",0],["1",50,1,"ドリームエミネンス","PAR","cool",0],["1",51,0,"レジェンダリールージュドレス","PR","sexy",0],["1",52,0,"レジェンダリールージュパンプス","PR","sexy",0],["1",53,0,"アゲハレッドコクーンワンピ","R","sexy",0],["1",54,0,"アゲハレッドミュール","R","sexy",0],["1",55,0,"パープルジュエリーワンピ","R","sexy",0],["1",56,0,"ゴールドチェーングラディエーター","R","sexy",0],["1",57,0,"アゲハロゴフリルトップス","R","sexy",0],["1",58,0,"アゲハファーつきスカート","R","sexy",0],["1",59,0,"ブラックシフォンカチューシャ","R","sexy",1],["1",60,0,"パープルステージトップス","N","sexy",0],["1",61,0,"パープルステージスカート","N","sexy",0],["1",62,0,"パープルステージニーハイパンプス","N","sexy",0],["1",63,0,"プッチがらシャイニングトップス","N","sexy",0],["1",64,0,"ブラックウォッシュデニムミニ","N","sexy",0],["1",65,0,"セクシーロゴチューブトップ","N","sexy",0],["1",66,0,"ベルトつきレザースカート","N","sexy",0],["1",67,0,"サイハイレザーブーツ","N","sexy",0],["1",68,0,"パープルブロッサムトップス","N","sexy",0],["1",69,0,"パープルブロッサムスカート","N","sexy",0],["1",70,0,"パープルブロッサムブーツ","N","sexy",0],["1",71,0,"サンシャインスターウェイトップス","PR","pop",0],["1",72,0,"サンシャインスターウェイスカート","PR","pop",0],["1",73,0,"サンシャインスターウェイシューズ","PR","pop",0],["1",74,0,"サンシャインスターウェイカチューシャ","PR","pop",1],["1",75,0,"サンライズスターウェイトップス","PR","pop",0],["1",76,0,"サンライズスターウェイスカート","PR","pop",0],["1",77,0,"サンライズスターウェイシューズ","PR","pop",0],["1",78,0,"サンライズスターウェイカチューシャ","PR","pop",1],["1",79,0,"サンセットスターウェイトップス","PR","pop",0],["1",80,0,"サンセットスターウェイスカート","PR","pop",0],["1",81,0,"サンセットスターウェイシューズ","PR","pop",0],["1",82,0,"サンセットスターウェイカチューシャ","PR","pop",1],["1",83,0,"イエローブロッサムトップス","N","pop",0],["1",84,0,"イエローブロッサムスカート","N","pop",0],["1",85,0,"イエローブロッサムブーツ","N","pop",0],["2",4,0,"スイートレストランシャツ","R","cute",0],["2",5,0,"スイートレストランスカート","R","cute",0],["2",6,0,"スイートレストランシューズ","R","cute",0],["2",7,0,"スイートレストランリボン","R","cute",1],["2",11,0,"レジェンダリーチェックセットアップ","R","cute",0],["2",12,0,"レジェンダリーチェックローファー","R","cute",0],["2",13,0,"ラベンダーティアードワンピース","N","cute",0],["2",14,0,"ラベンダーリボンウェッジソール","N","cute",0],["2",15,0,"ピンクパレードベスト","N","cute",0],["2",16,0,"ピンクパレードスカート","N","cute",0],["2",17,0,"ピンクパレードショートブーツ","N","cute",0],["2",31,0,"ホワイトサイバーノースリーブ","N","cool",0],["2",32,0,"サイバーホットミニ","N","cool",0],["2",33,0,"クロスベルトブーツ","N","cool",0],["2",34,0,"テクノ風ジャージ","N","cool",0],["2",35,0,"サイバープリーツスカート","N","cool",0],["2",36,0,"サイバーラバーブーツ","N","cool",0],["2",37,0,"ブルーパレードトップス","N","cool",0],["2",38,0,"ブルーパレードスカート","N","cool",0],["2",39,0,"ブルーパレードブーツ","N","cool",0],["2",40,1,"スノープリンセス","PAR","cool",0],["2",42,0,"ローズボンボントップス","PR","sexy",0],["2",43,0,"ローズボンボンスカート","PR","sexy",0],["2",44,0,"ローズボンボンブーツ","PR","sexy",0],["2",45,0,"ローズボンボンヘアコサージュ","PR","sexy",1],["2",46,0,"たまごっちプラネッツワンショルダー","PR","sexy",0],["2",47,0,"たまごっちプラネッツスカート","PR","sexy",0],["2",48,0,"たまごっちプラネッツサンダル","PR","sexy",0],["2",55,0,"ルージュベアトップ","N","sexy",0],["2",56,0,"ボルドーひらミニスカート","N","sexy",0],["2",57,0,"スタッズつきブーティー","N","sexy",0],["2",58,0,"ジングルベルのラブリーサンタスカート","N","sexy",0],["2",59,0,"ジングルベルのラブリーサンタブーツ","N","sexy",0],["2",60,0,"ジングルベルのラブリーサンタ帽","N","sexy",1],["2",61,0,"パッションパレードトップス","N","sexy",0],["2",62,0,"パッションパレードスカート","N","sexy",0],["2",63,0,"パッションパレードニーハイブーツ","N","sexy",0],["2",66,0,"トロピカルバスケットワンショルダー","PR","pop",0],["2",67,0,"トロピカルバスケットスカート","PR","pop",0],["2",68,0,"トロピカルバスケットシューズ","PR","pop",0],["2",69,0,"トロピカルバスケットカチューシャ","PR","pop",1],["2",70,0,"たまごっちランドワンピース","PR","pop",0],["2",71,0,"たまごっちランドブーツ","PR","pop",0],["2",72,0,"たまごっちパラダイスカチューシャ","PR","pop",1],["2",79,0,"イエローステージボレロ","N","pop",0],["2",80,0,"イエローステージスカート","N","pop",0],["2",81,0,"イエローステージパンプス","N","pop",0],["2",82,0,"イエローパレードショートベスト","N","pop",0],["2",83,0,"イエローパレードスカート","N","pop",0],["2",84,0,"イエローパレードスニーカー","N","pop",0]];
+// カード情報は、管理画面の「カード情報のJSON取り込み」(POST /api/admin/cards/import)で登録する(便B)。暫定の CARD_SEED は削除しました
 async function hasWd(env) {
   if (wdState.ok === true || (wdState.ok === false && Date.now() - wdState.at < 30000)) return wdState.ok;
   try { await env.DB.prepare('SELECT 1 FROM withdrawals LIMIT 1').first(); wdState = { ok: true, at: Date.now() }; }
@@ -164,29 +191,46 @@ async function countSubmittedToday(env, userId) {
   return r.c;
 }
 
-// ---- 投稿者向け ----
-let statsCache = { at: 0, data: null };
-async function userRoutes(request, env, path, method, url) {
-  const user = await authUser(request, env);
-
-  if (path === '/api/auth/check' && method === 'POST') {
-    const eds = (await env.DB.prepare('SELECT id,label,status,accepting FROM editions ORDER BY CAST(id AS INTEGER)').all()).results;
-    return json({ ok: true, user, editions: eds });
-  }
-  if (path === '/api/editions' && method === 'GET') {
-    const eds = (await env.DB.prepare('SELECT id,label,status,side_mode,min_display,accepting FROM editions ORDER BY CAST(id AS INTEGER)').all()).results;
-    return json({ ok: true, editions: eds });
-  }
+// ---- カード情報(便B)。アクセスコード、またはオーナーキーで読める ----
+async function cardRoutes(env, path, method, url) {
   if (path === '/api/cards' && method === 'GET') {
     const ed = url.searchParams.get('edition');
     const rows = (await env.DB.prepare('SELECT card_no AS n,star AS s,name,rarity,type,landscape FROM cards WHERE edition_id=? ORDER BY card_no,star').bind(String(ed)).all()).results;
     return json({ ok: true, edition: ed, cards: rows });
   }
+  // カードリスト用: すべての弾(プロモを含む)のカード情報をまとめて返す
+  if (path === '/api/cards/all' && method === 'GET') {
+    const eds = (await env.DB.prepare("SELECT id,label FROM editions ORDER BY (id GLOB '[0-9]*') DESC, CAST(id AS INTEGER), id").all()).results;
+    const rows = (await env.DB.prepare('SELECT edition_id AS e,card_no AS n,star AS s,name,rarity,type,landscape FROM cards ORDER BY edition_id,card_no,star').all()).results;
+    return json({ ok: true, editions: eds, cards: rows });
+  }
+  fail(404, 'not_found', 'そのAPIはありません');
+}
+
+// ---- 投稿者向け ----
+let statsCache = { at: 0, data: null };
+async function userRoutes(request, env, path, method, url) {
+  // カード情報だけは、アクセスコードを持たない管理者の端末(オーナーキーのみ)からも読めるようにする(カードリスト用)
+  if ((path === '/api/cards' || path === '/api/cards/all') && !request.headers.get('X-Access-Code') && request.headers.get('X-Owner-Key')) {
+    await authOwner(request, env);
+    return cardRoutes(env, path, method, url);
+  }
+  const user = await authUser(request, env);
+
+  if (path === '/api/auth/check' && method === 'POST') {
+    const eds = (await env.DB.prepare("SELECT id,label,status,accepting FROM editions WHERE id GLOB '[0-9]*' ORDER BY CAST(id AS INTEGER)").all()).results;
+    return json({ ok: true, user, editions: eds });
+  }
+  if (path === '/api/editions' && method === 'GET') {
+    const eds = (await env.DB.prepare("SELECT id,label,status,side_mode,min_display,accepting FROM editions WHERE id GLOB '[0-9]*' ORDER BY CAST(id AS INTEGER)").all()).results;
+    return json({ ok: true, editions: eds });
+  }
+  if (path === '/api/cards' || path === '/api/cards/all') return cardRoutes(env, path, method, url);
   if (path === '/api/stats' && method === 'GET') {
     if (!statsCache.data || Date.now() - statsCache.at > 60000) {
       const ex = (await hasWd(env)) ? " AND id NOT IN (SELECT submission_id FROM withdrawals WHERE invalidated_at IS NOT NULL)" : '';
       const rows = (await env.DB.prepare("SELECT edition_id, side, COUNT(*) AS c FROM submissions WHERE status='submitted'" + ex + " GROUP BY edition_id, side").all()).results;
-      const eds = (await env.DB.prepare('SELECT id,label,status,accepting FROM editions ORDER BY CAST(id AS INTEGER)').all()).results;
+      const eds = (await env.DB.prepare("SELECT id,label,status,accepting FROM editions WHERE id GLOB '[0-9]*' ORDER BY CAST(id AS INTEGER)").all()).results;
       statsCache = { at: Date.now(), data: rows, editions: eds };
     }
     return json({ ok: true, stats: statsCache.data, editions: statsCache.editions });
@@ -386,13 +430,6 @@ async function adminRoutes(request, env, path, method, url) {
     const rows = (await env.DB.prepare('SELECT card_no,star,name,rarity,type,landscape FROM cards WHERE edition_id=? ORDER BY card_no,star').bind(String(ed)).all()).results;
     return json({ ok: true, edition: ed, cards: rows });
   }
-  if (path === '/api/admin/cards/seed' && method === 'POST') {
-    for (let k = 0; k < CARD_SEED.length; k += 50) {
-      const stmts = CARD_SEED.slice(k, k + 50).map(r => env.DB.prepare('INSERT OR REPLACE INTO cards (edition_id,card_no,star,name,rarity,type,landscape) VALUES (?,?,?,?,?,?,?)').bind(r[0], r[1], r[2], r[3], r[4], r[5], r[6]));
-      await env.DB.batch(stmts);
-    }
-    return json({ ok: true, count: CARD_SEED.length });
-  }
   if (path === '/api/admin/editions' && method === 'POST') {
     const b = await readJson(request), id = String(b.id || ''), label = String(b.label || '').trim().slice(0, 30);
     if (!/^\d{1,3}$/.test(id) || !label) fail(400, 'bad_edition', '弾の番号(数字)と名前を指定してください');
@@ -400,18 +437,38 @@ async function adminRoutes(request, env, path, method, url) {
     catch (e) { fail(409, 'exists', 'その弾はすでにあります'); }
     return json({ ok: true, id }, 201);
   }
-  if (path === '/api/admin/cards' && method === 'PUT') {
-    const b = await readJson(request), ed = String(b.edition || '');
-    await checkEdition(env, ed, false);
-    if (!Array.isArray(b.cards) || !b.cards.length || b.cards.length > 500) fail(400, 'bad_cards', 'カードは1〜500件で指定してください');
-    const st = b.cards.map((c, i) => {
-      const n = Number(c.n);
-      if (!Number.isInteger(n) || n < 1 || n > 999 || !String(c.name || '').trim()) fail(400, 'bad_card', `${i + 1}件目: 番号(1〜999)と名前が必要です`);
-      return env.DB.prepare('INSERT INTO cards (edition_id,card_no,star,name,rarity,type,landscape) VALUES (?,?,?,?,?,?,?) ON CONFLICT(edition_id,card_no,star) DO UPDATE SET name=excluded.name,rarity=excluded.rarity,type=excluded.type,landscape=excluded.landscape')
-        .bind(ed, n, Number(c.s) ? 1 : 0, String(c.name).trim().slice(0, 60), c.rarity ? String(c.rarity).slice(0, 4) : null, c.type ? String(c.type).slice(0, 8) : null, Number(c.landscape) ? 1 : 0);
+  // カード情報のJSON取り込み(便B)。主キー(edition_id,card_no,star)で upsert。dry_run なら書き込まずに件数だけ返す
+  if (path === '/api/admin/cards/import' && method === 'POST') {
+    const b = await readJson(request);
+    if (!Array.isArray(b.cards) || !b.cards.length || b.cards.length > IMPORT_MAX) fail(400, 'bad_cards', `カードは1〜${IMPORT_MAX}件ずつ送ってください`);
+    const offset = Number.isInteger(b.offset) && b.offset >= 0 ? b.offset : 0;
+    const eds = new Set(((await env.DB.prepare('SELECT id FROM editions').all()).results || []).map(r => String(r.id)));
+    const errors = [], ok = [], seen = new Map();
+    b.cards.forEach((c, i) => {
+      const row = offset + i + 1, v = checkCardRow(c, eds);
+      if (typeof v === 'string') { errors.push({ row, message: v }); return; }
+      const k = v.edition_id + ':' + v.card_no + ':' + v.star;
+      if (seen.has(k)) { errors.push({ row, message: `${seen.get(k)}件目と同じカード(弾・番号・★)が重複しています` }); return; }
+      seen.set(k, row); ok.push(v);
     });
-    for (let i = 0; i < st.length; i += 90) await env.DB.batch(st.slice(i, i + 90));
-    return json({ ok: true, count: st.length });
+    const cur = new Map();
+    for (const e of new Set(ok.map(v => v.edition_id))) {
+      const rows = (await env.DB.prepare('SELECT card_no,star,name,rarity,type,landscape FROM cards WHERE edition_id=?').bind(e).all()).results || [];
+      rows.forEach(r => cur.set(e + ':' + r.card_no + ':' + r.star, r));
+    }
+    const per = {}, tot = { added: 0, updated: 0, unchanged: 0 };
+    ok.forEach(v => {
+      const o = cur.get(v.edition_id + ':' + v.card_no + ':' + v.star), p = per[v.edition_id] || (per[v.edition_id] = { added: 0, updated: 0, unchanged: 0 });
+      const kind = !o ? 'added' : (o.name === v.name && (o.rarity || null) === v.rarity && (o.type || null) === v.type && Number(o.landscape) === v.landscape ? 'unchanged' : 'updated');
+      v.kind = kind; p[kind]++; tot[kind]++;
+    });
+    const dry = b.dry_run === true;
+    if (!dry) {
+      const st = ok.filter(v => v.kind !== 'unchanged').map(v => env.DB.prepare('INSERT INTO cards (edition_id,card_no,star,name,rarity,type,landscape) VALUES (?,?,?,?,?,?,?) ON CONFLICT(edition_id,card_no,star) DO UPDATE SET name=excluded.name,rarity=excluded.rarity,type=excluded.type,landscape=excluded.landscape')
+        .bind(v.edition_id, v.card_no, v.star, v.name, v.rarity, v.type, v.landscape));
+      for (let i = 0; i < st.length; i += 90) await env.DB.batch(st.slice(i, i + 90));
+    }
+    return json({ ok: true, dry_run: dry, ...tot, error_count: errors.length, errors, editions: per });
   }
   if (path === '/api/admin/export' && method === 'GET') {
     const ed = url.searchParams.get('edition');

@@ -45,18 +45,40 @@ var UI_MAIN='#pageTitle:empty{display:none}#pageTitle{font-family:var(--hfont)!i
 '.gridin{border:2px solid #e85b91;border-radius:14px;padding:10px;background-color:#fff;background-image:linear-gradient(rgba(232,91,145,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(232,91,145,.13) 1px,transparent 1px);background-size:16px 16px}';
 var st9=document.createElement('style');st9.textContent=UI_BASE+UI_MAIN;document.head.appendChild(st9);
 
-// ===== 検索: ひらがな対応、番号は頭の数字で絞り込み、未確定の弾は番号のみ =====
+// ===== 検索: ひらがな対応、番号は頭の数字で絞り込み =====
+// 候補の元は D1 のカードマスタ(cardmaster.js。便B)。公式リストがある弾は、配列が未確定でも番号・名前で候補を出す。
+// 確定済みの弾(第1弾)は、判定が配列データの「番号+名前」で照合するため、候補を選んだら配列データ側の同じカード(番号・★が同じもの)を使う。
+// カードマスタを読み込む前・読めないとき(保存済みも無いとき)は従来どおり(確定済みの弾=内蔵の配列データ、未確定の弾=番号のみ)。
 function norm(s){return String(s).toLowerCase().replace(/[\u30a1-\u30f6]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60)}).replace(/\s+/g,'')}
-window.searchCards=function(q){var s=String(q).trim(),se=$('editionSelect'),e=se?se.value:'1',open=window.dbIsLocked?!dbIsLocked(e):false;
- if(open){return(s&&/^\d+$/.test(s))?[{id:parseInt(s,10),name:'',rarity:'',star:false}]:[]}
+function edNow(){var se=$('editionSelect');return se?se.value:'1'}
+function edOpen(e){return window.dbIsLocked?!dbIsLocked(e):false}
+function cmList(e,locked){var v=window.CardMaster&&CardMaster.peek(e);if(!v||!v.cards||!v.cards.length)return null;
+ return v.cards.map(function(c){var st=!!c.s;
+  if(locked){var k=cards.filter(function(x){return x.id===c.n&&!!x.star===st});if(k.length===1)return k[0]}
+  return{id:c.n,name:c.name,star:st,rarity:c.rarity||(st?'PAR':'')}})}
+function numOnly(s){return{id:parseInt(s,10),name:'',rarity:'',star:false}}
+function listFor(e){var open=edOpen(e),m=cmList(e,!open);return m||(open?null:cards)}
+window.searchCards=function(q){var s=String(q).trim(),e=edNow(),open=edOpen(e),L=listFor(e);
+ if(!L){return(s&&/^\d+$/.test(s))?[numOnly(s)]:[]}
  if(!s)return[];
- if(/^\d+$/.test(s))return cards.filter(function(c){return String(c.id).indexOf(s)===0}).slice(0,40);
- var n=norm(s);return cards.filter(function(c){return norm(c.name).indexOf(n)>=0}).slice(0,20)};
+ if(/^\d+$/.test(s)){var r=L.filter(function(c){return String(c.id).indexOf(s)===0}).slice(0,40);
+  // 未確定の弾: 公式リストに無い番号も、番号だけで入れられるようにする
+  if(open&&!L.some(function(c){return String(c.id)===String(parseInt(s,10))}))r.unshift(numOnly(s));
+  return r}
+ var n=norm(s);return L.filter(function(c){return norm(c.name).indexOf(n)>=0}).slice(0,20)};
 var as0=window.addSelected;window.addSelected=function(side){side=side||currentSide;var q=$('cardSearch-'+side).value.trim();
- if(q&&!sel[side]){var open=window.dbIsLocked?!dbIsLocked(($('editionSelect')||{}).value||'1'):false;
-  if(!open){if(/^\d+$/.test(q)){var ex=cards.filter(function(c){return String(c.id)===q});if(ex.length)sel[side]=ex.filter(function(c){return!c.star})[0]||ex[0]}
+ if(q&&!sel[side]){var e=edNow(),open=edOpen(e),L=listFor(e);
+  if(L){if(/^\d+$/.test(q)){var ex=L.filter(function(c){return String(c.id)===String(parseInt(q,10))});if(ex.length)sel[side]=ex.filter(function(c){return!c.star})[0]||ex[0];else if(open)sel[side]=numOnly(q)}
    else{var nm=window.searchCards(q).filter(function(c){return norm(c.name)===norm(q)});if(nm.length)sel[side]=nm.filter(function(c){return!c.star})[0]||nm[0]}}}
  return as0.call(this,side)};
+// カードマスタの読み込み: 起動時・弾の切替時・入力欄に触れたとき。読み終わったら、入力中の候補を出し直す
+(function(){if(!window.CardMaster)return;
+ function refresh(){['left','right'].forEach(function(sd){var i=$('cardSearch-'+sd);if(i&&i.value.trim()&&!sel[sd]){try{updateSuggestions(sd)}catch(x){}}})}
+ function go(){CardMaster.load(edNow()).then(refresh)}
+ document.addEventListener('change',function(ev){if(ev.target&&ev.target.id==='editionSelect')go()});
+ document.addEventListener('focusin',function(ev){if(ev.target&&/^cardSearch-/.test(ev.target.id||''))go()});
+ window.addEventListener('cardmaster:update',go);
+ setTimeout(go,0)})();
 ['deleteHistory','deleteAllHistories','renameHistory'].forEach(function(n){var f=window[n];if(!f)return;window[n]=function(){var y=window.scrollY,v=f.apply(this,arguments);window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y)});return v}});
 
 // ===== タイトル: タップで最新版に更新 =====

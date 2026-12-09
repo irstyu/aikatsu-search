@@ -5,6 +5,9 @@ import worker from '../worker.js';
 const sql=new DatabaseSync(':memory:');
 sql.exec(fs.readFileSync(new URL('../migrations/0001_init.sql',import.meta.url),'utf8'));
 sql.exec(fs.readFileSync(new URL('../migrations/0002_triggers.sql',import.meta.url),'utf8'));
+sql.exec('PRAGMA foreign_keys=ON'); // D1 と同じく外部キーを確認する
+sql.exec(fs.readFileSync(new URL('../migrations/0005_promo_cards.sql',import.meta.url),'utf8'));
+sql.exec(fs.readFileSync(new URL('../migrations/0005_promo_cards.sql',import.meta.url),'utf8')); // 2回実行しても壊れない
 function mkStmt(q,params=[]){return{
   bind:(...p)=>mkStmt(q,p),
   first:async()=>{const r=sql.prepare(q).get(...params);return r?{...r}:null},
@@ -46,7 +49,8 @@ r=await call('PUT','/api/admin/editions/2',{owner:'owner-secret',body:{accepting
 r=await call('POST','/api/submissions',{code,body:{edition:'2',side:'left',cards,gaps:['c','c']}});T('closed 409',r.s===409,r);
 r=await call('PUT','/api/admin/editions/2',{owner:'owner-secret',body:{accepting:true}});T('reopen ed2',r.s===200,r);
 // カードマスター
-r=await call('PUT','/api/admin/cards',{owner:'owner-secret',body:{edition:'2',cards:[{n:1,name:'テストA',rarity:'N'},{n:1,s:1,name:'テストA★'}]}});T('cards upsert',r.s===200&&r.j.count===2,r);
+const IMP=(cards,extra)=>call('POST','/api/admin/cards/import',{owner:'owner-secret',body:{cards,...(extra||{})}});
+r=await IMP([{edition_id:'2',card_no:1,star:0,name:'テストA',rarity:'N'},{edition_id:'2',card_no:1,star:1,name:'テストA★',rarity:'PAR'}]);T('cards import',r.s===200&&r.j.added===2&&r.j.error_count===0,r);
 await call('PUT','/api/admin/editions/2',{owner:'owner-secret',body:{accepts_submissions:true}});
 r=await call('POST','/api/submissions',{code,body:{edition:'2',side:'left',cards:[{n:1,s:0},{n:7,s:0}],gaps:['c']}});T('unknown card',r.s===400&&r.j.error.code==='unknown_card',r);
 r=await call('POST','/api/submissions',{code,body:{edition:'2',side:'left',status:'submitted',cards:[{n:1,s:0},{n:1,s:1}],gaps:['c']}});T('ed2 submit direct',r.s===201,r);
@@ -98,7 +102,29 @@ const a=await worker.fetch(new Request('https://x.test/'),env);T('root asset',(a
 
 // 追加: 管理者の弾一覧・カード一覧
 r=await call('GET','/api/admin/editions',{owner:'owner-secret'});T('admin editions',r.s===200&&r.j.editions.length>=2&&'submitted' in r.j.editions[0],r);
-r=await call('PUT','/api/admin/cards',{owner:'owner-secret',body:{edition:'2',cards:[{n:1,name:'テストA',rarity:'N',type:'cute'},{n:2,s:1,name:'テストB',rarity:'PR',type:'cool'}]}});T('put cards',r.s===200&&r.j.count===2,r);
+// 便B: カード情報のJSON取り込み
+r=await IMP([{edition_id:'2',card_no:1,star:0,name:'テストA',rarity:'N',type:'cute'},{edition_id:'2',card_no:2,star:1,name:'テストB',rarity:'PAR',type:'cool'}],{dry_run:true});T('import dry run (no write)',r.s===200&&r.j.dry_run&&r.j.updated===1&&r.j.added===1,r);
+r=await call('GET','/api/admin/cards?edition=2',{owner:'owner-secret'});T('dry run wrote nothing',!r.j.cards.some(c=>c.card_no===2),r.j.cards);
+r=await IMP([{edition_id:'2',card_no:1,star:0,name:'テストA',rarity:'N',type:'cute'},{edition_id:'2',card_no:2,star:1,name:'テストB',rarity:'PAR',type:'cool',landscape:true}]);T('import upsert',r.s===200&&r.j.updated===1&&r.j.added===1&&r.j.editions['2'].added===1,r);
+r=await IMP([{edition_id:'2',card_no:1,star:0,name:'テストA',rarity:'N',type:'cute'}]);T('import unchanged',r.j.unchanged===1&&r.j.updated===0,r);
+r=await IMP([{edition_id:'2',card_no:3,star:0,name:'OK',rarity:'R'},{edition_id:'9',card_no:1,star:0,name:'x',rarity:'N'},{edition_id:'2',card_no:4,star:0,rarity:'N'},{edition_id:'2',card_no:5,star:0,name:'x',rarity:'PAR'},{edition_id:'2',card_no:1000,star:0,name:'x',rarity:'N'},{edition_id:'2',card_no:3,star:0,name:'重複',rarity:'R'},'abc',{edition_id:'2',card_no:6,star:0,name:'x',rarity:'N',type:'cutie'}],{offset:100});
+T('import row errors',r.s===200&&r.j.added===1&&r.j.error_count===7&&r.j.errors.map(e=>e.row).join()==='102,103,104,105,106,107,108'&&/name/.test(r.j.errors[1].message)&&/101件目/.test(r.j.errors[4].message),r.j);
+r=await call('GET','/api/admin/cards?edition=2',{owner:'owner-secret'});T('valid rows written, bad rows not',r.j.cards.some(c=>c.card_no===3&&c.name==='OK')&&!r.j.cards.some(c=>c.card_no>=4),r.j.cards);
+r=await IMP([]);T('import empty 400',r.s===400,r);
+r=await call('POST','/api/admin/cards/import',{body:{cards:[{}]}});T('import no key 401',r.s===401,r);
+r=await call('PUT','/api/admin/cards',{owner:'owner-secret',body:{edition:'2',cards:[{n:1,name:'x'}]}});T('old card PUT removed',r.s===404,r);
+r=await call('POST','/api/admin/cards/seed',{owner:'owner-secret'});T('seed removed',r.s===404,r);
+// プロモ(弾P): カード一覧には出るが、投稿者向けの弾一覧には出ない・投稿できない
+r=await call('POST','/api/admin/users',{owner:'owner-secret',body:{label:'C'},ip:'7.7.7.7'});const code2=r.j.code;
+r=await call('GET','/api/cards?edition=P',{code:code2,ip:'7.7.7.7'});T('promo cards',r.s===200&&r.j.cards.length===33,r.j&&r.j.cards&&r.j.cards.length);
+r=await call('GET','/api/cards/all',{code:code2,ip:'7.7.7.7'});T('all cards',r.s===200&&r.j.cards.filter(c=>c.e==='P').length===33&&r.j.editions[r.j.editions.length-1].id==='P',r.j.editions);
+r=await call('GET','/api/cards/all',{ip:'7.7.7.8'});T('all cards needs code',r.s===401,r);
+r=await call('GET','/api/cards/all',{owner:'owner-secret',ip:'7.7.7.9'});T('all cards with owner key',r.s===200&&r.j.cards.length>=33,r.s);
+r=await call('GET','/api/cards?edition=1',{owner:'wrong',ip:'7.7.7.10'});T('cards bad owner key 401',r.s===401,r);
+r=await call('GET','/api/editions',{code:code2,ip:'7.7.7.7'});T('promo hidden from editions',r.j.editions.every(e=>e.id!=='P'),r.j.editions);
+r=await call('POST','/api/auth/check',{code:code2,ip:'7.7.7.7'});T('promo hidden from auth check',r.j.editions.every(e=>e.id!=='P'),r.j.editions);
+r=await call('POST','/api/submissions',{code:code2,ip:'7.7.7.7',body:{edition:'P',side:'left',cards:[{n:1,s:0}],gaps:[]}});T('promo not accepting',r.s===409,r);
+r=await IMP([{edition_id:'P',card_no:43,star:0,name:'新プロモ',rarity:'PR',type:'pop',landscape:1}]);T('import promo',r.j.added===1,r);
 r=await call('GET','/api/admin/cards?edition=2',{owner:'owner-secret'});T('admin cards',r.s===200&&r.j.cards.length>=2,r);
 r=await call('GET','/api/admin/cards?edition=2',{});T('admin cards no key 401',r.s===401,r);
 
