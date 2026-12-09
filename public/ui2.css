@@ -708,3 +708,7 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 
 /* nyoro-fix-20261209: 入力方式を選択(#entryBox)を隠す(コードは残す。本人決定 2026-12-09) */
 #entryBox{display:none!important}
+
+/* nyoro-fix-20261209b: トーストが最初だけ変なサイズに見える問題への対策。
+   弾むイージング(1.1の行き過ぎ)をやめ、幅を最初から固定して、定位置・定サイズで出す */
+.fxtoast{flex:none;transition:transform .25s ease-out,opacity .2s ease-out}
