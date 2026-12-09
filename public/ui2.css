@@ -705,3 +705,6 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 .fxfl input:focus+label,.fxfl input:not(:placeholder-shown)+label{top:12px;font-size:11px;color:#ee3f8e}
 .fxfl input::placeholder{color:transparent;transition:color .18s}.fxfl input:focus::placeholder{color:#b9bdc9}
 @media (prefers-reduced-motion:reduce){.fxrip,img.fxsk,.fxsklines i,.fxshake{animation:none!important}.fxsheet,.fxtgl::after,#ovc .pn{transition:none!important;animation:none!important}button:active,.btn:active{transform:none!important}}
+
+/* nyoro-fix-20261209: 入力方式を選択(#entryBox)を隠す(コードは残す。本人決定 2026-12-09) */
+#entryBox{display:none!important}
