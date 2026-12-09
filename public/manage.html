@@ -77,11 +77,11 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
    <div class="row2" style="margin-top:12px"><input id="newId" class="num" inputmode="numeric" placeholder="弾の番号"><input id="newLabel" class="wide" placeholder="名前(例: 第3弾)"><button id="newEd" type="button" class="btn fill">弾を追加</button></div>
    <h2 style="margin-top:18px">カード情報のJSON取り込み</h2>
    <div class="note2">公式のカード情報(JSON)を取り込んで、カードリスト・配列サーチの候補・投稿画面で使うカードマスタを更新する場所です。<br>・形式は、1枚ずつの { } を並べた JSON の配列です。項目: <b>edition_id</b>(弾。例 "1"・"2"・プロモは "P")、<b>card_no</b>(番号 1〜999)、<b>star</b>(パラレルなら 1、それ以外 0)、<b>name</b>(カード名)、<b>rarity</b>(N / R / PR / ER / PAR)、type(cute / cool / sexy / pop。省略可)、landscape(横向きなら 1。省略時 0)。太字は必須です。<br>・同じ弾・番号・★のカードがすでにあれば上書き、無ければ追加します(消すことはしません)。<br>・まちがいのある行は取り込まず、何件目かを表示します。まず「内容を確認」で、取り込む前の結果を見られます。<br>例: <b>[{"edition_id":"2","card_no":4,"star":0,"name":"スイートレストランシャツ","rarity":"R","type":"cute","landscape":0}]</b></div>
-   <div class="row2"><input id="jFile" type="file" accept=".json,application/json"></div>
+   <div class="row2"><input id="jFile" type="file" accept=".json,application/json"><button id="jAI" type="button" class="btn blue">AIにJSONを作らせる</button></div>
    <textarea id="jText" class="t card2" placeholder='[{"edition_id":"2","card_no":1,"star":0,"name":"カード名","rarity":"N","type":"cute","landscape":0}]'></textarea>
    <div class="row2"><button id="jPrev" type="button" class="btn blue" style="flex:1">内容を確認(まだ取り込みません)</button><button id="jRun" type="button" class="btn fill" style="flex:1" disabled>取り込む</button></div>
    <div id="jOut" class="note2" style="color:#573647"></div>
-   <div class="row2" style="margin-top:10px"><label>弾</label><select id="jEd"></select><button id="jLoad" type="button" class="btn blue">いまの登録をJSONで表示</button></div></div>
+   <div style="margin-top:14px;padding-top:10px;border-top:1.5px dashed #f8a5c9"><b style="color:#573647">いまの登録</b></div><div class="row2" style="margin-top:6px"><label>弾</label><select id="jEd"></select><button id="jLoad" type="button" class="btn blue">いまの登録をJSONで表示</button></div></div>
 
   <div class="card2" id="p4" style="display:none;margin-top:12px"><h2>書き出し(バックアップ)</h2>
    <div class="note2">投稿・投稿者の呼び名・弾の設定を、JSONで書き出します(アクセスコードは含まれません)。こまめに保管してください。</div>
@@ -264,7 +264,8 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
   $('jOut').innerHTML=h}
  $('jText').addEventListener('input',function(){jChecked=null;$('jRun').disabled=true});
  $('jFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){$('jText').value=String(rd.result||'');jChecked=null;$('jRun').disabled=true;$('jOut').textContent='ファイルを読み込みました。「内容を確認」を押してください'};rd.readAsText(f)};
- $('jPrev').onclick=async function(){var rows;try{rows=jRows()}catch(x){msg(x.message);$('jOut').textContent=x.message;return}
+  $('jAI').onclick=async function(){var t=['アイカツ！アンコールの公式カードリストを見て、カード情報をJSONで作ってください。','','【対象】公式カードリスト https://dcd.aikatsu.com/encore/cardlist/ の「第○弾」のカード全部です（○は対象の弾の番号に置き換えてください）。','','【出力】次の項目を持つオブジェクトのJSON配列だけを、コードブロックで出力してください。説明文は付けないでください。','edition_id: 弾の番号（文字列。例 "2"。プロモーションは "P"）','card_no: カード番号（数字）','star: パラレルカードなら 1、それ以外は 0','name: カード名（公式リストの表記どおり）','rarity: N / R / PR / ER のいずれか（パラレルは PAR）','type: cute / cool / sexy / pop のいずれか','landscape: 横向きのカードなら 1、縦向きなら 0','番号順に並べてください。'].join('\n');var ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(x){}if(!ok){var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(x){}ta.remove()}msg(ok?'AIへの依頼文をコピーしました。AIのチャットに貼ってください':'コピーできませんでした',ok?'ok':'')};
+$('jPrev').onclick=async function(){var rows;try{rows=jRows()}catch(x){msg(x.message);$('jOut').textContent=x.message;return}
   try{var t=await FX.run(function(){return jSend(rows,true)},'確認中…');jShow(t,rows,true);jChecked=(t.added+t.updated)>0?$('jText').value:null;$('jRun').disabled=!jChecked;
    if(!jChecked)msg(t.errors.length?'取り込めるカードがありません。エラーの行を直してください':'すべて登録済みと同じ内容です(取り込む必要はありません)','ok')}catch(x){msg(x.message)}};
  $('jRun').onclick=async function(){if(!jChecked||jChecked!==$('jText').value){msg('先に「内容を確認」を押してください');return}var rows=jRows();
