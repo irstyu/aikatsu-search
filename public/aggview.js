@@ -1,0 +1,152 @@
+// 便C-2: 管理画面「集計・復元」タブの表示部品(HTMLの文字列を作るだけ。通信も画面の操作もしません)
+// manage.html から使う。tests/aggview.test.mjs で、実際のAPIの返り値を流して確かめている
+(function (root) {
+  'use strict';
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+  var SIDE = { left: '左', right: '右' };
+  var ANOM = {
+    many_options: '通常の枠なのに、候補のカードの種類が多すぎる枠があります',
+    many_par_options: 'パラレル枠の候補の種類が多すぎます',
+    over_100: '100枠を超えていて、先頭に重ねても合いません(周回にならない)'
+  };
+  function anomalyText(a) { return ANOM[a] || a; }
+  function edName(ctx, ed) { return (ctx.ed && ctx.ed[ed]) || ('第' + ed + '弾'); }
+  function sideName(s) { return SIDE[s] || s; }
+  // SQLiteの日時(UTC)を日本時間の表示にする
+  function jst(s) {
+    if (!s) return '-';
+    var m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d):(\d\d)/.exec(s);
+    if (!m) return String(s);
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) + 9 * 3600 * 1000);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
+  }
+  function keyN(k) { return parseInt(k, 10); }
+  function keyStar(k) { return /\*$/.test(String(k)); }
+  // カードのキー("26" / "26*")の表示。名前が分かれば名前も出す
+  function cardText(ctx, ed, k) { return ctx.nm ? ctx.nm(ed, k) : String(k); }
+
+  // 状態のチップ(自動確定 / 仮確定 / 復元中 + 確認済み + 要確認)
+  function chips(it) {
+    var h = '';
+    if (it.status === 'provisional') h += '<span class="ag-chip b">仮確定</span>';
+    else if (it.status === 'confirmed') h += '<span class="ag-chip c">自動確定</span>';
+    else h += '<span class="ag-chip a">復元中</span>';
+    if (it.admin_state === 'ack') h += '<span class="ag-chip k">確認済み</span>';
+    if (it.needs_review) h += '<span class="ag-chip r">要確認</span>';
+    return h;
+  }
+
+  function itemRow(it, ctx, withEd) {
+    var len = it.length + (it.cyclic ? '枠(周回する100枠)' : '枠');
+    var sub = '支持の最小 ' + it.min_support + '投稿 ・ ラン ' + it.runs + '本';
+    if (it.contra) sub += ' ・ 連結を断った ' + it.contra + '回';
+    var an = (it.anomaly || []).map(function (a) { return '<div class="ag-an">' + E(anomalyText(a)) + '</div>'; }).join('');
+    return '<div class="ag-row' + (it.needs_review ? ' rv' : '') + '" data-id="' + E(it.id) + '">' +
+      '<div class="ag-h"><b>' + (withEd ? E(edName(ctx, it.edition) + '・' + sideName(it.side)) + ' ' : '') + E(len) + '</b>' + chips(it) + '</div>' +
+      '<div class="note2">' + E(sub) + ' ・ 更新 ' + E(jst(it.updated_at)) + '</div>' + an + '</div>';
+  }
+
+  // 要確認の一覧(どの弾・左右でも、目に留まるように一番上に出す)
+  function warnHtml(states, ctx) {
+    var list = [];
+    (states || []).forEach(function (st) { (st.assemblies || []).forEach(function (it) { if (it.needs_review) list.push(it); }); });
+    if (!list.length) return '<div class="ag-ok">要確認の配列候補はありません</div>';
+    return '<div class="ag-warn"><b>要確認 ' + list.length + '件</b>' +
+      '<div class="note2">法則性から見て余程おかしい配列候補です(それ以外は確認なしで反映されています)。タップして中身を見て、問題なければ「確認済みにする」を押してください。</div>' +
+      list.map(function (it) { return itemRow(it, ctx, true); }).join('') + '</div>';
+  }
+
+  function statsText(s) {
+    if (!s) return '';
+    var t = '投稿 ' + (s.subs || 0) + '件 → ラン ' + (s.runs || 0) + '本(1〜2枚で対象外 ' + (s.short || 0) + ' ・ 既知に当てはまった ' + (s.known_runs || 0) +
+      ' ・ 連結 ' + (s.placed || 0) + ' ・ 新しい断片 ' + (s.created || 0) + ' ・ 断片どうしの統合 ' + (s.merged || 0) + ')';
+    var skip = (s.ambiguous || 0) + (s.rejected_par || 0) + (s.rejected_conflict || 0);
+    if (skip) t += '。見送り ' + skip + '本(同点で決められない ' + (s.ambiguous || 0) + ' ・ パラレルが2か所になる ' + (s.rejected_par || 0) + ' ・ 重なりの食い違い ' + (s.rejected_conflict || 0) + ')';
+    return t;
+  }
+
+  // 既知配列への当てはめの証拠と、既知との差分(候補追加の手がかり)
+  function knownHtml(st, ctx) {
+    var ks = (st.known || []).slice().sort(function (a, b) { return keyN(a.no) - keyN(b.no); });
+    if (!ks.length) return '';
+    var nDiff = 0;
+    var body = ks.map(function (k) {
+      var ds = Object.keys(k.diffs || {}).map(function (key) {
+        var i = key.indexOf(':');
+        return { slot: parseInt(key.slice(0, i), 10), card: key.slice(i + 1), c: k.diffs[key] };
+      }).sort(function (a, b) { return b.c - a.c || a.slot - b.slot; });
+      nDiff += ds.length;
+      var dl = ds.slice(0, 10).map(function (d) {
+        return '<div class="ag-df' + (d.c >= 2 ? ' m' : '') + '">' + d.slot + '枠: ' + E(cardText(ctx, st.edition, d.card)) + ' ×' + d.c + (d.c >= 2 ? ' ★複数の報告' : '') + '</div>';
+      }).join('');
+      if (ds.length > 10) dl += '<div class="note2">ほか ' + (ds.length - 10) + '件</div>';
+      return '<div class="ag-k"><b>配列' + E(k.no) + '</b> ・ ラン ' + (k.runs || 0) + '本(連続 ' + (k.cont || 0) + ' ・ 順番 ' + (k.ord || 0) + ' ・ 部分 ' + (k.part || 0) + ')' +
+        (ds.length ? '<div class="note2">既知の候補に無いカードの報告:</div>' + dl : '') + '</div>';
+    }).join('');
+    return '<details class="ag-det"><summary>既知の配列への当てはめ(' + ks.length + '配列' + (nDiff ? ' ・ 差分 ' + nDiff + '件' : '') + ')</summary>' +
+      '<div class="note2">既知の配列に当てはまった投稿を、枠位置の証拠として数えたものです。「既知の候補に無いカード」は、部分一致で当てはまった投稿のうち、その枠の既知の候補と合わなかったカードです。同じ報告が複数あれば候補追加の手がかりです(1件だけのものは入力ミスの可能性があります)。この結果で既知の配列が自動で書き換わることはありません。</div>' +
+      body + '</details>';
+  }
+
+  function stateCard(st, ctx) {
+    var h = '<div class="ag-st"><div class="ag-h"><b>' + E(edName(ctx, st.edition) + '・' + sideName(st.side)) + '</b>';
+    if (st.building) h += '<span class="ag-chip a">作り直し中</span>';
+    else if (st.needs_rebuild) h += '<span class="ag-chip a">作り直し待ち</span>';
+    if (st.pending > 0) h += '<span class="ag-chip a">未処理 ' + st.pending + '件</span>';
+    h += '</div>';
+    h += '<div class="note2">処理済み ' + (st.processed || 0) + '件 ・ 未処理 ' + (st.pending || 0) + '件 ・ 最終処理 ' + E(jst(st.last_run_at)) + '(日本時間)</div>';
+    if (st.last_error) h += '<div class="msg show err" style="margin:6px 0">直近のエラー: ' + E(st.last_error) + '</div>';
+    var s = statsText(st.stats);
+    if (s) h += '<div class="note2">' + E(s) + '</div>';
+    var as = (st.assemblies || []);
+    h += as.length ? as.map(function (it) { return itemRow(it, ctx, false); }).join('') : '<div class="note2">まだ組み立てられた配列候補はありません</div>';
+    h += knownHtml(st, ctx);
+    h += '<div class="row2"><button type="button" class="btn red" data-rb="' + E(st.edition + '|' + st.side) + '">この弾・' + E(sideName(st.side)) + 'を作り直す</button></div></div>';
+    return h;
+  }
+
+  function summaryText(states) {
+    var c = 0, p = 0, f = 0, r = 0;
+    (states || []).forEach(function (st) {
+      (st.assemblies || []).forEach(function (it) {
+        if (it.status === 'provisional') p++; else if (it.status === 'confirmed') c++; else f++;
+        if (it.needs_review) r++;
+      });
+    });
+    return '自動確定 ' + c + ' ・ 仮確定 ' + p + ' ・ 復元中の断片 ' + f + ' ・ 要確認 ' + r;
+  }
+
+  // 詳細(枠ごとの候補と票数)。item は GET /api/admin/agg/items/:id の item
+  function detailHtml(it, ctx) {
+    var minSup = (ctx.params && ctx.params.CONFIRM_MIN_SUPPORT) || 2;
+    var h = '<h2 style="margin:0 0 6px">配列候補の詳細</h2>' +
+      '<div class="note2">' + E(edName(ctx, it.edition) + '・' + sideName(it.side)) + ' ・ ' + it.length + '枠' + (it.cyclic ? '(周回する100枠。1枠目がどこかは分かりません。番号は組み立て上の相対位置です)' : '(まだ100枠そろっていません。番号は組み立て上の相対位置です)') + '</div>' +
+      '<div class="ag-h">' + chips(it) + '</div>';
+    (it.anomaly || []).forEach(function (a) { h += '<div class="ag-an">' + E(anomalyText(a)) + '</div>'; });
+    h += '<div class="note2">支持の最小 ' + it.min_support + '投稿(自動確定には各枠 ' + minSup + '投稿以上が必要) ・ ラン ' + it.runs + '本 ・ 連結を断った ' + it.contra + '回' +
+      (it.confirmed_at ? ' ・ 自動確定 ' + E(jst(it.confirmed_at)) : '') + '</div>';
+    h += '<div class="row2">' +
+      (it.admin_state === 'provisional' ? '<button type="button" class="btn" data-st="null">仮確定を解除</button>' : '<button type="button" class="btn blue" data-st="provisional">仮確定にする</button>') +
+      ((it.anomaly || []).length ? (it.admin_state === 'ack' ? '<button type="button" class="btn" data-st="null">確認済みを解除</button>' : '<button type="button" class="btn fill" data-st="ack">確認済みにする</button>') : '') +
+      '<button type="button" class="btn" id="agDClose">閉じる</button></div>';
+    h += '<div class="note2">仮確定は、100枠そろう前でも管理者が「この並びで確定」とするものです(閾値なし)。確認済みは、要確認の印を了承して、自動確定を止めないようにするものです(どちらか一方だけ付きます)。</div>';
+    h += '<label class="ag-only"><input type="checkbox" id="agOnly"> 気になる枠だけ(候補が複数・支持不足)</label><div class="ag-slots" id="agSlots">';
+    (it.slots || []).forEach(function (s, i) {
+      var ks = Object.keys(s.k).sort(function (a, b) { return s.k[b] - s.k[a] || keyN(a) - keyN(b); });
+      var sup = (s.s || []).length, weak = ks.length > 1 || sup < minSup;
+      var top = ks[0], rest = ks.slice(1);
+      h += '<div class="ag-s' + (weak ? ' w' : '') + '"><span class="no">' + (i + 1) + '</span><span class="tx">' +
+        (top == null ? '<i>報告なし</i>' : E(cardText(ctx, it.edition, top)) + ' ×' + s.k[top]) +
+        '<small> 支持' + sup + (sup >= 6 ? '+' : '') + '投稿</small>' +
+        (rest.length ? '<small class="ot">他: ' + rest.slice(0, 4).map(function (k) { return E(cardText(ctx, it.edition, k)) + '×' + s.k[k]; }).join(' / ') + (rest.length > 4 ? ' …ほか' + (rest.length - 4) + '種' : '') + '</small>' : '') +
+        '</span></div>';
+    });
+    return h + '</div>';
+  }
+
+  var API = { E: E, jst: jst, anomalyText: anomalyText, chips: chips, itemRow: itemRow, warnHtml: warnHtml, stateCard: stateCard, knownHtml: knownHtml, statsText: statsText, summaryText: summaryText, detailHtml: detailHtml };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  root.AggView = API;
+})(typeof window !== 'undefined' ? window : globalThis);

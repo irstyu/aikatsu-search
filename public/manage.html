@@ -1,4 +1,17 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>管理画面</title><link rel="icon" href="./favicon.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet"><script src="config.js"></script><script src="collect.js"></script><script src="gate.js"></script><script src="fx.js"></script><link rel="stylesheet" href="ui2.css"><style>body{margin:0;color:#573647;font-family:"Zen Maru Gothic",system-ui,-apple-system,"Noto Sans JP",sans-serif;background-color:#fff6fa;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Crect width='60' height='104' fill='%23fff6fa'/%3E%3Cpath d='M30 0L60 52L30 104L0 52Z' fill='%23ffeaf3'/%3E%3C/svg%3E");background-size:24px 41.6px;background-attachment:fixed}
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>管理画面</title><link rel="icon" href="./favicon.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet"><script src="config.js"></script><script src="collect.js"></script><script src="gate.js"></script><script src="fx.js"></script><script src="cardmaster.js"></script><script src="aggview.js"></script><style>
+/* 便C-2: 集計・復元タブ */
+#main .tabs button{padding:10px 2px;font-size:12.5px}
+.ag-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ag-chip{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#ffe4f0;color:#ee3f8e}.ag-chip.c{background:#e0f7e6;color:#1b7a3a}.ag-chip.b{background:#e4f8ff;color:#075b70}.ag-chip.r{background:#d32f2f;color:#fff}.ag-chip.k{background:#eee;color:#555}
+.ag-st{border:1.5px solid #f8a5c9;border-radius:14px;padding:10px;margin-top:12px;background:#fff}
+.ag-row{border:1.5px solid #f3c3d9;border-radius:12px;padding:8px 10px;margin-top:8px;cursor:pointer;background:#fffafd}.ag-row.rv{border-color:#d32f2f;background:#fff4f4}
+.ag-warn{border:2px solid #d32f2f;background:#fff4f4;border-radius:14px;padding:10px;margin-top:12px;color:#d32f2f}.ag-warn .note2{color:#573647}
+.ag-ok{margin-top:12px;font-size:13px;font-weight:800;color:#1b7a3a}
+.ag-an{color:#d32f2f;font-size:12px;font-weight:700;margin-top:4px}
+.ag-det{margin-top:8px;font-size:13px}.ag-det summary{font-weight:800;color:#ee3f8e;cursor:pointer}.ag-k{margin-top:8px}.ag-df{font-size:12px;padding-left:10px;margin-top:2px}.ag-df.m{color:#d32f2f;font-weight:800}
+.ag-only{display:block;margin:10px 0 4px;font-size:13px;font-weight:700}
+.ag-slots .ag-s{display:flex;gap:8px;padding:5px 2px;border-bottom:1px dashed #f3c3d9;font-size:13px}.ag-s .no{min-width:30px;font-weight:800;color:#ee3f8e}.ag-s.w{background:#fff8e1}.ag-s small{display:block;color:#7a5a6a;font-size:11px}.ag-slots.only .ag-s:not(.w){display:none}
+</style><link rel="stylesheet" href="ui2.css"><style>body{margin:0;color:#573647;font-family:"Zen Maru Gothic",system-ui,-apple-system,"Noto Sans JP",sans-serif;background-color:#fff6fa;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Crect width='60' height='104' fill='%23fff6fa'/%3E%3Cpath d='M30 0L60 52L30 104L0 52Z' fill='%23ffeaf3'/%3E%3C/svg%3E");background-size:24px 41.6px;background-attachment:fixed}
 :root{--hfont:"LINE Seed JP","Zen Maru Gothic",sans-serif}
 h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:10px 28px;border:3px solid #ee3f8e;border-radius:18px;background:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px #f8a5c9;font-family:var(--hfont);font-size:1.25rem;color:#ee3f8e;letter-spacing:.12em;text-align:center}
 .box{margin:0 14px;padding:22px 16px;background:#fff;border:2px solid #ee3f8e;border-radius:20px;text-align:center;font-weight:700}
@@ -50,7 +63,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
   <div class="msg" id="amsg"></div></div>
  <div id="main" style="display:none">
   <div class="navrow"><a class="btn" href="./">← 配列サーチ</a><a class="btn" href="collect.html">データ収集状況</a><a class="btn" href="submit.html">データ投稿</a></div>
-  <div class="tabs"><button id="b1" class="on" type="button">投稿</button><button id="b3" type="button">弾・カード</button><button id="b4" type="button">書き出し</button><button id="b2" type="button">コード</button></div>
+  <div class="tabs"><button id="b1" class="on" type="button">投稿</button><button id="b3" type="button">弾・カード</button><button id="b5" type="button">集計・復元</button><button id="b4" type="button">書き出し</button><button id="b2" type="button">コード</button></div>
   <div class="msg" id="msg" style="margin-top:10px"></div>
 
   <div class="card2" id="p1" style="margin-top:12px"><h2>投稿の一覧と判定</h2>
@@ -66,7 +79,14 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
    <div class="row2"><button id="prev" type="button" class="btn">前へ</button><button id="next" type="button" class="btn">次へ</button><span class="note2" id="pg"></span></div>
   </div>
 
-  <div class="card2" id="p2" style="display:none;margin-top:12px"><h2>アクセスコードの発行と失効</h2>
+  <div class="card2" id="p5" style="display:none;margin-top:12px"><h2>集計・復元</h2>
+    <div class="note2">みなさんの投稿を、サーバーが自動で突き合わせて組み立てた配列候補の画面です。投稿が入ると1分以内に自動で反映されます。人が1件ずつ確認する必要はなく、<b>要確認</b>と出たものだけ見れば足ります。投稿の原文は変わりません(ここは集計の結果だけです)。</div>
+    <div class="row2"><button id="agRun" type="button" class="btn fill">今すぐ再計算</button><button id="agReload" type="button" class="btn blue">更新</button><span class="note2" id="agSum"></span></div>
+    <div id="agWarn"></div>
+    <div id="agSt"></div>
+    <div class="note2" style="margin-top:12px">・<b>今すぐ再計算</b>: 未処理の投稿を少しずつ取り込みます(押すたびに最大5回分)。「続きがあります」と出たら、もう一度押してください。<br>・<b>作り直す</b>: その弾・左右の集計を、最初から別に作り直します。できあがるまで、いまの結果が見え続けます(仮確定は、並びが重なる配列候補に引き継がれます)。投稿を無効にした時は自動で作り直されます。</div></div>
+   
+   <div class="card2" id="p2" style="display:none;margin-top:12px"><h2>アクセスコードの発行と失効</h2>
    <div class="note2">投稿してもらう人ごとに、個別のアクセスコードを発行する画面です。コードは発行した時だけ表示されます。使わせたくなくなったら「失効」すると、その人は入れなくなります(投稿は残ります)。</div>
    <div class="row2"><input id="ulabel" class="wide" maxlength="40" placeholder="呼び名(例: 友達A)。本人が分かる名前は付けないでください"><button id="uMake" type="button" class="btn fill">コードを発行</button></div>
    <div id="newcode" style="display:none;margin-top:10px"><div class="big" id="codeTxt"></div><div class="row2" style="justify-content:center"><button id="codeCopy" type="button" class="btn blue">コピー</button></div><div class="note2" style="text-align:center">このコードは今回だけ表示されます。必ず控えて、本人に渡してください。</div></div>
@@ -278,10 +298,46 @@ $('jPrev').onclick=async function(){var rows;try{rows=jRows()}catch(x){msg(x.mes
  // ================= 書き出し =================
  $('xGo').onclick=async function(){try{var ed=$('xEd').value,r=await FX.run(function(){return A('GET','/api/admin/export'+(ed?'?edition='+encodeURIComponent(ed):''))},'書き出し中…');
   var b=new Blob([JSON.stringify(r,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='aikatsu_export_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();msg('書き出しました','ok')}catch(x){msg(x.message)}};
- // ================= 共通 =================
- var TABS=['1','2','3','4'];
+  // ================= 集計・復元(便C-2) =================
+  var AG=null,AGCARDS={};
+  function agNm(ed,k){var n=parseInt(k,10),m=AGCARDS[ed],nm=m&&m[k];return(window.CardMaster?CardMaster.no(ed,n):'#'+n)+(/\*$/.test(k)?'★':'')+(nm?' '+nm:'')}
+  async function agCards(eds){if(!window.CardMaster)return;for(var i=0;i<eds.length;i++){var ed=eds[i];if(AGCARDS[ed]||!/^\d+$/.test(ed))continue;
+   try{var v=await CardMaster.load(ed),m={};(v.cards||[]).forEach(function(c){m[c.n+(c.s?'*':'')]=c.name});if(v.cards&&v.cards.length)AGCARDS[ed]=m}catch(e){}}}
+  function agCtx(){var ed={};Object.keys(edLabel).forEach(function(k){ed[k]=edLabel[k]});return{ed:ed,nm:agNm,params:AG&&AG.params}}
+  async function aggLoad(){
+   $('agSt').innerHTML='<div class="note2">読み込み中…</div>';
+   try{AG=await A('GET','/api/admin/agg');
+    if(!AG.ready){$('agWarn').innerHTML='';$('agSum').textContent='';$('agSt').innerHTML='<div class="note2">'+E(AG.message||'集計の準備ができていません')+'</div>';return}
+    var eds=[];AG.states.forEach(function(s){if(eds.indexOf(s.edition)<0)eds.push(s.edition)});await agCards(eds);
+    var c=agCtx();$('agSum').textContent=AggView.summaryText(AG.states);$('agWarn').innerHTML=AggView.warnHtml(AG.states,c);
+    $('agSt').innerHTML=AG.states.length?AG.states.map(function(s){return AggView.stateCard(s,c)}).join(''):'<div class="note2">まだ集計の対象がありません(投稿が入ると自動で始まります)</div>';
+   }catch(x){$('agSt').innerHTML='';msg(x.message)}}
+  async function agDetail(id){
+   try{var r=await FX.run(function(){return A('GET','/api/admin/agg/items/'+encodeURIComponent(id))},'読み込み中…'),it=r.item;
+    await agCards([it.edition]);
+    $('pn').innerHTML=AggView.detailHtml(it,agCtx());$('ovc').classList.add('show');
+    $('agDClose').onclick=function(){$('ovc').classList.remove('show')};
+    $('agOnly').onchange=function(){$('agSlots').classList.toggle('only',this.checked)};
+    $('pn').querySelectorAll('[data-st]').forEach(function(b){b.onclick=async function(){var v=b.getAttribute('data-st');
+     try{await FX.run(function(){return A('POST','/api/admin/agg/items/'+encodeURIComponent(id)+'/state',{admin_state:v==='null'?null:v})},'更新中…');msg(v==='provisional'?'仮確定にしました':v==='ack'?'確認済みにしました':'解除しました','ok');await agDetail(id);aggLoad()}catch(x){msg(x.message)}}});
+   }catch(x){msg(x.message)}}
+  $('p5').onclick=async function(e){
+   var rb=e.target.closest('[data-rb]');
+   if(rb){var p=rb.getAttribute('data-rb').split('|');if(!confirm('第'+p[0]+'弾の'+(p[1]==='left'?'左':'右')+'の集計を、最初から作り直します。\nできあがるまで、いまの結果が見え続けます。よろしいですか?'))return;
+    try{await A('POST','/api/admin/agg/rebuild',{edition:p[0],side:p[1]});msg('作り直しを予約しました。1分以内に始まります(急ぐ時は「今すぐ再計算」)','ok');aggLoad()}catch(x){msg(x.message)}return}
+   var row=e.target.closest('.ag-row[data-id]');if(row)agDetail(row.getAttribute('data-id'))};
+  $('agReload').onclick=function(){msg('');aggLoad()};
+  $('agRun').onclick=async function(){
+   try{var r=await FX.run(function(){return A('POST','/api/admin/agg/run',{steps:5})},'再計算中…'),rs=r.results||[],n=0,err=null;
+    rs.forEach(function(x){if(x.error)err=x;n+=x.processed_now||0});
+    var last=rs[rs.length-1];
+    if(err)msg('処理中にエラーが出ました('+err.error+')。画面の「直近のエラー」を確認してください');
+    else msg(last&&last.ran?n+'件を取り込みました。まだ続きがあります。もう一度押してください':n?n+'件を取り込みました。すべて処理済みです':'未処理の投稿はありません','ok');
+    aggLoad()}catch(x){msg(x.message)}};
+  // ================= 共通 =================
+  var TABS=['1','2','3','4','5'];
  function tab(n){TABS.forEach(function(k){$('p'+k).style.display=k===n?'':'none';$('b'+k).className=k===n?'on':''})}
- TABS.forEach(function(k){$('b'+k).onclick=function(){msg('');tab(k)}});
+ TABS.forEach(function(k){$('b'+k).onclick=function(){msg('');tab(k);if(k==='5')aggLoad()}});
  $('logout').onclick=async function(){if(!await FX.swipe('この端末に保存した管理者キーを削除します。\n次回はキーの入力が必要になります。','スワイプで削除'))return;AK.clearOwnerKey();location.reload()};
  function am(t){var m=$('amsg');m.textContent=t||'';m.className='msg'+(t?' show err':'')}
  async function enter(){

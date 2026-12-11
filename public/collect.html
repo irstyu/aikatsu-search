@@ -22,7 +22,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 <div class="wrap2">
  <div class="card2"><h2>全体で集まったデータ</h2>
   <div class="bigrow"><div class="bignum" id="tot">…</div><div class="bigcap">件<small>みなさん全員から提出された投稿の合計です(自分の投稿の数ではありません)</small></div></div>
-  <div class="bigrow"><div class="bignum" id="cfm">…</div><div class="bigcap">配列<small>確定した配列の数です(全部で何配列あるかは、まだ分からないので、割合は出しません)</small></div></div>
+  <div class="bigrow"><div class="bignum" id="cfm">…</div><div class="bigcap">配列<small>確定した配列の数です(100枠そろったもの。左右は別々に数えます。全部で何配列あるかは、まだ分からないので、割合は出しません)</small></div></div>
  </div>
  <div class="card2"><h2>弾ごとの状況と、集めているもの</h2><div id="st"><span class="fxsklines" aria-label="読み込み中"><i></i><i></i><i></i></span></div>
   <div class="note2">投稿の数は、提出済みの記録の件数です(下書きは数えません。取り下げ・無効になったものは数えません)。ご協力ありがとうございます。</div>
@@ -34,16 +34,16 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 
 <script>(function(){var E=AK.esc,SN={collecting:['収集中','a'],provisional:['仮確定あり','b'],confirmed:['確定済み','c']};
  var tries=0;
- // 確定した配列の数。第1弾は、配列サーチに入っている12配列。ほかの弾は、確定したものがまだありません(確定したら、自動で増えるようにします)
+ // 確定した配列の数。第1弾は、配列サーチに入っている12配列に、新しく確定した配列(便C: 自動確定+仮確定。/api/stats の agg)を足す。第2弾以降は、新しく確定した配列の数
  async function builtIn(){try{var t=await (await fetch('index.html',{cache:'no-cache'})).text(),i=t.indexOf('const arrays=');if(i<0)return null;var j=t.indexOf(';\n',i);return Object.keys(JSON.parse(t.slice(i+13,j))).length}catch(e){return null}}
  async function go(){var box=document.getElementById('st');if(!AK.code()&&tries++<40){setTimeout(go,600);return}
   try{var r=await Promise.all([AK.api('GET','/api/stats'),builtIn()]),b=r[0],n1=r[1],m={},total=0;
    b.stats.forEach(function(x){m[x.edition_id]=(m[x.edition_id]||0)+x.c;total+=x.c});
-   var cf={},cfTotal=0;(b.editions||[]).forEach(function(e){var n=e.id==='1'&&n1!=null?n1:0;cf[e.id]=n;cfTotal+=n});
+   var ag=b.agg||{},cf={},pv={},fr={},cfTotal=0;(b.editions||[]).forEach(function(e){var a=ag[e.id]||{},n=(e.id==='1'&&n1!=null?n1:0)+(a.confirmed||0)+(a.provisional||0);cf[e.id]=n;pv[e.id]=a.provisional||0;fr[e.id]=a.fragments||0;cfTotal+=n});
    document.getElementById('tot').textContent=total;document.getElementById('cfm').textContent=cfTotal;
    box.innerHTML=(b.editions||[]).map(function(e){var s=SN[e.status]||['',''],p=AK.purpose(e);
     return'<div class="ed"><b>'+E(e.label)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span><span class="pill '+(e.accepting?'a':'x')+'">'+(e.accepting?'受付中':'受付停止中')+'</span>'+
-     '<span class="cnt">'+(m[e.id]||0)+'件</span><small>確定した配列: '+(cf[e.id]?cf[e.id]+'件':'まだありません')+'</small>'+
+     '<span class="cnt">'+(m[e.id]||0)+'件</span><small>確定した配列: '+(cf[e.id]?cf[e.id]+'件':'まだありません')+(pv[e.id]?'(うち仮確定 '+pv[e.id]+'件)':'')+(fr[e.id]?' ・ 復元中の断片 '+fr[e.id]+'件':'')+'</small>'+
      '<div class="purp"><b>いま集めているもの</b>'+E(p.title)+'<br>'+E(p.text)+'</div></div>'}).join('')}
   catch(e){box.textContent=e.message||'読み込めませんでした';document.getElementById('tot').textContent='-';document.getElementById('cfm').textContent='-'}}
  go()})();</script>
