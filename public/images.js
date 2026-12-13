@@ -105,6 +105,17 @@ const cardImages={
  },
  "2": {
   "normal": {
+   "1": "e2_n_1.webp",
+   "2": "e2_n_2.webp",
+   "3": "e2_n_3.webp",
+   "18": "e2_n_18.webp",
+   "19": "e2_n_19.webp",
+   "20": "e2_n_20.webp",
+   "40": "e2_n_40.webp",
+   "41": "e2_n_41.webp",
+   "64": "e2_n_64.webp",
+   "65": "e2_n_65.webp",
+   "85": "e2_n_85.webp",
    "8": "e2_n_8.webp",
    "9": "e2_n_9.webp",
    "10": "e2_n_10.webp",
