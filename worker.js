@@ -235,7 +235,7 @@ async function userRoutes(request, env, path, method, url) {
       const eds = (await env.DB.prepare("SELECT id,label,status,accepting FROM editions WHERE id GLOB '[0-9]*' ORDER BY CAST(id AS INTEGER)").all()).results;
       let agg = {};
       if (await hasAgg(env)) { // 便C: 弾ごとの、確定した配列(自動確定+仮確定)・断片の数
-        const ar = (await env.DB.prepare(`SELECT i.edition_id AS e,i.status,i.admin_state AS a,COUNT(*) AS c FROM agg_items i ${LIVE_JOIN} WHERE i.kind='asm' GROUP BY i.edition_id,i.status,i.admin_state`).all()).results;
+        const ar = (await env.DB.prepare(`SELECT i.edition_id AS e,i.status,i.admin_state AS a,COUNT(*) AS c FROM agg_pool_items i ${LIVE_JOIN} WHERE i.kind='asm' GROUP BY i.edition_id,i.status,i.admin_state`).all()).results;
         ar.forEach(r => { const o = agg[r.e] || (agg[r.e] = { confirmed: 0, provisional: 0, fragments: 0 }); if (r.a === 'provisional') o.provisional += r.c; else if (r.status === 'confirmed') o.confirmed += r.c; else o.fragments += r.c; });
       }
       statsCache = { at: Date.now(), data: rows, editions: eds, agg };
@@ -248,8 +248,8 @@ async function userRoutes(request, env, path, method, url) {
     if (!/^\d{1,3}$/.test(ed)) fail(400, 'bad_edition', '弾を指定してください');
     let frs = [];
     if (await hasAgg(env)) {
-      const rows = (await env.DB.prepare(`SELECT i.* FROM agg_items i ${LIVE_JOIN} WHERE i.edition_id=? AND i.kind='asm' AND i.length>=? ORDER BY i.length DESC,i.id`).bind(ed, ml).all()).results;
-      frs = rows.map(r => ({ side: r.side, ...fragmentOut({ ...rowToAsm(r) }, AGG) }));
+      const rows = (await env.DB.prepare(`SELECT i.* FROM agg_pool_items i ${LIVE_JOIN} WHERE i.edition_id=? AND i.kind='asm' AND i.length>=? ORDER BY i.length DESC,i.id`).bind(ed, ml).all()).results;
+      frs = rows.map(r => fragmentOut({ ...rowToAsm(r) }, AGG));
     }
     return json({ ok: true, edition: ed, params: { min_len: ml, frag_min: AGG.FRAG_MIN, part_th: AGG.FRAG_PART_TH }, fragments: frs });
   }
@@ -348,14 +348,14 @@ async function adminRoutes(request, env, path, method, url) {
 
   // ---- 便C: 集計・自動復元の管理 ----
   if (path === '/api/admin/agg' && method === 'GET') {
-    if (!(await hasAgg(env))) return json({ ok: true, ready: false, message: 'migrations/0006_aggregation.sql をD1で実行してください' });
-    const states = (await env.DB.prepare('SELECT * FROM agg_state ORDER BY CAST(edition_id AS INTEGER),side').all()).results, wdOn = await hasWd(env);
+    if (!(await hasAgg(env))) return json({ ok: true, ready: false, message: 'migrations/0006_aggregation.sql と 0007_agg_pool.sql を、この順にD1で実行してください' });
+    const states = (await env.DB.prepare('SELECT * FROM agg_pool_state ORDER BY CAST(edition_id AS INTEGER)').all()).results, wdOn = await hasWd(env);
     const out = [];
     for (const st of states) {
       const pend = await aggPending(env, st, st.build_gen !== null ? st.build_gen : st.live_gen, 0, wdOn, true);
-      const items = (await env.DB.prepare('SELECT * FROM agg_items WHERE edition_id=? AND side=? AND gen=? ORDER BY length DESC,id').bind(st.edition_id, st.side, st.live_gen).all()).results;
+      const items = (await env.DB.prepare('SELECT * FROM agg_pool_items WHERE edition_id=? AND gen=? ORDER BY length DESC,id').bind(st.edition_id, st.live_gen).all()).results;
       const stats = items.filter(r => r.kind === 'stats').map(r => JSON.parse(r.data))[0] || null;
-      out.push({ edition: st.edition_id, side: st.side, live_gen: st.live_gen, building: st.build_gen !== null, needs_rebuild: !!st.needs_rebuild, pending: pend, processed: st.processed, last_run_at: st.last_run_at, last_error: st.last_error,
+      out.push({ edition: st.edition_id, live_gen: st.live_gen, building: st.build_gen !== null, needs_rebuild: !!st.needs_rebuild, pending: pend, processed: st.processed, last_run_at: st.last_run_at, last_error: st.last_error,
         stats, assemblies: items.filter(r => r.kind === 'asm').map(r => aggOut(r)),
         known: items.filter(r => r.kind === 'known').map(r => { const d = JSON.parse(r.data); return { no: d.no, runs: d.runs, cont: d.cont, ord: d.ord, part: d.part, diffs: d.diffs }; }) });
     }
@@ -363,7 +363,7 @@ async function adminRoutes(request, env, path, method, url) {
   }
   m = path.match(/^\/api\/admin\/agg\/items\/([\w-]+)$/);
   if (m && method === 'GET') {
-    const r = await env.DB.prepare("SELECT * FROM agg_items WHERE id=? AND kind='asm'").bind(m[1]).first();
+    const r = await env.DB.prepare("SELECT * FROM agg_pool_items WHERE id=? AND kind='asm'").bind(m[1]).first();
     if (!r) fail(404, 'not_found', '見つかりません');
     return json({ ok: true, item: aggOut(r, true) });
   }
@@ -371,12 +371,12 @@ async function adminRoutes(request, env, path, method, url) {
   if (m && method === 'POST') { // 仮確定(固定の閾値なし)/ 要確認を確認済みにする / 解除
     const b = await readJson(request), v = b.admin_state === undefined ? null : b.admin_state;
     if (v !== null && v !== 'provisional' && v !== 'ack') fail(400, 'bad_state', 'admin_state は provisional / ack / null のどれかです');
-    const r = await env.DB.prepare("SELECT * FROM agg_items WHERE id=? AND kind='asm'").bind(m[1]).first();
+    const r = await env.DB.prepare("SELECT * FROM agg_pool_items WHERE id=? AND kind='asm'").bind(m[1]).first();
     if (!r) fail(404, 'not_found', '見つかりません');
     const a = rowToAsm(r); a.admin_state = v; evaluate(a, AGG);
-    await asmStmt(env, r.edition_id, r.side, r.gen, a).run();
+    await asmStmt(env, r.edition_id, r.gen, a).run();
     statsCache = { at: 0, data: null };
-    return json({ ok: true, item: aggOut(await env.DB.prepare('SELECT * FROM agg_items WHERE id=?').bind(m[1]).first()) });
+    return json({ ok: true, item: aggOut(await env.DB.prepare('SELECT * FROM agg_pool_items WHERE id=?').bind(m[1]).first()) });
   }
   if (path === '/api/admin/agg/run' && method === 'POST') { // 今すぐ再計算(少しずつ。steps回まで)
     const b = await readJson(request).catch(() => ({})), steps = Math.min(5, Math.max(1, Number(b && b.steps) || 1)), res = [];
@@ -384,12 +384,11 @@ async function adminRoutes(request, env, path, method, url) {
     return json({ ok: true, results: res });
   }
   if (path === '/api/admin/agg/rebuild' && method === 'POST') { // 作り直し(投稿の原文は変えず、集計を最初から)。できあがるまで、いまの結果が見え続ける
-    if (!(await hasAgg(env))) fail(503, 'migration_needed', 'migrations/0006_aggregation.sql を実行してください');
+    if (!(await hasAgg(env))) fail(503, 'migration_needed', 'migrations/0006_aggregation.sql と 0007_agg_pool.sql を、この順に実行してください');
     const b = await readJson(request), ed = String(b.edition || '');
     if (!/^\d{1,3}$/.test(ed)) fail(400, 'bad_edition', '弾を指定してください');
-    const sides = b.side === 'left' || b.side === 'right' ? [b.side] : ['left', 'right'];
-    for (const sd of sides) { await env.DB.prepare('INSERT OR IGNORE INTO agg_state (edition_id,side) VALUES (?,?)').bind(ed, sd).run(); await markRebuild(env, ed, sd); }
-    return json({ ok: true, edition: ed, sides });
+    await env.DB.prepare('INSERT OR IGNORE INTO agg_pool_state (edition_id) VALUES (?)').bind(ed).run(); await markRebuild(env, ed); // 左右は区別しない(弾ごとに1つ)
+    return json({ ok: true, edition: ed });
   }
 
   if (path === '/api/admin/users' && method === 'POST') {
@@ -450,7 +449,7 @@ async function adminRoutes(request, env, path, method, url) {
     } finally {
       await env.DB.prepare("CREATE TRIGGER IF NOT EXISTS sub_no_delete BEFORE DELETE ON submissions WHEN OLD.status='submitted' BEGIN SELECT RAISE(ABORT,'submitted is immutable'); END").run();
     }
-    if (gone) await markRebuild(env, gone.edition_id, gone.side);
+    if (gone) await markRebuild(env, gone.edition_id);
     return json({ ok: true });
   }
   // 無効化 / 有効に戻す(投稿そのものは書き換えない。無効の投稿は集計から外れる)
@@ -466,7 +465,7 @@ async function adminRoutes(request, env, path, method, url) {
       else await env.DB.prepare("INSERT INTO withdrawals (submission_id,invalidated_at) VALUES (?,datetime('now'))").bind(s0.id).run();
     } else await env.DB.prepare('UPDATE withdrawals SET invalidated_at=NULL WHERE submission_id=?').bind(s0.id).run();
     statsCache = { at: 0, data: null };
-    await markRebuild(env, s0.edition_id, s0.side); // 集計は、この弾・左右を作り直す(投稿の原文はそのまま)
+    await markRebuild(env, s0.edition_id); // 集計は、この弾を作り直す(投稿の原文はそのまま)
     return json({ ok: true, id: s0.id, invalid: on });
   }
   m = path.match(/^\/api\/admin\/editions\/(\d{1,3})$/);
@@ -554,7 +553,7 @@ async function adminRoutes(request, env, path, method, url) {
 
 
 // ---- 便C: サーバー側の集計・自動復元 ----
-// 投稿の原文は読むだけ。結果は agg_items(派生物)に保存する。1回の処理は少量(AGG.BATCH_SUBS 件・比較 AGG.WORK_BUDGET 回まで)で、
+// 投稿の原文は読むだけ。結果は agg_pool_items(派生物。弾ごとに1つのプールで、左右は区別しない)に保存する。1回の処理は少量(AGG.BATCH_SUBS 件・比較 AGG.WORK_BUDGET 回まで)で、
 // 提出時の小さな処理と、定期実行(Cron)と、管理画面の「今すぐ再計算」から呼ばれる。無料枠を超えて止まっても、次に動いた時に続きから処理する
 let CTX = null;
 const aggOkMap = new WeakMap(); // 接続(DB)ごとに覚える
@@ -562,7 +561,7 @@ async function hasAgg(env) {
   const c = aggOkMap.get(env.DB);
   if (c && (c.ok === true || Date.now() - c.at < 30000)) return c.ok;
   let ok = false;
-  try { await env.DB.prepare('SELECT 1 FROM agg_state LIMIT 1').first(); await env.DB.prepare('SELECT 1 FROM agg_items LIMIT 1').first(); ok = true; } catch (e) { ok = false; }
+  try { await env.DB.prepare('SELECT 1 FROM agg_pool_state LIMIT 1').first(); await env.DB.prepare('SELECT 1 FROM agg_pool_items LIMIT 1').first(); ok = true; } catch (e) { ok = false; }
   aggOkMap.set(env.DB, { ok, at: Date.now() });
   return ok;
 }
@@ -588,35 +587,35 @@ async function loadKnown(env) {
 }
 async function aggPending(env, st, gen, limit, wdOn, count) {
   const ex = wdOn ? ' AND s.id NOT IN (SELECT submission_id FROM withdrawals WHERE invalidated_at IS NOT NULL)' : '';
-  const where = `FROM submissions s WHERE s.edition_id=? AND s.side=? AND s.status='submitted' AND NOT EXISTS (SELECT 1 FROM agg_seen a WHERE a.edition_id=s.edition_id AND a.side=s.side AND a.gen=? AND a.submission_id=s.id)${ex}`;
-  if (count) return (await env.DB.prepare('SELECT COUNT(*) AS c ' + where).bind(st.edition_id, st.side, gen).first()).c;
-  const rows = (await env.DB.prepare('SELECT s.id,s.cards,s.gaps,s.submitted_at ' + where + ' ORDER BY s.submitted_at, s.id LIMIT ?').bind(st.edition_id, st.side, gen, limit).all()).results || [];
+  const where = `FROM submissions s WHERE s.edition_id=? AND s.status='submitted' AND NOT EXISTS (SELECT 1 FROM agg_pool_seen a WHERE a.edition_id=s.edition_id AND a.gen=? AND a.submission_id=s.id)${ex}`;
+  if (count) return (await env.DB.prepare('SELECT COUNT(*) AS c ' + where).bind(st.edition_id, gen).first()).c;
+  const rows = (await env.DB.prepare('SELECT s.id,s.cards,s.gaps,s.submitted_at ' + where + ' ORDER BY s.submitted_at, s.id LIMIT ?').bind(st.edition_id, gen, limit).all()).results || [];
   return rows.map(r => ({ id: r.id, cards: JSON.parse(r.cards), gaps: JSON.parse(r.gaps), submitted_at: r.submitted_at }));
 }
 const rowToAsm = r => { const d = JSON.parse(r.data), f = JSON.parse(r.flags || '{}'), a = newAsm(r.id);
   return Object.assign(a, { slots: d.slots, cyclic: !!d.cyclic, runs: r.runs, flags: { contra: f.contra || 0, over100: !!f.over100 }, admin_state: r.admin_state, status: r.status, confirmed_at: r.confirmed_at, length: r.length }); };
-function asmStmt(env, ed, side, gen, a) {
+function asmStmt(env, ed, gen, a) {
   const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
   const conf = a.status === 'confirmed' ? (a.confirmed_at || now) : null;
   const flags = JSON.stringify({ contra: a.flags.contra || 0, over100: !!a.flags.over100, anomaly: a.anomaly || [], complete: !!a.complete, min: a.minSupport || 0 });
-  return env.DB.prepare("INSERT OR REPLACE INTO agg_items (id,edition_id,side,gen,kind,length,status,admin_state,flags,data,runs,created_at,updated_at,confirmed_at) VALUES (?,?,?,?,'asm',?,?,?,?,?,?,COALESCE((SELECT created_at FROM agg_items WHERE id=?),datetime('now')),datetime('now'),?)")
-    .bind(a.id, ed, side, gen, a.slots.length, a.status, a.admin_state || null, flags, JSON.stringify({ slots: a.slots, cyclic: a.cyclic }), a.runs, a.id, conf);
+  return env.DB.prepare("INSERT OR REPLACE INTO agg_pool_items (id,edition_id,gen,kind,length,status,admin_state,flags,data,runs,created_at,updated_at,confirmed_at) VALUES (?,?,?,'asm',?,?,?,?,?,?,COALESCE((SELECT created_at FROM agg_pool_items WHERE id=?),datetime('now')),datetime('now'),?)")
+    .bind(a.id, ed, gen, a.slots.length, a.status, a.admin_state || null, flags, JSON.stringify({ slots: a.slots, cyclic: a.cyclic }), a.runs, a.id, conf);
 }
 const gramsOf = a => { const top = a.slots.map(s => { let b = null, c = -1; for (const k in s.k) if (s.k[k] > c) { b = k; c = s.k[k]; } return b; }), n = top.length, g = new Set(), m = a.cyclic ? n : Math.max(0, n - 4);
   for (let i = 0; i < m; i++) { const t = []; for (let j = 0; j < 5; j++) t.push(top[(i + j) % n]); if (n >= 5) g.add(t.join(',')); } return g; };
 
 async function aggProcess(env, st, maxSubs, wdOn) {
-  const ed = st.edition_id, side = st.side;
+  const ed = st.edition_id;
   let live = st.live_gen, build = st.build_gen, processed = st.processed, startedBuild = false;
   if (st.needs_rebuild && build === null) { build = live + 1; processed = 0; startedBuild = true; }
   const gen = build !== null ? build : live;
   let known = null;
   if (KNOWN_EDITIONS.has(ed)) {
     known = await loadKnown(env);
-    if (!known) { await env.DB.prepare("UPDATE agg_state SET lease_until=0,last_error='既知配列を読めませんでした(index.html)' WHERE edition_id=? AND side=?").bind(ed, side).run(); return { ran: true, error: 'known_unavailable', edition: ed, side }; }
+    if (!known) { await env.DB.prepare("UPDATE agg_pool_state SET lease_until=0,last_error='既知配列を読めませんでした(index.html)' WHERE edition_id=?").bind(ed).run(); return { ran: true, error: 'known_unavailable', edition: ed }; }
   }
   const state = newState();
-  (await env.DB.prepare('SELECT * FROM agg_items WHERE edition_id=? AND side=? AND gen=?').bind(ed, side, gen).all()).results.forEach(r => {
+  (await env.DB.prepare('SELECT * FROM agg_pool_items WHERE edition_id=? AND gen=?').bind(ed, gen).all()).results.forEach(r => {
     if (r.kind === 'asm') state.asms.push(rowToAsm(r));
     else if (r.kind === 'known') { const d = JSON.parse(r.data); state.known[d.no] = d; }
     else if (r.kind === 'stats') Object.assign(state.stats, JSON.parse(r.data));
@@ -627,65 +626,65 @@ async function aggProcess(env, st, maxSubs, wdOn) {
   const seen = [];
   for (const s of subs) {
     processSubmission(state, s, known, ctx, AGG, W);
-    seen.push(env.DB.prepare('INSERT OR IGNORE INTO agg_seen (edition_id,side,gen,submission_id) VALUES (?,?,?,?)').bind(ed, side, gen, s.id)); processed++; done++;
+    seen.push(env.DB.prepare('INSERT OR IGNORE INTO agg_pool_seen (edition_id,gen,submission_id) VALUES (?,?,?)').bind(ed, gen, s.id)); processed++; done++;
     if (W.n > AGG.WORK_BUDGET) break;
   }
   const drained = done === subs.length && subs.length < maxSubs;
   const stm = seen.slice();
-  state.removed.forEach(id => stm.push(env.DB.prepare('DELETE FROM agg_items WHERE id=?').bind(id)));
-  state.asms.forEach(a => { if (state.touched.has(a.id)) stm.push(asmStmt(env, ed, side, gen, a)); });
+  state.removed.forEach(id => stm.push(env.DB.prepare('DELETE FROM agg_pool_items WHERE id=?').bind(id)));
+  state.asms.forEach(a => { if (state.touched.has(a.id)) stm.push(asmStmt(env, ed, gen, a)); });
   state.knownTouched.forEach(no => { const e = state.known[no];
-    stm.push(env.DB.prepare("INSERT OR REPLACE INTO agg_items (id,edition_id,side,gen,kind,length,status,flags,data,runs,updated_at) VALUES (?,?,?,?,'known',0,'fragment','{}',?,?,datetime('now'))").bind(`${ed}:${side}:k${no}:${gen}`, ed, side, gen, JSON.stringify(e), e.runs)); });
-  if (done || startedBuild) stm.push(env.DB.prepare("INSERT OR REPLACE INTO agg_items (id,edition_id,side,gen,kind,length,status,flags,data,runs,updated_at) VALUES (?,?,?,?,'stats',0,'fragment','{}',?,0,datetime('now'))").bind(`${ed}:${side}:stats:${gen}`, ed, side, gen, JSON.stringify(state.stats)));
+    stm.push(env.DB.prepare("INSERT OR REPLACE INTO agg_pool_items (id,edition_id,gen,kind,length,status,flags,data,runs,updated_at) VALUES (?,?,?,'known',0,'fragment','{}',?,?,datetime('now'))").bind(`${ed}:k${no}:${gen}`, ed, gen, JSON.stringify(e), e.runs)); });
+  if (done || startedBuild) stm.push(env.DB.prepare("INSERT OR REPLACE INTO agg_pool_items (id,edition_id,gen,kind,length,status,flags,data,runs,updated_at) VALUES (?,?,?,'stats',0,'fragment','{}',?,0,datetime('now'))").bind(`${ed}:stats:${gen}`, ed, gen, JSON.stringify(state.stats)));
   let swapped = false;
   if (build !== null && drained) { // 作り直しが終わった: 新しい世代に切り替える(管理者の操作は、並びが重なる断片へ引き継ぐ)
-    const olds = (await env.DB.prepare("SELECT * FROM agg_items WHERE edition_id=? AND side=? AND gen=? AND kind='asm' AND admin_state IS NOT NULL").bind(ed, side, live).all()).results;
+    const olds = (await env.DB.prepare("SELECT * FROM agg_pool_items WHERE edition_id=? AND gen=? AND kind='asm' AND admin_state IS NOT NULL").bind(ed, live).all()).results;
     if (olds.length) {
       const og = olds.map(r => ({ st: r.admin_state, g: gramsOf(rowToAsm(r)) }));
-      state.asms.forEach(a => { if (a.admin_state) return; const g = gramsOf(a), hit = og.find(o => [...g].some(x => o.g.has(x))); if (hit) { a.admin_state = hit.st; evaluate(a, AGG); stm.push(asmStmt(env, ed, side, gen, a)); } });
+      state.asms.forEach(a => { if (a.admin_state) return; const g = gramsOf(a), hit = og.find(o => [...g].some(x => o.g.has(x))); if (hit) { a.admin_state = hit.st; evaluate(a, AGG); stm.push(asmStmt(env, ed, gen, a)); } });
     }
-    stm.push(env.DB.prepare('DELETE FROM agg_items WHERE edition_id=? AND side=? AND gen<?').bind(ed, side, build));
-    stm.push(env.DB.prepare('DELETE FROM agg_seen WHERE edition_id=? AND side=? AND gen<?').bind(ed, side, build));
+    stm.push(env.DB.prepare('DELETE FROM agg_pool_items WHERE edition_id=? AND gen<?').bind(ed, build));
+    stm.push(env.DB.prepare('DELETE FROM agg_pool_seen WHERE edition_id=? AND gen<?').bind(ed, build));
     live = build; build = null; swapped = true;
   }
-  stm.push(env.DB.prepare("UPDATE agg_state SET live_gen=?,build_gen=?,needs_rebuild=CASE WHEN ? THEN 0 ELSE needs_rebuild END,processed=?,last_run_at=datetime('now'),last_error=NULL,lease_until=0 WHERE edition_id=? AND side=?")
-    .bind(live, build, startedBuild ? 1 : 0, processed, ed, side));
+  stm.push(env.DB.prepare("UPDATE agg_pool_state SET live_gen=?,build_gen=?,needs_rebuild=CASE WHEN ? THEN 0 ELSE needs_rebuild END,processed=?,last_run_at=datetime('now'),last_error=NULL,lease_until=0 WHERE edition_id=?")
+    .bind(live, build, startedBuild ? 1 : 0, processed, ed));
   await env.DB.batch(stm);
   if (swapped || state.asms.some(a => state.touched.has(a.id))) statsCache = { at: 0, data: null };
-  return { ran: true, edition: ed, side, processed_now: done, drained, swapped, work: W.n };
+  return { ran: true, edition: ed, processed_now: done, drained, swapped, work: W.n };
 }
 async function aggStep(env, opts = {}) {
   if (!(await hasAgg(env))) return { ran: false, reason: 'no_migration' };
   const maxSubs = opts.maxSubs || AGG.BATCH_SUBS;
   const eds = (await env.DB.prepare("SELECT id FROM editions WHERE id GLOB '[0-9]*' ORDER BY CAST(id AS INTEGER)").all()).results.map(r => String(r.id));
-  let states = (await env.DB.prepare('SELECT * FROM agg_state').all()).results;
-  const have = new Set(states.map(s => s.edition_id + ':' + s.side)), add = [];
-  eds.forEach(e => ['left', 'right'].forEach(sd => { if (!have.has(e + ':' + sd)) add.push(env.DB.prepare('INSERT OR IGNORE INTO agg_state (edition_id,side) VALUES (?,?)').bind(e, sd)); }));
-  if (add.length) { await env.DB.batch(add); states = (await env.DB.prepare('SELECT * FROM agg_state').all()).results; }
+  let states = (await env.DB.prepare('SELECT * FROM agg_pool_state').all()).results;
+  const have = new Set(states.map(s => s.edition_id)), add = [];
+  eds.forEach(e => { if (!have.has(e)) add.push(env.DB.prepare('INSERT OR IGNORE INTO agg_pool_state (edition_id) VALUES (?)').bind(e)); });
+  if (add.length) { await env.DB.batch(add); states = (await env.DB.prepare('SELECT * FROM agg_pool_state').all()).results; }
   const wdOn = await hasWd(env), now = Math.floor(Date.now() / 1000);
   for (const st of states) {
     if (!eds.includes(st.edition_id) || st.lease_until > now) continue;
     if (!st.needs_rebuild && st.build_gen === null && !(await aggPending(env, st, st.live_gen, 1, wdOn)).length) continue;
-    const got = await env.DB.prepare('UPDATE agg_state SET lease_until=? WHERE edition_id=? AND side=? AND lease_until<=?').bind(now + 60, st.edition_id, st.side, now).run();
+    const got = await env.DB.prepare('UPDATE agg_pool_state SET lease_until=? WHERE edition_id=? AND lease_until<=?').bind(now + 60, st.edition_id, now).run();
     if (!got.meta || got.meta.changes !== 1) continue; // 別の処理が動いている
     try { return await aggProcess(env, st, maxSubs, wdOn); }
     catch (e) {
       console.error(e);
-      await env.DB.prepare('UPDATE agg_state SET lease_until=0,last_error=? WHERE edition_id=? AND side=?').bind(String(e && e.message || e).slice(0, 200), st.edition_id, st.side).run().catch(() => {});
-      return { ran: true, error: 'failed', edition: st.edition_id, side: st.side };
+      await env.DB.prepare('UPDATE agg_pool_state SET lease_until=0,last_error=? WHERE edition_id=?').bind(String(e && e.message || e).slice(0, 200), st.edition_id).run().catch(() => {});
+      return { ran: true, error: 'failed', edition: st.edition_id };
     }
   }
   return { ran: false, reason: 'idle' };
 }
 function kickAgg(env) { if (CTX && CTX.waitUntil) CTX.waitUntil(aggStep(env, { maxSubs: 1 }).catch(e => console.error(e))); }
-async function markRebuild(env, ed, side) { // 無効化・完全削除のあと、その弾・左右を作り直す
-  try { if (await hasAgg(env)) await env.DB.prepare('UPDATE agg_state SET needs_rebuild=1 WHERE edition_id=? AND side=?').bind(String(ed), String(side)).run(); } catch (e) { console.error(e); }
+async function markRebuild(env, ed) { // 無効化・完全削除のあと、その弾の集計を作り直す(左右は区別しない)
+  try { if (await hasAgg(env)) await env.DB.prepare('UPDATE agg_pool_state SET needs_rebuild=1 WHERE edition_id=?').bind(String(ed)).run(); } catch (e) { console.error(e); }
 }
 const aggOut = (r, full) => { const d = JSON.parse(r.data), f = JSON.parse(r.flags || '{}'),
   top = d.slots ? d.slots.map(s => { let b = null, c = -1; for (const k in s.k) if (s.k[k] > c || (s.k[k] === c && parseInt(k, 10) < parseInt(b, 10))) { b = k; c = s.k[k]; } return b; }) : [];
-  return { id: r.id, edition: r.edition_id, side: r.side, length: r.length, status: r.admin_state === 'provisional' ? 'provisional' : r.status, auto_status: r.status, admin_state: r.admin_state, cyclic: !!d.cyclic, runs: r.runs,
+  return { id: r.id, edition: r.edition_id, length: r.length, status: r.admin_state === 'provisional' ? 'provisional' : r.status, auto_status: r.status, admin_state: r.admin_state, cyclic: !!d.cyclic, runs: r.runs,
     anomaly: f.anomaly || [], contra: f.contra || 0, over100: !!f.over100, min_support: f.min || 0, needs_review: !!(f.anomaly && f.anomaly.length) && !r.admin_state, confirmed_at: r.confirmed_at, updated_at: r.updated_at, top, ...(full ? { slots: d.slots } : {}) }; };
-const LIVE_JOIN = 'JOIN agg_state s ON s.edition_id=i.edition_id AND s.side=i.side AND s.live_gen=i.gen';
+const LIVE_JOIN = 'JOIN agg_pool_state s ON s.edition_id=i.edition_id AND s.live_gen=i.gen';
 
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(aggStep(env).catch(e => console.error(e))); },

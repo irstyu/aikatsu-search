@@ -9,7 +9,7 @@ const indexHtml = fs.readFileSync(new URL('../public/index.html', import.meta.ur
 function mkEnv(withAgg) {
   const sql = new DatabaseSync(':memory:');
   ['0001_init.sql', '0002_triggers.sql', '0003_withdrawals.sql', '0005_promo_cards.sql'].forEach(f => sql.exec(mig(f)));
-  if (withAgg) { sql.exec(mig('0006_aggregation.sql')); sql.exec(mig('0006_aggregation.sql')); } // 2回実行しても壊れない
+  if (withAgg) { sql.exec(mig('0006_aggregation.sql')); sql.exec(mig('0007_agg_pool.sql')); sql.exec(mig('0007_agg_pool.sql')); } // 0007は2回実行しても壊れない
   sql.exec('PRAGMA foreign_keys=ON');
   const mk = (q, params = []) => ({ bind: (...p) => mk(q, p), first: async () => { const r = sql.prepare(q).get(...params); return r ? { ...r } : null; }, all: async () => ({ results: sql.prepare(q).all(...params).map(r => ({ ...r })) }), run: async () => { const r = sql.prepare(q).run(...params); return { meta: { changes: Number(r.changes) } }; }, _run: () => sql.prepare(q).run(...params) });
   const DB = { prepare: q => mk(q), batch: async a => { sql.exec('BEGIN'); try { a.forEach(s => s._run()); sql.exec('COMMIT'); } catch (e) { sql.exec('ROLLBACK'); throw e; } return []; } };
@@ -46,8 +46,8 @@ const ARR = []; for (let i = 0; i < 100; i++) ARR.push({ n: 101 + i, s: i === 39
 const seg = (s, l) => { const a = []; for (let j = 0; j < l; j++) a.push({ ...ARR[(s + j) % 100] }); return a; };
 const starts = []; for (let s = 0; s < 100; s += 6) starts.push([s, 20]); for (let s = 2; s < 100; s += 8) starts.push([s, 22]);
 for (const [s, l] of starts) await post('2', 'left', seg(s, l));
-// 第2弾・右: 15枠目だけ毎回ちがうカード(8種) → 「候補が多すぎる」=要確認
-for (let i = 0; i < 8; i++) { const a = seg(0, 30); a[15] = { n: 400 + i, s: 0 }; await post('2', 'right', a); }
+// 第2弾・右: 15枠目だけ毎回ちがうカード(8種) → 「候補が多すぎる」=要確認(左の配列とは重ならないカードにして、同じプールの中でも別の断片になるようにする)
+for (let i = 0; i < 8; i++) { const a = []; for (let j = 0; j < 30; j++) a.push({ n: 301 + j, s: 0 }); a[15] = { n: 400 + i, s: 0 }; await post('2', 'right', a); }
 // 第1弾・左: 既知の配列10の40〜49枠。6枚目だけ既知の候補に無いカード → 部分一致の「差分」(同じ報告を2件)
 const known = JSON.parse(indexHtml.slice(indexHtml.indexOf('const arrays=') + 13, indexHtml.indexOf(';\n', indexHtml.indexOf('const arrays='))));
 const k10 = known['10'].slice(39, 49).map(s => ({ n: s.options[0].id, s: s.options[0].star ? 1 : 0 }));
@@ -56,9 +56,10 @@ for (let i = 0; i < 2; i++) { const a = k10.map(c => ({ ...c })); a[5] = { n: od
 const dsteps = await drain(); T('drained', dsteps >= 0, dsteps);
 
 const ov = (await call('GET', '/api/admin/agg', { owner: O })).j;
-const stL = ov.states.find(s => s.edition === '2' && s.side === 'left'), stR = ov.states.find(s => s.edition === '2' && s.side === 'right'), st1 = ov.states.find(s => s.edition === '1' && s.side === 'left');
-T('data: left confirmed', stL.assemblies.length === 1 && stL.assemblies[0].status === 'confirmed', stL.assemblies.map(a => [a.length, a.status]));
-T('data: right needs review', stR.assemblies.length === 1 && stR.assemblies[0].needs_review === true && stR.assemblies[0].anomaly.includes('many_options'), stR.assemblies.map(a => [a.length, a.anomaly, a.needs_review]));
+const stL = ov.states.find(s => s.edition === '2'), st1 = ov.states.find(s => s.edition === '1'); // 左右は区別せず、弾ごとに1つのプール
+const aL = stL.assemblies.find(a => a.length === 100), aR = stL.assemblies.find(a => a.needs_review), stR = { ...stL, assemblies: [aR] }, stLonly = { ...stL, assemblies: [aL] };
+T('data: left confirmed (same pool as right)', stL.assemblies.length === 2 && aL.status === 'confirmed' && ov.states.every(s => s.side === undefined), stL.assemblies.map(a => [a.length, a.status]));
+T('data: right needs review', aR && aR.needs_review === true && aR.anomaly.includes('many_options'), stL.assemblies.map(a => [a.length, a.anomaly, a.needs_review]));
 T('data: ed1 known diffs', st1.known.length === 1 && st1.known[0].no === '10' && Object.values(st1.known[0].diffs).includes(2), st1.known);
 
 // ---- 表示部品 ----
@@ -66,16 +67,16 @@ const ctx = { ed: { 1: '第1弾', 2: '第2弾' }, nm: (ed, k) => 'E' + ed + '-' 
 T('jst converts UTC to Japan time', AggView.jst('2026-12-10 00:30:00') === '12/10 09:30' && AggView.jst(null) === '-', AggView.jst('2026-12-10 00:30:00'));
 T('escape', AggView.E('<b>"&\'') === '&lt;b&gt;&quot;&amp;&#39;');
 const wh = AggView.warnHtml(ov.states, ctx);
-T('warn lists review items on top', wh.includes('要確認 1件') && wh.includes('data-id="' + stR.assemblies[0].id + '"') && wh.includes('第2弾・右') && wh.includes('候補のカードの種類が多すぎる'), wh.slice(0, 300));
-T('warn is quiet when none', AggView.warnHtml([stL], ctx).includes('要確認の配列候補はありません'));
-const cardL = AggView.stateCard(stL, ctx), cardR = AggView.stateCard(stR, ctx);
-T('state card: confirmed chip + 100枠 + rebuild button', cardL.includes('自動確定') && cardL.includes('周回する100枠') && cardL.includes('data-rb="2|left"') && cardL.includes('処理済み ' + starts.length + '件'), cardL.slice(0, 400));
+T('warn lists review items on top', wh.includes('要確認 1件') && wh.includes('data-id="' + aR.id + '"') && wh.includes('第2弾') && !wh.includes('・右') && !wh.includes('・左') && wh.includes('候補のカードの種類が多すぎる'), wh.slice(0, 300));
+T('warn is quiet when none', AggView.warnHtml([stLonly], ctx).includes('要確認の配列候補はありません'));
+const cardL = AggView.stateCard(stLonly, ctx), cardR = AggView.stateCard(stR, ctx);
+T('state card: confirmed chip + 100枠 + rebuild button', cardL.includes('自動確定') && cardL.includes('周回する100枠') && cardL.includes('data-rb="2"') && !cardL.includes('|left') && cardL.includes('処理済み ' + (starts.length + 8) + '件'), cardL.slice(0, 400));
 T('state card: review row is marked', cardR.includes('ag-row rv') && cardR.includes('要確認') && cardR.includes('復元中'), cardR.slice(0, 400));
-T('state card: stats text', cardL.includes('投稿 ' + starts.length + '件'), AggView.statsText(stL.stats));
+T('state card: stats text', cardL.includes('投稿 ' + (starts.length + 8) + '件'), AggView.statsText(stL.stats));
 const kh = AggView.knownHtml(st1, ctx);
 T('known evidence + diff hint', kh.includes('配列10') && kh.includes('★複数の報告') && kh.includes('E1-' + odd) && kh.includes('自動で書き換わることはありません'), kh.slice(0, 500));
 T('summary text', AggView.summaryText(ov.states) === '自動確定 1 ・ 仮確定 0 ・ 復元中の断片 1 ・ 要確認 1', AggView.summaryText(ov.states));
-const dL = (await call('GET', '/api/admin/agg/items/' + stL.assemblies[0].id, { owner: O })).j.item, dR = (await call('GET', '/api/admin/agg/items/' + stR.assemblies[0].id, { owner: O })).j.item;
+const dL = (await call('GET', '/api/admin/agg/items/' + aL.id, { owner: O })).j.item, dR = (await call('GET', '/api/admin/agg/items/' + aR.id, { owner: O })).j.item;
 const hL = AggView.detailHtml(dL, ctx), hR = AggView.detailHtml(dR, ctx);
 T('detail: 100 slot rows', (hL.match(/class="ag-s[ "]/g) || []).length === 100, (hL.match(/class="ag-s[ "]/g) || []).length);
 T('detail: weak slot shows other candidates', hR.includes('ag-s w') && hR.includes('他:') && hR.includes('E2-400'), hR.slice(0, 200));
@@ -114,29 +115,29 @@ await new Promise(res => setTimeout(res, 300)); // enter() の読み込みを待
 const g = id => dom.get(id);
 await g('b5').onclick(); await new Promise(res => setTimeout(res, 100));
 T('tab: summary shown', g('agSum').textContent === '自動確定 1 ・ 仮確定 0 ・ 復元中の断片 1 ・ 要確認 1', g('agSum').textContent);
-T('tab: warn + state cards rendered', g('agWarn').innerHTML.includes('要確認 1件') && g('agSt').innerHTML.includes('data-rb="2|left"') && g('agSt').innerHTML.includes('data-rb="1|left"'), g('agSt').innerHTML.slice(0, 200));
+T('tab: warn + state cards rendered', g('agWarn').innerHTML.includes('要確認 1件') && g('agSt').innerHTML.includes('data-rb="2"') && g('agSt').innerHTML.includes('data-rb="1"'), g('agSt').innerHTML.slice(0, 200));
 T('tab: tab switched', g('p5').style.display === '' && g('p1').style.display === 'none' && g('b5').className === 'on');
 // 行をタップ → 詳細
-const rid = stR.assemblies[0].id;
+const rid = aR.id;
 await g('p5').onclick({ target: { closest: s => s === '[data-rb]' ? null : { getAttribute: () => rid } } });
 await new Promise(res => setTimeout(res, 150)); // 詳細は非同期で開く
 T('row tap opens detail overlay', g('ovc').classList.contains('show') && g('pn').innerHTML.includes('配列候補の詳細') && g('pn').innerHTML.includes('N401') === false && g('pn').innerHTML.includes('ag-slots'), g('pn').innerHTML.slice(0, 150));
 // 確認済みにする
 let btns = g('pn').querySelectorAll('[data-st]'); const ack = btns.find(b => b.getAttribute() === 'ack');
 await ack.onclick();
-let row = sql.prepare("SELECT admin_state,status FROM agg_items WHERE id=?").get(rid);
+let row = sql.prepare("SELECT admin_state,status FROM agg_pool_items WHERE id=?").get(rid);
 T('ack button saves admin_state', row.admin_state === 'ack', row);
 T('ack: no longer needs review', !AggView.warnHtml((await call('GET', '/api/admin/agg', { owner: O })).j.states, ctx).includes('要確認 '), 'still flagged');
 btns = g('pn').querySelectorAll('[data-st]'); const clr = btns.find(b => b.getAttribute() === 'null'); await clr.onclick();
-T('release button clears admin_state', sql.prepare("SELECT admin_state FROM agg_items WHERE id=?").get(rid).admin_state === null);
+T('release button clears admin_state', sql.prepare("SELECT admin_state FROM agg_pool_items WHERE id=?").get(rid).admin_state === null);
 btns = g('pn').querySelectorAll('[data-st]'); await btns.find(b => b.getAttribute() === 'provisional').onclick();
-T('provisional button', sql.prepare("SELECT admin_state FROM agg_items WHERE id=?").get(rid).admin_state === 'provisional');
+T('provisional button', sql.prepare("SELECT admin_state FROM agg_pool_items WHERE id=?").get(rid).admin_state === 'provisional');
 await g('agDClose').onclick(); T('close hides overlay', !g('ovc').classList.contains('show'));
 // 今すぐ再計算(未処理なし)
 toasts.length = 0; await g('agRun').onclick(); T('run button: nothing pending', toasts.some(t => t[0].includes('未処理の投稿はありません')), toasts);
 // 作り直す
-await g('p5').onclick({ target: { closest: s => s === '[data-rb]' ? { getAttribute: () => '2|left' } : null } });
-T('rebuild button flags the state', sql.prepare("SELECT needs_rebuild FROM agg_state WHERE edition_id='2' AND side='left'").get().needs_rebuild === 1);
+await g('p5').onclick({ target: { closest: s => s === '[data-rb]' ? { getAttribute: () => '2' } : null } });
+T('rebuild button flags the state', sql.prepare("SELECT needs_rebuild FROM agg_pool_state WHERE edition_id='2'").get().needs_rebuild === 1);
 toasts.length = 0; await g('agRun').onclick(); T('run button: continues rebuild', toasts.some(t => t[0].includes('件を取り込みました')), toasts);
 
 // ---- 収集状況ページ(collect.html) ----

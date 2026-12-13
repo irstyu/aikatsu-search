@@ -84,7 +84,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
     <div class="row2"><button id="agRun" type="button" class="btn fill">今すぐ再計算</button><button id="agReload" type="button" class="btn blue">更新</button><span class="note2" id="agSum"></span></div>
     <div id="agWarn"></div>
     <div id="agSt"></div>
-    <div class="note2" style="margin-top:12px">・<b>今すぐ再計算</b>: 未処理の投稿を少しずつ取り込みます(押すたびに最大5回分)。「続きがあります」と出たら、もう一度押してください。<br>・<b>作り直す</b>: その弾・左右の集計を、最初から別に作り直します。できあがるまで、いまの結果が見え続けます(仮確定は、並びが重なる配列候補に引き継がれます)。投稿を無効にした時は自動で作り直されます。</div></div>
+    <div class="note2" style="margin-top:12px">・<b>今すぐ再計算</b>: 未処理の投稿を少しずつ取り込みます(押すたびに最大5回分)。「続きがあります」と出たら、もう一度押してください。<br>・<b>作り直す</b>: その弾の集計を、最初から別に作り直します。できあがるまで、いまの結果が見え続けます(仮確定は、並びが重なる配列候補に引き継がれます)。投稿を無効にした時は自動で作り直されます。</div></div>
    
    <div class="card2" id="p2" style="display:none;margin-top:12px"><h2>アクセスコードの発行と失効</h2>
    <div class="note2">投稿してもらう人ごとに、個別のアクセスコードを発行する画面です。コードは発行した時だけ表示されます。使わせたくなくなったら「失効」すると、その人は入れなくなります(投稿は残ります)。</div>
@@ -323,8 +323,8 @@ $('jPrev').onclick=async function(){var rows;try{rows=jRows()}catch(x){msg(x.mes
    }catch(x){msg(x.message)}}
   $('p5').onclick=async function(e){
    var rb=e.target.closest('[data-rb]');
-   if(rb){var p=rb.getAttribute('data-rb').split('|');if(!confirm('第'+p[0]+'弾の'+(p[1]==='left'?'左':'右')+'の集計を、最初から作り直します。\nできあがるまで、いまの結果が見え続けます。よろしいですか?'))return;
-    try{await A('POST','/api/admin/agg/rebuild',{edition:p[0],side:p[1]});msg('作り直しを予約しました。1分以内に始まります(急ぐ時は「今すぐ再計算」)','ok');aggLoad()}catch(x){msg(x.message)}return}
+   if(rb){var ed=rb.getAttribute('data-rb');if(!confirm('第'+ed+'弾の集計を、最初から作り直します。\nできあがるまで、いまの結果が見え続けます。よろしいですか?'))return;
+    try{await A('POST','/api/admin/agg/rebuild',{edition:ed});msg('作り直しを予約しました。1分以内に始まります(急ぐ時は「今すぐ再計算」)','ok');aggLoad()}catch(x){msg(x.message)}return}
    var row=e.target.closest('.ag-row[data-id]');if(row)agDetail(row.getAttribute('data-id'))};
   $('agReload').onclick=function(){msg('');aggLoad()};
   $('agRun').onclick=async function(){

@@ -4,7 +4,6 @@
   'use strict';
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
-  var SIDE = { left: '左', right: '右' };
   var ANOM = {
     many_options: '通常の枠なのに、候補のカードの種類が多すぎる枠があります',
     many_par_options: 'パラレル枠の候補の種類が多すぎます',
@@ -12,7 +11,6 @@
   };
   function anomalyText(a) { return ANOM[a] || a; }
   function edName(ctx, ed) { return (ctx.ed && ctx.ed[ed]) || ('第' + ed + '弾'); }
-  function sideName(s) { return SIDE[s] || s; }
   // SQLiteの日時(UTC)を日本時間の表示にする
   function jst(s) {
     if (!s) return '-';
@@ -44,11 +42,11 @@
     if (it.contra) sub += ' ・ 連結を断った ' + it.contra + '回';
     var an = (it.anomaly || []).map(function (a) { return '<div class="ag-an">' + E(anomalyText(a)) + '</div>'; }).join('');
     return '<div class="ag-row' + (it.needs_review ? ' rv' : '') + '" data-id="' + E(it.id) + '">' +
-      '<div class="ag-h"><b>' + (withEd ? E(edName(ctx, it.edition) + '・' + sideName(it.side)) + ' ' : '') + E(len) + '</b>' + chips(it) + '</div>' +
+      '<div class="ag-h"><b>' + (withEd ? E(edName(ctx, it.edition)) + ' ' : '') + E(len) + '</b>' + chips(it) + '</div>' +
       '<div class="note2">' + E(sub) + ' ・ 更新 ' + E(jst(it.updated_at)) + '</div>' + an + '</div>';
   }
 
-  // 要確認の一覧(どの弾・左右でも、目に留まるように一番上に出す)
+  // 要確認の一覧(どの弾でも、目に留まるように一番上に出す)
   function warnHtml(states, ctx) {
     var list = [];
     (states || []).forEach(function (st) { (st.assemblies || []).forEach(function (it) { if (it.needs_review) list.push(it); }); });
@@ -91,7 +89,7 @@
   }
 
   function stateCard(st, ctx) {
-    var h = '<div class="ag-st"><div class="ag-h"><b>' + E(edName(ctx, st.edition) + '・' + sideName(st.side)) + '</b>';
+    var h = '<div class="ag-st"><div class="ag-h"><b>' + E(edName(ctx, st.edition)) + '</b>';
     if (st.building) h += '<span class="ag-chip a">作り直し中</span>';
     else if (st.needs_rebuild) h += '<span class="ag-chip a">作り直し待ち</span>';
     if (st.pending > 0) h += '<span class="ag-chip a">未処理 ' + st.pending + '件</span>';
@@ -103,7 +101,7 @@
     var as = (st.assemblies || []);
     h += as.length ? as.map(function (it) { return itemRow(it, ctx, false); }).join('') : '<div class="note2">まだ組み立てられた配列候補はありません</div>';
     h += knownHtml(st, ctx);
-    h += '<div class="row2"><button type="button" class="btn red" data-rb="' + E(st.edition + '|' + st.side) + '">この弾・' + E(sideName(st.side)) + 'を作り直す</button></div></div>';
+    h += '<div class="row2"><button type="button" class="btn red" data-rb="' + E(st.edition) + '">この弾の集計を作り直す</button></div></div>';
     return h;
   }
 
@@ -122,7 +120,7 @@
   function detailHtml(it, ctx) {
     var minSup = (ctx.params && ctx.params.CONFIRM_MIN_SUPPORT) || 2;
     var h = '<h2 style="margin:0 0 6px">配列候補の詳細</h2>' +
-      '<div class="note2">' + E(edName(ctx, it.edition) + '・' + sideName(it.side)) + ' ・ ' + it.length + '枠' + (it.cyclic ? '(周回する100枠。1枠目がどこかは分かりません。番号は組み立て上の相対位置です)' : '(まだ100枠そろっていません。番号は組み立て上の相対位置です)') + '</div>' +
+      '<div class="note2">' + E(edName(ctx, it.edition)) + ' ・ ' + it.length + '枠' + (it.cyclic ? '(周回する100枠。1枠目がどこかは分かりません。番号は組み立て上の相対位置です)' : '(まだ100枠そろっていません。番号は組み立て上の相対位置です)') + '</div>' +
       '<div class="ag-h">' + chips(it) + '</div>';
     (it.anomaly || []).forEach(function (a) { h += '<div class="ag-an">' + E(anomalyText(a)) + '</div>'; });
     h += '<div class="note2">支持の最小 ' + it.min_support + '投稿(自動確定には各枠 ' + minSup + '投稿以上が必要) ・ ラン ' + it.runs + '本 ・ 連結を断った ' + it.contra + '回' +
