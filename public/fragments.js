@@ -4,6 +4,7 @@
 (function (root) {
   'use strict';
   var MIN_DEFAULT = 10, MIN_LOW = 3, MIN_HIGH = 100;
+  var TTL = 24 * 60 * 60 * 1000; // 端末に保存した断片の保持期限(取得から24時間)
   var CACHE = 'aikatsu_fragments_v1:', MINKEY = 'aikatsu_frag_min';
 
   // 手入力でレアリティに PR★ を選んだカードも、パラレルとして扱う
@@ -152,10 +153,14 @@
       reason = 'server';
     } catch (e) {}
     var c = readCache(io.storage, ed);
+    if (c && !((io.now ? io.now() : Date.now()) - c.at <= TTL)) {
+      try { io.storage.removeItem(CACHE + ed); } catch (e) {}
+      var x = none(reason); x.expired = true; return x;
+    }
     return c ? Object.assign({ from: 'cache', reason: reason }, c) : none(reason);
   }
 
-  var API = { judge: judge, classify: classify, sameRarity: sameRarity, getMin: getMin, setMin: setMin, load: load, readCache: readCache };
+  var API = { TTL: TTL, judge: judge, classify: classify, sameRarity: sameRarity, getMin: getMin, setMin: setMin, load: load, readCache: readCache };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.Fragments = API;
 })(typeof window !== 'undefined' ? window : globalThis);

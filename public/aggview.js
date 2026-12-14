@@ -25,6 +25,12 @@
   // カードのキー("26" / "26*")の表示。名前が分かれば名前も出す
   function cardText(ctx, ed, k) { return ctx.nm ? ctx.nm(ed, k) : String(k); }
 
+  // カードの画像(読めない時は枠だけ残す)
+  function imgTag(ctx, ed, k) {
+    if (!ctx.img) return '';
+    return '<span class="ag-im"><img src="' + E(ctx.img(ed, k)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'"></span>';
+  }
+
   // 状態のチップ(自動確定 / 仮確定 / 復元中 + 確認済み + 要確認)
   function chips(it) {
     var h = '';
@@ -38,8 +44,8 @@
 
   function itemRow(it, ctx, withEd) {
     var len = it.length + (it.cyclic ? '枠(周回する100枠)' : '枠');
-    var sub = '支持の最小 ' + it.min_support + '投稿 ・ ラン ' + it.runs + '本';
-    if (it.contra) sub += ' ・ 連結を断った ' + it.contra + '回';
+    var sub = '報告が一番少ない枠: 投稿' + it.min_support + '件 ・ もとになった並び ' + it.runs + '件';
+    if (it.contra) sub += ' ・ 食い違いでつながなかった ' + it.contra + '回';
     var an = (it.anomaly || []).map(function (a) { return '<div class="ag-an">' + E(anomalyText(a)) + '</div>'; }).join('');
     return '<div class="ag-row' + (it.needs_review ? ' rv' : '') + '" data-id="' + E(it.id) + '">' +
       '<div class="ag-h"><b>' + (withEd ? E(edName(ctx, it.edition)) + ' ' : '') + E(len) + '</b>' + chips(it) + '</div>' +
@@ -58,10 +64,10 @@
 
   function statsText(s) {
     if (!s) return '';
-    var t = '投稿 ' + (s.subs || 0) + '件 → ラン ' + (s.runs || 0) + '本(1〜2枚で対象外 ' + (s.short || 0) + ' ・ 既知に当てはまった ' + (s.known_runs || 0) +
-      ' ・ 連結 ' + (s.placed || 0) + ' ・ 新しい断片 ' + (s.created || 0) + ' ・ 断片どうしの統合 ' + (s.merged || 0) + ')';
+    var t = '投稿 ' + (s.subs || 0) + '件を、続けて出た並び ' + (s.runs || 0) + '件に分けました(短すぎて使わない ' + (s.short || 0) + ' ・ 登録済みの配列に一致 ' + (s.known_runs || 0) +
+      ' ・ 断片につないだ ' + (s.placed || 0) + ' ・ 新しい断片 ' + (s.created || 0) + ' ・ 断片どうしをまとめた ' + (s.merged || 0) + ')';
     var skip = (s.ambiguous || 0) + (s.rejected_par || 0) + (s.rejected_conflict || 0);
-    if (skip) t += '。見送り ' + skip + '本(同点で決められない ' + (s.ambiguous || 0) + ' ・ パラレルが2か所になる ' + (s.rejected_par || 0) + ' ・ 重なりの食い違い ' + (s.rejected_conflict || 0) + ')';
+    if (skip) t += '。使わなかった並び ' + skip + '件(置ける場所が決められない ' + (s.ambiguous || 0) + ' ・ パラレルが2か所になる ' + (s.rejected_par || 0) + ' ・ 重なる部分が食い違う ' + (s.rejected_conflict || 0) + ')';
     return t;
   }
 
@@ -80,11 +86,11 @@
         return '<div class="ag-df' + (d.c >= 2 ? ' m' : '') + '">' + d.slot + '枠: ' + E(cardText(ctx, st.edition, d.card)) + ' ×' + d.c + (d.c >= 2 ? ' ★複数の報告' : '') + '</div>';
       }).join('');
       if (ds.length > 10) dl += '<div class="note2">ほか ' + (ds.length - 10) + '件</div>';
-      return '<div class="ag-k"><b>配列' + E(k.no) + '</b> ・ ラン ' + (k.runs || 0) + '本(連続 ' + (k.cont || 0) + ' ・ 順番 ' + (k.ord || 0) + ' ・ 部分 ' + (k.part || 0) + ')' +
-        (ds.length ? '<div class="note2">既知の候補に無いカードの報告:</div>' + dl : '') + '</div>';
+      return '<div class="ag-k"><b>配列' + E(k.no) + '</b> ・ 一致した並び ' + (k.runs || 0) + '件(連続一致 ' + (k.cont || 0) + ' ・ 順番一致 ' + (k.ord || 0) + ' ・ 部分一致 ' + (k.part || 0) + ')' +
+        (ds.length ? '<div class="note2">登録に無いカードの報告:</div>' + dl : '') + '</div>';
     }).join('');
-    return '<details class="ag-det"><summary>既知の配列への当てはめ(' + ks.length + '配列' + (nDiff ? ' ・ 差分 ' + nDiff + '件' : '') + ')</summary>' +
-      '<div class="note2">既知の配列に当てはまった投稿を、枠位置の証拠として数えたものです。「既知の候補に無いカード」は、部分一致で当てはまった投稿のうち、その枠の既知の候補と合わなかったカードです。同じ報告が複数あれば候補追加の手がかりです(1件だけのものは入力ミスの可能性があります)。この結果で既知の配列が自動で書き換わることはありません。</div>' +
+    return '<details class="ag-det"><summary>登録済みの配列との照らし合わせ(' + ks.length + '配列' + (nDiff ? ' ・ 登録と違うカード ' + nDiff + '件' : '') + ')</summary>' +
+      '<div class="note2">登録済みの配列に一致した投稿を、枠ごとに数えたものです。「登録に無いカード」は、部分一致した投稿のうち、その枠に登録されている候補と合わなかったカードです。同じ報告が複数あれば候補追加の手がかりです(1件だけのものは入力ミスの可能性があります)。この結果で登録済みの配列が自動で書き換わることはありません。</div>' +
       body + '</details>';
   }
 
@@ -123,22 +129,23 @@
       '<div class="note2">' + E(edName(ctx, it.edition)) + ' ・ ' + it.length + '枠' + (it.cyclic ? '(周回する100枠。1枠目がどこかは分かりません。番号は組み立て上の相対位置です)' : '(まだ100枠そろっていません。番号は組み立て上の相対位置です)') + '</div>' +
       '<div class="ag-h">' + chips(it) + '</div>';
     (it.anomaly || []).forEach(function (a) { h += '<div class="ag-an">' + E(anomalyText(a)) + '</div>'; });
-    h += '<div class="note2">支持の最小 ' + it.min_support + '投稿(自動確定には各枠 ' + minSup + '投稿以上が必要) ・ ラン ' + it.runs + '本 ・ 連結を断った ' + it.contra + '回' +
+    h += '<div class="note2">報告が一番少ない枠: 投稿' + it.min_support + '件(自動確定には、どの枠も' + minSup + '件以上が必要) ・ もとになった並び ' + it.runs + '件 ・ 食い違いでつながなかった ' + it.contra + '回' +
       (it.confirmed_at ? ' ・ 自動確定 ' + E(jst(it.confirmed_at)) : '') + '</div>';
     h += '<div class="row2">' +
       (it.admin_state === 'provisional' ? '<button type="button" class="btn" data-st="null">仮確定を解除</button>' : '<button type="button" class="btn blue" data-st="provisional">仮確定にする</button>') +
-      ((it.anomaly || []).length ? (it.admin_state === 'ack' ? '<button type="button" class="btn" data-st="null">確認済みを解除</button>' : '<button type="button" class="btn fill" data-st="ack">確認済みにする</button>') : '') +
+      (it.admin_state === 'ack' ? '<button type="button" class="btn" data-st="null">確認済みを解除</button>' : '<button type="button" class="btn fill" data-st="ack"' + ((it.anomaly || []).length ? '' : ' disabled') + '>確認済みにする</button>') +
       '<button type="button" class="btn" id="agDClose">閉じる</button></div>';
+    if (it.admin_state !== 'ack' && !(it.anomaly || []).length) h += '<div class="note2">「確認済みにする」は押せません。この候補には要確認の理由が無いので、確認の必要はありません。</div>';
     h += '<div class="note2">仮確定は、100枠そろう前でも管理者が「この並びで確定」とするものです(閾値なし)。確認済みは、要確認の印を了承して、自動確定を止めないようにするものです(どちらか一方だけ付きます)。</div>';
-    h += '<label class="ag-only"><input type="checkbox" id="agOnly"> 気になる枠だけ(候補が複数・支持不足)</label><div class="ag-slots" id="agSlots">';
+    h += '<label class="ag-only"><input type="checkbox" id="agOnly"> 気になる枠だけ(候補が複数・報告が少ない)</label><div class="ag-slots" id="agSlots">';
     (it.slots || []).forEach(function (s, i) {
       var ks = Object.keys(s.k).sort(function (a, b) { return s.k[b] - s.k[a] || keyN(a) - keyN(b); });
       var sup = (s.s || []).length, weak = ks.length > 1 || sup < minSup;
       var top = ks[0], rest = ks.slice(1);
-      h += '<div class="ag-s' + (weak ? ' w' : '') + '"><span class="no">' + (i + 1) + '</span><span class="tx">' +
+      h += '<div class="ag-s' + (weak ? ' w' : '') + '"><span class="no">' + (i + 1) + '</span>' + (top == null ? '' : imgTag(ctx, it.edition, top)) + '<span class="tx">' +
         (top == null ? '<i>報告なし</i>' : E(cardText(ctx, it.edition, top)) + ' ×' + s.k[top]) +
-        '<small> 支持' + sup + (sup >= 6 ? '+' : '') + '投稿</small>' +
-        (rest.length ? '<small class="ot">他: ' + rest.slice(0, 4).map(function (k) { return E(cardText(ctx, it.edition, k)) + '×' + s.k[k]; }).join(' / ') + (rest.length > 4 ? ' …ほか' + (rest.length - 4) + '種' : '') + '</small>' : '') +
+        '<small>投稿' + sup + (sup >= 6 ? '件以上' : '件') + 'から報告</small>' +
+        (rest.length ? '<small class="ot">他: ' + rest.slice(0, 4).map(function (k) { return '<span class="ag-alt">' + imgTag(ctx, it.edition, k) + E(cardText(ctx, it.edition, k)) + '×' + s.k[k] + '</span>'; }).join('') + (rest.length > 4 ? ' …ほか' + (rest.length - 4) + '種' : '') + '</small>' : '') +
         '</span></div>';
     });
     return h + '</div>';

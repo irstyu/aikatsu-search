@@ -31,7 +31,7 @@
   // 保存データ(index.html で保存したもの)。投稿画面から呼び出すときにも、「投稿」ボタンの引き継ぎにも使う
   savedItems:function(){try{return JSON.parse(localStorage.getItem('aikatsu_array_saved_histories')||'[]')}catch(e){return[]}},
   prefillOf:function(item){
-   var side=function(a){return(a||[]).map(function(c){return{n:c.id,s:c.star?1:0,name:c.name||''}})};
+   var side=function(a){return(a||[]).map(function(c){return{n:c.id,s:c.star||c.rarity==='PAR'?1:0,name:c.name||''}})};
    var left=item.left||(item.side==='left'?item.data:[]),right=item.right||(item.side==='right'?item.data:[]);
    return{name:item.name||'',ed:item.ed||'',left:side(left),right:side(right),side:item.side==='left'?'left':'right'}},
   // 保存データから、投稿画面へ引き継ぐ

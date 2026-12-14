@@ -25,6 +25,7 @@
       });
   }
   function ensure(ed) {
+    if (mem[ed] && mem[ed].at && Date.now() - mem[ed].at > F.TTL) delete mem[ed]; // 開きっぱなしでも期限切れは出さない
     if (wait[ed] || (mem[ed] && mem[ed].by === who())) return; // コードを入れた・入れ直したときは取り直す
     fetchEd(ed);
     if (window.CardMaster) CardMaster.load(ed).then(draw);
@@ -108,6 +109,7 @@
     if (d.reason === 'auth' || d.reason === 'nocred') return '<div class="fragstat warn">アクセスコードを確認できないため、表示できません。</div>';
     var why = d.reason === 'network' ? '通信できないため' : 'サーバーから取得できないため';
     if (d.from === 'cache') return '<div class="fragstat warn">' + why + '、この端末に保存した情報を表示しています(取得: ' + when(d.at) + ')</div>';
+    if (d.expired) return '<div class="fragstat warn">' + why + '、表示できません。この端末に保存した情報は、取得から24時間を過ぎたため消しました。</div>';
     return '<div class="fragstat warn">' + why + '、まだ表示できる情報がありません。</div>';
   }
 

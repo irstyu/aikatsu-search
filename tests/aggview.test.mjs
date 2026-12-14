@@ -80,7 +80,7 @@ const dL = (await call('GET', '/api/admin/agg/items/' + aL.id, { owner: O })).j.
 const hL = AggView.detailHtml(dL, ctx), hR = AggView.detailHtml(dR, ctx);
 T('detail: 100 slot rows', (hL.match(/class="ag-s[ "]/g) || []).length === 100, (hL.match(/class="ag-s[ "]/g) || []).length);
 T('detail: weak slot shows other candidates', hR.includes('ag-s w') && hR.includes('他:') && hR.includes('E2-400'), hR.slice(0, 200));
-T('detail: buttons by state', hL.includes('data-st="provisional"') && !hL.includes('data-st="ack"') && hR.includes('data-st="ack"') && hR.includes('data-st="provisional"'));
+T('detail: buttons by state', hL.includes('data-st="provisional"') && hL.includes('data-st="ack" disabled') && !hR.includes('disabled') && hR.includes('data-st="ack"') && hR.includes('data-st="provisional"'));
 const ctxX = { ...ctx, nm: () => '<img src=x onerror=1>' };
 T('detail: names are escaped', !AggView.detailHtml(dL, ctxX).includes('<img') && AggView.detailHtml(dL, ctxX).includes('&lt;img'));
 
@@ -104,7 +104,7 @@ const sandbox = { console, setTimeout, clearTimeout, Promise, JSON, Object, Arra
   fetch: async () => ({ text: async () => indexHtml, json: async () => ({}) }),
   AK: { esc: AggView.E, api: (m, p, b) => ownerApi(m, p, b), ownerKey: () => O, setOwnerKey() {}, clearOwnerKey() {}, purpose: () => ({ title: '', text: '' }), code: () => c1 },
   FX: { run: async fn => fn(), toast: (t, k) => toasts.push([t, k]), swipe: async () => true },
-  CardMaster: { load: async ed => ({ cards: ed === '2' ? ARR.map(c => ({ n: c.n, s: c.s, name: 'N' + c.n })) : [] }), no: (ed, n) => 'E' + ed + '-' + n } };
+  CardMaster: { load: async ed => ({ cards: ed === '2' ? ARR.map(c => ({ n: c.n, s: c.s, name: 'N' + c.n })) : [] }), no: (ed, n) => 'E' + ed + '-' + n, img: (ed, n, s) => 'e' + ed + '_' + (s ? 'p' : 'n') + '_' + n + '.webp' } };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(pub('aggview.js'), sandbox);
