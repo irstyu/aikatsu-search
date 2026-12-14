@@ -47,7 +47,7 @@ async function init(){
  if(code){ // 保存済みのコード: すぐ開き、裏で確認する(失効していたら入力画面に戻す)
   allow();
   var r=await check(code);
-  if(!r.ok&&(r.code==="bad_code")){try{localStorage.removeItem(KC)}catch(e){}location.reload()}
+  if(!r.ok&&(r.code==="bad_code")){try{localStorage.removeItem(KC);Object.keys(localStorage).forEach(function(k){if(k.indexOf("aikatsu_fragments_v1:")===0)localStorage.removeItem(k)})}catch(e){}location.reload()} // 失効: 保存した断片も消す
   return;
  }
  // 以前の共通コードで入っていた端末: サーバーの設定が済んでいなければそのまま入れる

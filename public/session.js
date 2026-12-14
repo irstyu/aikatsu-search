@@ -8,7 +8,8 @@
  function loadS(){try{var d=JSON.parse(localStorage.getItem(SK));if(d&&d.list)return d}catch(e){}return{list:[],shops:[]}}
  var S=loadS(),cur=null;
  function saveS(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
- function mk(shop,unit){return{id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),shop:shop||'',unit:unit||'',left:[],right:[],side:'right',created:Date.now(),updated:Date.now()}}
+ function edSel(){var s=$('editionSelect');return(s&&s.value)||'1'}
+ function mk(shop,unit){return{id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),shop:shop||'',unit:unit||'',ed:edSel(),left:[],right:[],side:'right',created:Date.now(),updated:Date.now()}}
  function unitLabel(u){u=String(u||'').trim();return /^\d+$/.test(u)?u+'号機':u}
  function label(s){return(s.shop||'名前なし')+(s.unit?' '+unitLabel(s.unit):'')}
  function hue(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%360;return h}
@@ -28,11 +29,12 @@
   if(!cur){b.innerHTML='';return}
   b.innerHTML='<span class="schip" style="background:'+color(cur)+'"></span><div class="stext"><b>'+esc(label(cur))+'</b><small>'+counts({left:histories.left,right:histories.right})+'</small></div><button type="button" class="ghost" id="sessSwitch">切り替え</button>';
   $('sessSwitch').onclick=function(){openChooser()}}
- function sync(){if(!cur)return;cur.left=clone(histories.left);cur.right=clone(histories.right);cur.side=currentSide;cur.updated=Date.now();saveS();updateBar()}
- function enter(s){cur=s;try{sessionStorage.setItem(TK,s.id)}catch(e){}
+ function sync(){if(!cur)return;cur.left=clone(histories.left);cur.right=clone(histories.right);cur.side=currentSide;cur.ed=edSel();cur.updated=Date.now();saveS();updateBar()}
+ function enter(s){var side=s.side,ed=s.ed||'1';cur=s;try{sessionStorage.setItem(TK,s.id)}catch(e){}
   histories.left.splice.apply(histories.left,[0,histories.left.length].concat(clone(s.left)));
   histories.right.splice.apply(histories.right,[0,histories.right.length].concat(clone(s.right)));
-  switchSide(s.side==='left'?'left':'right');updateBar()}
+  setEdition(ed); // この筐体の弾に戻す
+  switchSide(side==='left'?'left':'right');updateBar()}
  // 保存データを読み込むとき、そのデータのセッション(店名+号機)に切り替える(なければ作る)
  window.sessSwitchFor=function(item){
   if(!item||(!item.sess&&!item.shop))return;
@@ -48,7 +50,7 @@
  function duplicate(id){var s=find(id);if(!s)return;
   var base=(s.shop||'名前なし')+'(複製)',shop=base,n=2;
   while(findSame(shop,s.unit)){shop=(s.shop||'名前なし')+'(複製'+n+')';n++}
-  var c=mk(shop,s.unit);c.left=clone(s.left);c.right=clone(s.right);c.side=s.side;S.list.push(c);saveS()}
+  var c=mk(shop,s.unit);c.left=clone(s.left);c.right=clone(s.right);c.side=s.side;c.ed=s.ed;S.list.push(c);saveS()}
  function reopen(){var o=ov;ov=null;if(o)o.remove();openChooser()}
  function openChooser(){
   if(ov)return;
@@ -106,5 +108,5 @@
  var r0=window.render;window.render=function(){var v=r0.apply(this,arguments);try{sync();if(window.updateLoadedName)updateLoadedName();afterRender()}catch(e){console.error(e)}return v};
  var sid=null;try{sid=sessionStorage.getItem(TK)}catch(e){}
  var s0=sid?find(sid):null;
- if(s0){cur=s0;updateBar()}else{openChooser()}
+ if(s0){var ed0=s0.ed||'1';cur=s0;setEdition(ed0);updateBar()}else{openChooser()}
 })();

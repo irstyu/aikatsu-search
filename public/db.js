@@ -81,7 +81,7 @@ function syncEd(){var s=$('editionSelect');if(!s)return;var cur=s.value||'1';s.i
 function onEd(){try{window.render()}catch(x){}}
 var es=$('editionSelect');if(es){syncEd();es.addEventListener('change',function(){buildPills();onEd()})}
 var r0=window.render;if(r0)window.render=function(){var v=r0.apply(this,arguments);try{var e=selEd();
- if(!(db.editions[e]&&db.editions[e].locked)){$('results').className='empty';$('results').textContent='この弾はまだ配列が確定していません。入力した並びは「入力データを保存」で保存して、保存データの「投稿」から送ってください。';$('candidateCount').textContent='未確定の弾'}
+ if(!(db.editions[e]&&db.editions[e].locked)){$('results').className='empty';$('results').textContent='この弾はまだ配列が確定していません。下の「復元中の配列」は参考情報です。入力した並びは「入力データを保存」で保存して、保存データの「投稿」から送ってください。';$('candidateCount').textContent='未確定の弾'}
  }catch(x){}return v};
 onEd();
 

@@ -209,13 +209,26 @@ async function cardRoutes(env, path, method, url) {
   fail(404, 'not_found', 'そのAPIはありません');
 }
 
+// 便C: 復元できた断片(100枠そろう前のものも含む)。検索画面が、入力した並びとの一致を見るために読む。アクセスコード、またはオーナーキーで読める
+async function fragmentRoute(env, url) {
+  const ed = String(url.searchParams.get('edition') || ''), ml = Math.min(100, Math.max(1, parseInt(url.searchParams.get('min_len'), 10) || AGG.FRAG_MIN));
+  if (!/^\d{1,3}$/.test(ed)) fail(400, 'bad_edition', '弾を指定してください');
+  let frs = [];
+  if (await hasAgg(env)) {
+    const rows = (await env.DB.prepare(`SELECT i.* FROM agg_pool_items i ${LIVE_JOIN} WHERE i.edition_id=? AND i.kind='asm' AND i.length>=? ORDER BY i.length DESC,i.id`).bind(ed, ml).all()).results;
+    frs = rows.map(r => fragmentOut({ ...rowToAsm(r) }, AGG, Infinity)); // 候補は切り詰めず、全部返す
+  }
+  return json({ ok: true, edition: ed, params: { min_len: ml, frag_min: AGG.FRAG_MIN, part_th: AGG.FRAG_PART_TH }, fragments: frs });
+}
+
 // ---- 投稿者向け ----
 let statsCache = { at: 0, data: null };
 async function userRoutes(request, env, path, method, url) {
-  // カード情報だけは、アクセスコードを持たない管理者の端末(オーナーキーのみ)からも読めるようにする(カードリスト用)
-  if ((path === '/api/cards' || path === '/api/cards/all') && !request.headers.get('X-Access-Code') && request.headers.get('X-Owner-Key')) {
+  // カード情報と断片の読み取りだけは、アクセスコードを持たない管理者の端末(オーナーキーのみ)からもできる
+  const readOnly = path === '/api/cards' || path === '/api/cards/all' || (path === '/api/fragments' && method === 'GET');
+  if (readOnly && !request.headers.get('X-Access-Code') && request.headers.get('X-Owner-Key')) {
     await authOwner(request, env);
-    return cardRoutes(env, path, method, url);
+    return path === '/api/fragments' ? fragmentRoute(env, url) : cardRoutes(env, path, method, url);
   }
   const user = await authUser(request, env);
 
@@ -242,17 +255,7 @@ async function userRoutes(request, env, path, method, url) {
     }
     return json({ ok: true, stats: statsCache.data, editions: statsCache.editions, agg: statsCache.agg || {} });
   }
-  // 便C: 復元できた断片(100枠そろう前のものも含む)。検索画面が、入力した並びとの一致を見るために読む
-  if (path === '/api/fragments' && method === 'GET') {
-    const ed = String(url.searchParams.get('edition') || ''), ml = Math.min(100, Math.max(1, parseInt(url.searchParams.get('min_len'), 10) || AGG.FRAG_MIN));
-    if (!/^\d{1,3}$/.test(ed)) fail(400, 'bad_edition', '弾を指定してください');
-    let frs = [];
-    if (await hasAgg(env)) {
-      const rows = (await env.DB.prepare(`SELECT i.* FROM agg_pool_items i ${LIVE_JOIN} WHERE i.edition_id=? AND i.kind='asm' AND i.length>=? ORDER BY i.length DESC,i.id`).bind(ed, ml).all()).results;
-      frs = rows.map(r => fragmentOut({ ...rowToAsm(r) }, AGG));
-    }
-    return json({ ok: true, edition: ed, params: { min_len: ml, frag_min: AGG.FRAG_MIN, part_th: AGG.FRAG_PART_TH }, fragments: frs });
-  }
+  if (path === '/api/fragments' && method === 'GET') return fragmentRoute(env, url);
   if (path === '/api/me/submissions' && method === 'GET') {
     const ed = url.searchParams.get('edition');
     const q = 'SELECT id,edition_id,side,status,parent_id,card_count,note,created_at,updated_at,submitted_at FROM submissions WHERE user_id=?' + (ed ? ' AND edition_id=?' : '') + ' ORDER BY updated_at DESC LIMIT 100';
