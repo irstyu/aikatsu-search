@@ -5,7 +5,7 @@ if(/\/manage(\.html)?\/?$/.test(location.pathname))return;
 // 個別アクセスコード方式。コードの確認はサーバー(/api/auth/check)で行う。
 // サーバーの設定が済んでいない間(503)だけ、これまでの共通コード(config.js)で入れる。
 var C=window.SITE_CONFIG||{mode:"open"},K="aikatsu_access_v1",KC="aikatsu_code_v2";
-var st=document.createElement("style");st.textContent="html.gp body{display:none}#gate{position:fixed;inset:0;z-index:99999;background:#f5f7fb;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif}#gate div{background:#fff;border-radius:18px;padding:24px;max-width:340px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.1);text-align:center}#gate input{width:100%;font-size:18px;padding:12px;border:1px solid #ccd;border-radius:10px;margin:12px 0;box-sizing:border-box}#gate button{width:100%;font-size:18px;padding:13px;border:0;border-radius:10px;background:#e85b91;color:#fff}#gate p{color:#c33;min-height:1.2em;margin:6px 0}#gate small{display:block;color:#70778c;margin-top:10px;line-height:1.5}";
+var st=document.createElement("style");st.textContent="html.gp body{display:none}#gate{position:fixed;inset:0;z-index:99999;background:#fff6fa;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Zen Maru Gothic,system-ui,sans-serif}#gate div{background:#fff;border-radius:18px;border:2px solid #ee3f8e;color:#573647;padding:24px;max-width:340px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.1);text-align:center}#gate input{width:100%;font-size:18px;padding:12px;border:1.5px solid #ee3f8e;border-radius:10px;margin:12px 0;box-sizing:border-box}#gate button{width:100%;font-size:18px;padding:13px;border:0;border-radius:99px;background:#ee3f8e;color:#fff}#gate p{color:#c33;min-height:1.2em;margin:6px 0}#gate small{display:block;color:#8a6a7a;margin-top:10px;line-height:1.5}";
 document.head.appendChild(st);document.documentElement.classList.add("gp");
 function allow(){document.documentElement.classList.remove("gp");var g=document.getElementById("gate");if(g)g.remove();extras()}
 // 保存データの一覧がある画面(配列サーチ)では、「投稿」ボタン用の部品を読み込む。静的サイトだけで使う旧サイトには、これらのファイルが無いので何も起きない
@@ -21,7 +21,7 @@ async function check(code){ // サーバーに確認する。{ok}/{status,code,m
  }catch(e){return{ok:false,network:true}}
 }
 function ask(note){
- box("<h2>アクセスコード</h2><input id='gc' type='password' autocomplete='off' placeholder='コードを入力'><p id='ge'>"+(note||"")+"</p><button id='gb'>開く</button><small>コードは、管理者から受け取った個別のコードです。</small>");
+ box("<h2>アクセスコード</h2><input id='gc' type='password' autocomplete='off' placeholder='コードを入力'><p id='ge'>"+(note||"")+"</p><button id='gb'>開く</button><small>管理者から受け取ったコードです。</small>");
  var go=async function(){
   var v=document.getElementById("gc").value.trim();if(!v)return;
   var e=document.getElementById("ge");e.textContent="確認中…";

@@ -120,6 +120,8 @@ r=await call('GET','/api/cards?edition=P',{code:code2,ip:'7.7.7.7'});T('promo ca
 r=await call('GET','/api/cards/all',{code:code2,ip:'7.7.7.7'});T('all cards',r.s===200&&r.j.cards.filter(c=>c.e==='P').length===33&&r.j.editions[r.j.editions.length-1].id==='P',r.j.editions);
 r=await call('GET','/api/cards/all',{ip:'7.7.7.8'});T('all cards needs code',r.s===401,r);
 r=await call('GET','/api/cards/all',{owner:'owner-secret',ip:'7.7.7.9'});T('all cards with owner key',r.s===200&&r.j.cards.length>=33,r.s);
+r=await call('GET','/api/cards/all',{owner:'wrong',ip:'7.7.7.11'});T('all cards bad owner key 401',r.s===401,r);
+r=await call('GET','/api/cards?edition=2',{owner:'owner-secret',ip:'7.7.7.12'});T('cards by edition with owner key',r.s===200&&r.j.cards.length>0,r);
 r=await call('GET','/api/cards?edition=1',{owner:'wrong',ip:'7.7.7.10'});T('cards bad owner key 401',r.s===401,r);
 r=await call('GET','/api/editions',{code:code2,ip:'7.7.7.7'});T('promo hidden from editions',r.j.editions.every(e=>e.id!=='P'),r.j.editions);
 r=await call('POST','/api/auth/check',{code:code2,ip:'7.7.7.7'});T('promo hidden from auth check',r.j.editions.every(e=>e.id!=='P'),r.j.editions);

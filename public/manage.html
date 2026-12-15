@@ -58,7 +58,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
 <h1>管理画面</h1>
 <div class="wrap" id="app">
  <div class="card2" id="auth"><h2>管理者キー</h2>
-  <div class="note2">管理者用のキー(Cloudflareに設定した OWNER_KEY)を入力してください。この端末に保存されるので、次回からは入力なしで入れます(自分の端末だけで使ってください)。</div>
+  <div class="note2">管理者キー(OWNER_KEY)を入力してください。この端末に保存します。</div>
   <div class="row2"><input id="key" type="password" placeholder="管理者キー" autocomplete="off"><button id="keyOk" type="button" class="btn fill">確認</button></div>
   <div class="msg" id="amsg"></div></div>
  <div id="main" style="display:none">
@@ -67,27 +67,27 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
   <div class="msg" id="msg" style="margin-top:10px"></div>
 
   <div class="card2" id="p1" style="margin-top:12px"><h2>投稿の一覧と判定</h2>
-   <div class="note2">みなさんが提出した投稿(下書きは含みません)を見る画面です。行をタップすると、カードの並びと、既知の配列との突き合わせ結果が見られます。取り下げ申請が来た投稿や、おかしな投稿は、詳細から「無効にする」と集計から外せます(元のデータは残ります)。</div>
+   <div class="note2">提出された投稿の一覧です。行をタップで詳細。</div>
    <div class="filt">
     <div class="per"><label>期間</label><input id="fFrom" type="date"><span>〜</span><input id="fTo" type="date"></div><div><label>弾</label><select id="fEd"></select></div><div><label>左右</label><select id="fSide"><option value="">すべて</option><option value="left">左</option><option value="right">右</option></select></div>
     <div><label>投稿者</label><select id="fUser"></select></div><div><label>取り下げ・無効</label><select id="fWd"><option value="">すべて</option><option value="requested">取り下げ申請中</option><option value="invalid">無効にした投稿</option><option value="valid">有効な投稿</option></select></div>
     <div><label>判定</label><select id="fJ"><option value="">すべて</option><option value="ng">一致なしのみ</option><option value="ok">一致ありのみ</option></select></div>
    </div>
    <div class="row2" style="margin-top:10px"><button id="go" type="button" class="btn fill" style="flex:1">検索</button><span class="note2" id="total"></span></div>
-   <div class="note2">判定は、第1弾の既知の12配列に対して行います(連続で出たカードの並びが3枚以上ある部分だけ)。第1弾以外は、既知の配列が無いので判定しません。</div>
+   <div class="note2">判定するのは第1弾だけです(3枚以上の連続)。</div>
    <div class="sl" id="list"></div>
    <div class="row2"><button id="prev" type="button" class="btn">前へ</button><button id="next" type="button" class="btn">次へ</button><span class="note2" id="pg"></span></div>
   </div>
 
   <div class="card2" id="p5" style="display:none;margin-top:12px"><h2>集計・復元</h2>
-    <div class="note2">みなさんの投稿を、サーバーが自動で突き合わせて組み立てた配列候補の画面です。投稿が入ると1分以内に自動で反映されます。人が1件ずつ確認する必要はなく、<b>要確認</b>と出たものだけ見れば足ります。投稿の原文は変わりません(ここは集計の結果だけです)。</div>
+    <div class="note2">投稿から自動で組み立てた配列候補です。<b>要確認</b>と出たものだけ見れば足ります。投稿の原文は変わりません(ここは集計の結果だけです)。</div>
     <div class="row2"><button id="agRun" type="button" class="btn fill">今すぐ再計算</button><button id="agReload" type="button" class="btn blue">更新</button><span class="note2" id="agSum"></span></div>
     <div id="agWarn"></div>
     <div id="agSt"></div>
     <div class="note2" style="margin-top:12px">・<b>今すぐ再計算</b>: 未処理の投稿を少しずつ取り込みます(押すたびに最大5回分)。「続きがあります」と出たら、もう一度押してください。<br>・<b>作り直す</b>: その弾の集計を、最初から別に作り直します。できあがるまで、いまの結果が見え続けます(仮確定は、並びが重なる配列候補に引き継がれます)。投稿を無効にした時は自動で作り直されます。</div></div>
    
    <div class="card2" id="p2" style="display:none;margin-top:12px"><h2>アクセスコードの発行と失効</h2>
-   <div class="note2">投稿してもらう人ごとに、個別のアクセスコードを発行する画面です。コードは発行した時だけ表示されます。使わせたくなくなったら「失効」すると、その人は入れなくなります(投稿は残ります)。</div>
+   <div class="note2">個別コードの発行と失効。コードは発行時だけ表示します。</div>
    <div class="row2"><input id="ulabel" class="wide" maxlength="40" placeholder="呼び名(例: 友達A)。本人が分かる名前は付けないでください"><button id="uMake" type="button" class="btn fill">コードを発行</button></div>
    <div id="newcode" style="display:none;margin-top:10px"><div class="big" id="codeTxt"></div><div class="row2" style="justify-content:center"><button id="codeCopy" type="button" class="btn blue">コピー</button></div><div class="note2" style="text-align:center">このコードは今回だけ表示されます。必ず控えて、本人に渡してください。</div></div>
    <div class="sl" id="ulist"></div></div>
@@ -96,8 +96,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
    <div class="note2">弾(第1弾・第2弾…)ごとの状態を決める画面です。<br>・<b>状態</b>: 収集中=配列がまだ分からない / 仮確定あり=一部の並びを仮に確定した / 確定済み=100枠がそろった。<br>・<b>投稿を受け付ける</b>: 状態とは別の設定です。<b>確定済みの弾でも、チェックが入っていれば投稿を受け付けます</b>(確定した配列は投稿で書き換えません。差分の報告として集めます)。止めたいときだけ外してください。<br>・投稿画面に出る「何を集めているか」は、状態から自動で変わります。<br>※ 左右は、このゲームでは別々の配列なので、いつも別々に集めます(設定はありません)。</div><div id="eds"></div>
    <div class="row2" style="margin-top:12px"><input id="newId" class="num" inputmode="numeric" placeholder="弾の番号"><input id="newLabel" class="wide" placeholder="名前(例: 第3弾)"><button id="newEd" type="button" class="btn fill">弾を追加</button></div>
    <h2 style="margin-top:18px">カード情報のJSON取り込み</h2>
-   <div class="note2">カードマスタをJSONで更新する場所。同じ弾・番号・★は上書き、無ければ追加（削除はしない）。まず「内容を確認」で結果を見てから「取り込む」。
-例: <span style="display:block;overflow-x:auto;white-space:nowrap"><b>[{"edition_id":"2","card_no":4,"star":0,"name":"スイートレストランシャツ","rarity":"R","type":"cute","landscape":0}]</b></span></div>
+   <div class="note2">JSONでカードを追加・上書きします。先に「内容を確認」。<span style="display:block;overflow-x:auto;white-space:nowrap"><b>[{"edition_id":"2","card_no":4,"star":0,"name":"スイートレストランシャツ","rarity":"R","type":"cute","landscape":0}]</b></span></div>
    <div class="row2"><input id="jFile" type="file" accept=".json,application/json"><button id="jAI" type="button" class="btn blue">AIにJSONを作らせる</button></div>
    <textarea id="jText" class="t card2" placeholder="ここにJSONを貼り付け" ></textarea>
    <div class="row2"><button id="jPrev" type="button" class="btn blue" style="flex:1;white-space:nowrap">内容を確認</button><button id="jRun" type="button" class="btn fill" style="flex:1;white-space:nowrap" disabled>取り込む</button></div>
@@ -105,7 +104,7 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
    <div style="margin-top:14px;padding-top:10px;border-top:1.5px dashed #f8a5c9"><b style="color:#573647">いまの登録</b></div><div class="row2" style="margin-top:6px;flex-wrap:nowrap"><label style="white-space:nowrap">弾</label><select id="jEd" style="flex:1;min-width:0"></select><button id="jLoad" type="button" class="btn blue" style="white-space:nowrap">JSONで表示</button></div></div>
 
   <div class="card2" id="p4" style="display:none;margin-top:12px"><h2>書き出し(バックアップ)</h2>
-   <div class="note2">投稿・投稿者の呼び名・弾の設定を、JSONで書き出します(アクセスコードは含まれません)。こまめに保管してください。</div>
+   <div class="note2">投稿・呼び名・弾の設定をJSONで保存します。</div>
    <div class="row2"><select id="xEd"></select><button id="xGo" type="button" class="btn blue">書き出す</button></div>
    <div class="note2" style="margin-top:6px">書き出しに含むのは、提出済みの投稿(取り下げ・無効にしたものには印が付きます)です。下書きは含みません。</div>
    <div class="row2" style="margin-top:16px;padding-top:12px;border-top:1.5px dashed #f8a5c9"><button id="logout" type="button" class="btn red">この端末の管理者キーを削除</button><span class="note2">共有の端末で使ったときだけ押してください</span></div></div>

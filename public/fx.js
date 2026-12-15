@@ -78,3 +78,31 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
  window.FX={toast:toast,busy:busy,run:run,checks:checks,chk:chk,shake:shake,swipe:swipe};
 })();
+
+// UI統一: データ投稿・管理画面の <select> を検索画面と同じ見た目にする(値と change は元の select のまま)
+(function(){
+ if(!/\/(submit|manage)(\.html)?\/?$/.test(location.pathname))return;
+ var st=document.createElement('style');st.textContent='select.ux-src{display:none!important}.ux{position:relative;display:block;width:100%;min-width:0;text-align:left}.ux>button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:46px;margin:0;padding:10px 14px;border:1.5px solid #ee3f8e!important;border-radius:12px;background:#fff!important;color:#ee3f8e!important;font:700 15px inherit;font-family:inherit;box-shadow:none}.ux>button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ux>button i{flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.ux>div{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:1200;max-height:260px;overflow:auto;padding:6px;background:#fff;border:1.5px solid #ee3f8e;border-radius:12px;box-shadow:0 8px 20px rgba(238,63,142,.2)}.ux.open>div{display:block}.ux>div button{display:block;width:100%;margin:0;padding:11px;border:0!important;border-radius:9px;background:#fff!important;color:#573647!important;font-size:15px;font-family:inherit;text-align:left;box-shadow:none}.ux>div button.on{background:#fff0f6!important;color:#ee3f8e!important}';
+ document.head.appendChild(st);
+ function make(s){
+  var w=document.createElement('span');w.className='ux';w.innerHTML='<button type="button" aria-haspopup="listbox"><span></span><i></i></button><div></div>';
+  if(s.style.flex)w.style.flex=s.style.flex;
+  s.classList.add('ux-src');s.after(w);s._ux=w;
+  w.firstChild.onclick=function(e){e.preventDefault();if(s.disabled)return;var o=!w.classList.contains('open');close();w.classList.toggle('open',o)};
+  var d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  Object.defineProperty(s,'value',{configurable:true,get:function(){return d.get.call(s)},set:function(v){d.set.call(s,v);sync(s)}});
+  s.addEventListener('change',function(){sync(s)});sync(s);
+ }
+ function sync(s){
+  var w=s._ux,cur=s.options[s.selectedIndex],text=cur?cur.textContent:'',key=Array.from(s.options).map(function(o){return o.textContent}).join('|')+'#'+s.selectedIndex;
+  if(w._k===key)return;w._k=key;w.querySelector('span').textContent=text;
+  var l=w.lastChild;l.textContent='';
+  Array.from(s.options).forEach(function(o,i){var b=document.createElement('button');b.type='button';b.textContent=o.textContent;b.disabled=o.disabled;if(i===s.selectedIndex)b.className='on';
+   b.onclick=function(e){e.preventDefault();close();if(s.selectedIndex===i)return;s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))};l.appendChild(b)});
+ }
+ function close(){document.querySelectorAll('.ux.open').forEach(function(x){x.classList.remove('open')})}
+ function scan(){document.querySelectorAll('select').forEach(function(s){if(!s._ux||!s._ux.isConnected)make(s);else sync(s)})}
+ document.addEventListener('click',function(e){if(!(e.target.closest&&e.target.closest('.ux')))close()});
+ function start(){scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();

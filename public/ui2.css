@@ -712,3 +712,7 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 /* nyoro-fix-20261209b: トーストが最初だけ変なサイズに見える問題への対策。
    弾むイージング(1.1の行き過ぎ)をやめ、幅を最初から固定して、定位置・定サイズで出す */
 .fxtoast{flex:none;transition:transform .25s ease-out,opacity .2s ease-out}
+
+/* C-3c: ボタンの文字を改行させない */
+.navrow{display:flex!important;gap:6px!important}.navrow .btn{flex:1 1 auto;white-space:nowrap;padding-left:4px!important;padding-right:4px!important;font-size:12px!important;text-align:center}
+#main .tabs button{white-space:nowrap;padding-left:1px!important;padding-right:1px!important;font-size:11px!important;letter-spacing:-.02em}

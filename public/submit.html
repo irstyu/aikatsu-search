@@ -54,7 +54,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
 <div class="wrap" id="app" style="display:none">
  <div class="card2">
   <h2>投稿する</h2>
-  <div class="note2">出た順に入力して投稿します。投稿した記録は変更・削除できません。まちがえたときは「自分の投稿」から取り下げを申請できます。</div>
+  <div class="note2">出た順に入力します。投稿後は変更できません。</div>
   <div class="row2"><label>弾</label><select id="ed"></select><span class="note2" id="who"></span></div>
   <div class="purpose" id="purpose"></div><div class="row2"><button id="loadSaved" type="button" class="btn fill" style="flex:1">保存データから読み込む</button></div>
   <div class="imp" id="imp"></div>
@@ -192,7 +192,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   var note=s.wd_invalidated_at?'この投稿は、管理者が無効にしました(集計に使われません)。':s.wd_requested_at?'取り下げを申請中です(管理者の確認待ち)。':'';
   var h='<h2 class="hd">自分の投稿</h2><div class="note2"><span class="edtag">'+E(edName(s.edition_id))+'</span>'+SIDEN[s.side]+'シリンダー / '+s.card_count+'枚 '+STATE(s)+'<br>'+E((s.submitted_at||s.updated_at).slice(0,16))+(s.note?' / '+E(s.note):'')+'</div>'+(note?'<div class="msg show err" style="margin-top:8px">'+note+'</div>':'')+
    '<div class="sr" style="margin-top:10px;display:block"><div class="cl2">'+rowsHtml(s.edition_id,s.cards,s.gaps,false)+'</div></div>'+
-   '<div class="note2" style="margin-top:8px">提出した投稿は、内容を変更・削除できません。まちがえたときは「取り下げを申請」してください。元のデータは消えませんが、管理者が確認して無効にすると、集計から外れます。</div>'+
+   '<div class="note2" style="margin-top:8px">投稿は変更できません。間違いは「取り下げを申請」へ。</div>'+
    '<div class="row2" style="justify-content:flex-end;margin-top:12px">'+(s.wd_invalidated_at?'':'<button class="btn '+(s.wd_requested_at?'blue':'red')+'" id="vWd" type="button">'+(s.wd_requested_at?'申請を取り消す':'取り下げを申請')+'</button>')+'<button class="btn" id="vClose" type="button">閉じる</button></div>';
   openPanel(h);$('vClose').onclick=closePanel;
   var w=$('vWd');if(w)w.onclick=async function(){

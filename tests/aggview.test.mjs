@@ -156,12 +156,12 @@ async function runCollect() {
 await ownerApi('POST', '/api/admin/agg/items/' + rid + '/state', { admin_state: null });
 let cc = await runCollect(); const done = await call('GET', '/api/stats', { code: c1 });
 T('collect: counts come from /api/stats agg', done.j.agg['2'].confirmed === 1 && done.j.agg['2'].fragments === 1 && done.j.agg['2'].provisional === 0, done.j.agg);
-T('collect: total = 12 built-in + auto-confirmed', cc.cfm === '13', cc.cfm);
+T('collect: big number = latest edition only', cc.cfm === '1', cc.cfm);
 T('collect: ed2 shows confirmed + fragments', cc.st.includes('確定した配列: 1件 ・ 復元中の断片 1件'), cc.txt.slice(0, 400));
 T('collect: ed1 shows the 12 built-in', cc.st.includes('確定した配列: 12件'), cc.txt.slice(0, 300));
 // 管理者が仮確定にした状態: 確定した配列に数える(うち仮確定 を出す)
 await ownerApi('POST', '/api/admin/agg/items/' + rid + '/state', { admin_state: 'provisional' });
 cc = await runCollect();
-T('collect: provisional is counted and labelled', cc.cfm === '14' && cc.st.includes('確定した配列: 2件(うち仮確定 1件)') && !cc.st.includes('復元中の断片'), cc.txt.slice(0, 400));
+T('collect: provisional is counted and labelled', cc.cfm === '2' && cc.st.includes('確定した配列: 2件(うち仮確定 1件)') && !cc.st.includes('復元中の断片'), cc.txt.slice(0, 400));
 
 console.log(fails ? 'FAILED ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
