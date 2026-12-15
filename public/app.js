@@ -189,7 +189,7 @@ var ti=window.toggleImages;window.toggleImages=function(){
  function flip(){cb.checked=!cb.checked;window.toggleImages();set(KA,cb.checked?'1':'0');lbl()}
  if(fb)fb.onclick=flip;if(rb)rb.onclick=flip;lbl();
  document.body.classList.toggle('hide-sug-img',get(KS)==='0');
- function sl(){if(sb){var on=!document.body.classList.contains('hide-sug-img');sb.textContent='候補画像 '+(on?'ON':'OFF');sb.classList.toggle('on',on)}}
+ function sl(){if(sb){var on=!document.body.classList.contains('hide-sug-img');sb.textContent='【画像'+(on?'ON':'OFF')+'】';sb.classList.toggle('on',on)}}
  if(sb){sb.onclick=function(){var h=document.body.classList.toggle('hide-sug-img');set(KS,h?'0':'1');sl()};sl()}
  ['left','right'].forEach(function(side){var box=$('suggestions-'+side);
   if(box&&window.MutationObserver){new MutationObserver(function(){var items=box.querySelectorAll('.suggestion'),m=(window.currentMatches||{})[side]||[];

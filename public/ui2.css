@@ -720,3 +720,6 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 /* セレクター統一: 中身は全部ピンク、矢印は開閉で回転 */
 .cs-item{color:#ee3f8e!important}
 .caret{transition:transform .25s ease,margin-top .25s ease}
+
+/* セレクター文字の太さ統一 */
+.cs-btn,.cs-btn span,.cs-item,.cs-item.on,.cs-item.pk{font-weight:700!important}
