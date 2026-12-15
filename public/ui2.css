@@ -716,3 +716,7 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 /* C-3c: ボタンの文字を改行させない */
 .navrow{display:flex!important;gap:6px!important}.navrow .btn{flex:1 1 auto;white-space:nowrap;padding-left:4px!important;padding-right:4px!important;font-size:12px!important;text-align:center}
 #main .tabs button{white-space:nowrap;padding-left:1px!important;padding-right:1px!important;font-size:11px!important;letter-spacing:-.02em}
+
+/* セレクター統一: 中身は全部ピンク、矢印は開閉で回転 */
+.cs-item{color:#ee3f8e!important}
+.caret{transition:transform .25s ease,margin-top .25s ease}
