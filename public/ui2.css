@@ -737,3 +737,8 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 html,body{overflow-x:hidden}
 .fragmin,.fragmin label,.fragmin span{color:#ee3f8e!important;font-weight:700}
 .fragmin input{color:#ee3f8e!important;font-weight:700}
+
+/* 配列候補: ボタンは元の行、件数だけ改行 */
+.resulttitle{flex-wrap:nowrap}
+.resulttitle>div{flex-wrap:wrap!important;justify-content:flex-end}
+#candidateCount{flex-basis:100%;text-align:right}
