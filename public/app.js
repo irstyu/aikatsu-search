@@ -263,7 +263,7 @@ var ti=window.toggleImages;window.toggleImages=function(){
   $('maAdd-'+side).onclick=function(){var n=parseInt($('ma1-'+side).value,10);if(!(n>0)){alert('カード番号を入力してください。');return}
    histories[side].push({id:n,name:$('ma2-'+side).value.trim(),rarity:$('ma3-'+side).value,type:$('ma4-'+side).value});$('ma1-'+side).value='';$('ma2-'+side).value='';currentSide=side;render()}});
  function sync(){var se=$('editionSelect'),e=se?se.value:'1',open=window.dbIsLocked?!dbIsLocked(e):false,man=open&&$('entryMode').value==='manual';
-  box.style.display=open?'block':'none';hint.style.display=open?'none':'';
+  box.style.display=open?'block':'none';hint.style.display='';
   ['left','right'].forEach(function(side){$('manualBox-'+side).style.display=man?'block':'none';$('sb-'+side).querySelector('.searchbox').style.display=man?'none':'';var sg=$('suggestions-'+side);if(man&&sg)sg.classList.remove('show')})}
  $('entryMode').addEventListener('change',sync);
  var se=$('editionSelect');if(se)se.addEventListener('change',sync);setTimeout(sync,0)})();
