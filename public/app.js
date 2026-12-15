@@ -253,7 +253,7 @@ var ti=window.toggleImages;window.toggleImages=function(){
 // ===== 確定していない弾の入力方式 =====
 (function(){var ip=$('inwrap');if(!ip||!ip.parentNode)return;
  var hint=$('exHint');if(!hint)return;
- var ex=(typeof cards!=='undefined'?cards.filter(function(c){return c.id===24})[0]:null);hint.textContent='例: 24  '+(ex?ex.name:'');
+ function setEx(){var ed=($('editionSelect')||{}).value;hint.textContent=(ed==='2')?'例: 9  小花柄イエローワンピ':'例: 24  '+((typeof cards!=='undefined'&&(cards.filter(function(c){return c.id===24})[0]||{}).name)||'')}setEx();var _es=$('editionSelect');if(_es)_es.addEventListener('change',setEx);
  var box=document.createElement('div');box.id='entryBox';box.style.display='none';
  box.innerHTML='<label class="fl">入力方式を選択 ※カードリストがない場合のみ</label><select id="entryMode"><option value="num">カード番号を入力</option><option value="manual">カード番号・カード名・レアリティを入力</option></select>';
  ip.parentNode.insertBefore(box,ip);

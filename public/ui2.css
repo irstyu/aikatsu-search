@@ -731,3 +731,4 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 .resulttitle>div{flex-wrap:wrap!important;justify-content:flex-end}
 #candidateCount{flex-basis:100%;text-align:right}
 .resulttitle h2{white-space:nowrap;flex:none}
+#exHint{color:#ee3f8e!important;font-weight:700}
