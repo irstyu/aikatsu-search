@@ -742,3 +742,9 @@ html,body{overflow-x:hidden}
 .resulttitle{flex-wrap:nowrap}
 .resulttitle>div{flex-wrap:wrap!important;justify-content:flex-end}
 #candidateCount{flex-basis:100%;text-align:right}
+
+/* 配列候補見出しと画像ONボタンの列を揃える */
+.resulttitle{align-items:flex-start}
+.resulttitle h2{display:inline-flex;align-items:center;height:52px;margin:0 5px;box-sizing:border-box}
+.resulttitle>div{align-items:flex-start!important}
+#resImgBtn{height:52px;box-sizing:border-box}
