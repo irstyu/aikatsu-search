@@ -723,3 +723,10 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 
 /* セレクター文字の太さ統一 */
 .cs-btn,.cs-btn span,.cs-item,.cs-item.on,.cs-item.pk{font-weight:700!important}
+
+/* 配列候補の行: 改行させない・文字はピンク */
+.resulttitle{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.resulttitle h2{white-space:nowrap;flex:none}
+.resulttitle>div{flex-wrap:nowrap!important;gap:6px!important;min-width:0}
+.resulttitle .mini{white-space:nowrap;flex:none}
+#candidateCount,#candSide{white-space:nowrap;color:#ee3f8e!important;font-weight:700}
