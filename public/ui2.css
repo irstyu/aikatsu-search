@@ -732,3 +732,5 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 #exHint{color:#ee3f8e!important;font-weight:700}
 .resulttitle:has(#candidateCount){position:relative;margin-bottom:34px}
 #candidateCount{position:absolute;right:2px;top:calc(100% + 6px)}
+.parbadge.todo{background:#fff3b0;color:#8a6d00;border-color:#e8c832}
+.matchtype.gap{background:#ffe3c2;color:#b35c00;border-color:#f08c1e}
