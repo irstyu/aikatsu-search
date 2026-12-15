@@ -748,3 +748,8 @@ html,body{overflow-x:hidden}
 .resulttitle h2{display:inline-flex;align-items:center;height:52px;margin:0 5px;box-sizing:border-box}
 .resulttitle>div{align-items:flex-start!important}
 #resImgBtn{height:52px;box-sizing:border-box}
+
+/* 配列候補行: 見出し・?・画像ONを同じ高さに、件数は下に絶対配置 */
+.resulttitle{position:relative;align-items:center;margin-bottom:30px}
+.resulttitle>div{align-items:center!important}
+#candidateCount{position:absolute;right:2px;top:calc(100% + 4px);flex-basis:auto}
