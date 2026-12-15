@@ -753,3 +753,7 @@ html,body{overflow-x:hidden}
 .resulttitle{position:relative;align-items:center;margin-bottom:30px}
 .resulttitle>div{align-items:center!important}
 #candidateCount{position:absolute;right:2px;top:calc(100% + 4px);flex-basis:auto}
+
+/* 見出しは元の大きさに戻す */
+.resulttitle h2{display:inline-block;height:auto;margin:5px}
+#resImgBtn{height:auto}
