@@ -124,7 +124,7 @@
     // 確定配列がある弾では、断片が1つも無いうちは何も出さない
     if (!open && ((!frags.length && !(d && d.reason === 'auth')) || !hist.length)) { if (lastHtml !== '') box.innerHTML = lastHtml = ''; return; }
     list = [];
-    var head = '<div class="resulttitle"><h2>復元中の配列(参考)</h2></div><div class="fragnote">みんなの投稿から復元している途中の情報です。確定した配列ではありません。</div>' +
+    var head = '<div class="resulttitle"><h2>復元中の配列(参考)</h2></div><div class="fragnote">みんなの投稿から復元している途中の情報です。確定した配列ではありません。表示する断片の長さの下限は3枚です。</div>' +
       status(d) +
       '<div class="fragmin"><label>表示する断片の長さ <input type="number" inputmode="numeric" min="3" max="100" id="fragMin" value="' + minLen + '"> 枚以上</label><span>' + shown + '個</span></div>';
     var body = '', total = 0;
