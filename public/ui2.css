@@ -730,3 +730,10 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 .resulttitle>div{flex-wrap:nowrap!important;gap:6px!important;min-width:0}
 .resulttitle .mini{white-space:nowrap;flex:none}
 #candidateCount,#candSide{white-space:nowrap;color:#ee3f8e!important;font-weight:700}
+
+/* 配列候補の行は2行まで許容して横幅をはみ出させない */
+.resulttitle{flex-wrap:wrap;max-width:100%}
+.resulttitle>div{flex-wrap:wrap!important}
+html,body{overflow-x:hidden}
+.fragmin,.fragmin label,.fragmin span{color:#ee3f8e!important;font-weight:700}
+.fragmin input{color:#ee3f8e!important;font-weight:700}
