@@ -220,6 +220,7 @@ export function evaluate(asm, cfg) {
   asm.minSupport = minSup === Infinity ? 0 : minSup;
   const blocking = asm.admin_state === 'ack' ? [] : anomaly; // 管理者が「確認済み」にした要確認は、自動確定を止めない
   asm.status = complete && asm.minSupport >= cfg.CONFIRM_MIN_SUPPORT && !blocking.length && (asm.flags.contra || 0) < cfg.CONTRA_BLOCK ? 'confirmed' : 'fragment';
+  if (asm.admin_state === 'confirmed') asm.status = 'confirmed'; // 管理者の手動確定(100枠そろい限定。API側で確認)
   return asm;
 }
 

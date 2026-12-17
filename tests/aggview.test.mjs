@@ -80,7 +80,7 @@ const dL = (await call('GET', '/api/admin/agg/items/' + aL.id, { owner: O })).j.
 const hL = AggView.detailHtml(dL, ctx), hR = AggView.detailHtml(dR, ctx);
 T('detail: 100 slot rows', (hL.match(/class="ag-s[ "]/g) || []).length === 100, (hL.match(/class="ag-s[ "]/g) || []).length);
 T('detail: weak slot shows other candidates', hR.includes('ag-s w') && hR.includes('他:') && hR.includes('E2-400'), hR.slice(0, 200));
-T('detail: buttons by state', hL.includes('data-st="provisional"') && hL.includes('data-st="ack" disabled') && !hR.includes('disabled') && hR.includes('data-st="ack"') && hR.includes('data-st="provisional"'));
+T('detail: buttons by state', hL.includes('data-st="provisional"') && hL.includes('data-st="ack" disabled') && !hR.includes('data-st="ack" disabled') && hR.includes('data-st="confirmed" disabled') && hL.includes('data-st="confirmed">') && hR.includes('data-st="ack"') && hR.includes('data-st="provisional"'));
 const ctxX = { ...ctx, nm: () => '<img src=x onerror=1>' };
 T('detail: names are escaped', !AggView.detailHtml(dL, ctxX).includes('<img') && AggView.detailHtml(dL, ctxX).includes('&lt;img'));
 
@@ -119,7 +119,7 @@ T('tab: warn + state cards rendered', g('agWarn').innerHTML.includes('要確認 
 T('tab: tab switched', g('p5').style.display === '' && g('p1').style.display === 'none' && g('b5').className === 'on');
 // 行をタップ → 詳細
 const rid = aR.id;
-await g('p5').onclick({ target: { closest: s => s === '[data-rb]' ? null : { getAttribute: () => rid } } });
+await g('p5').onclick({ target: { closest: s => ['[data-rb]', '.ag-sel', '[data-selall]', '[data-bulk]'].includes(s) ? null : { getAttribute: () => rid } } });
 await new Promise(res => setTimeout(res, 150)); // 詳細は非同期で開く
 T('row tap opens detail overlay', g('ovc').classList.contains('show') && g('pn').innerHTML.includes('配列候補の詳細') && g('pn').innerHTML.includes('N401') === false && g('pn').innerHTML.includes('ag-slots'), g('pn').innerHTML.slice(0, 150));
 // 確認済みにする
@@ -158,7 +158,7 @@ let cc = await runCollect(); const done = await call('GET', '/api/stats', { code
 T('collect: counts come from /api/stats agg', done.j.agg['2'].confirmed === 1 && done.j.agg['2'].fragments === 1 && done.j.agg['2'].provisional === 0, done.j.agg);
 T('collect: big number = latest edition only', cc.cfm === '1', cc.cfm);
 T('collect: ed2 shows confirmed + fragments', cc.st.includes('確定した配列: 1件 ・ 復元中の断片 1件'), cc.txt.slice(0, 400));
-T('collect: ed1 shows the 12 built-in', cc.st.includes('確定した配列: 12件'), cc.txt.slice(0, 300));
+T('collect: confirmed non-latest edition shows 確定 N件 and hides the post count', cc.st.includes('確定 12件') && !cc.st.includes('投稿 0件') && cc.st.includes('投稿 38件'), cc.txt.slice(0, 300));
 // 管理者が仮確定にした状態: 確定した配列に数える(うち仮確定 を出す)
 await ownerApi('POST', '/api/admin/agg/items/' + rid + '/state', { admin_state: 'provisional' });
 cc = await runCollect();

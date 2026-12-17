@@ -320,9 +320,14 @@ $('jPrev').onclick=async function(){var rows;try{rows=jRows()}catch(x){msg(x.mes
     $('agDClose').onclick=function(){$('ovc').classList.remove('show')};
     $('agOnly').onchange=function(){$('agSlots').classList.toggle('only',this.checked)};
     $('pn').querySelectorAll('[data-st]').forEach(function(b){b.onclick=async function(){var v=b.getAttribute('data-st');
-     try{await FX.run(function(){return A('POST','/api/admin/agg/items/'+encodeURIComponent(id)+'/state',{admin_state:v==='null'?null:v})},'更新中…');msg(v==='provisional'?'仮確定にしました':v==='ack'?'確認済みにしました':'解除しました','ok');await agDetail(id);aggLoad()}catch(x){msg(x.message)}}});
+     try{await FX.run(function(){return A('POST','/api/admin/agg/items/'+encodeURIComponent(id)+'/state',{admin_state:v==='null'?null:v})},'更新中…');msg(v==='confirmed'?'確定にしました':v==='provisional'?'仮確定にしました':v==='ack'?'確認済みにしました':'解除しました','ok');await agDetail(id);aggLoad()}catch(x){msg(x.message)}}});
    }catch(x){msg(x.message)}}
   $('p5').onclick=async function(e){
+   if(e.target.closest('.ag-sel'))return;
+   var sa=e.target.closest('[data-selall]');if(sa){var bx=[].slice.call(sa.closest('.ag-st').querySelectorAll('[data-sel]:not(:disabled)')),on=bx.some(function(x){return!x.checked});bx.forEach(function(x){x.checked=on});return}
+   var bk=e.target.closest('[data-bulk]');if(bk){var ids=[].slice.call(bk.closest('.ag-st').querySelectorAll('[data-sel]:checked')).map(function(x){return x.getAttribute('data-sel')}),bv=bk.getAttribute('data-bulk');
+    if(!ids.length)return msg('先に配列を選んでください');if(!confirm(ids.length+'件を'+(bv==='null'?'確定から戻します(手動確定だけ)':'確定にします')+'。よろしいですか?'))return;
+    try{var br=await FX.run(function(){return A('POST','/api/admin/agg/items/bulk-state',{ids:ids,admin_state:bv==='null'?null:bv})},'更新中…');msg(br.done.length+'件を更新しました'+(br.skipped.length?'(対象外 '+br.skipped.length+'件)':''),'ok');aggLoad()}catch(x){msg(x.message)}return}
    var rb=e.target.closest('[data-rb]');
    if(rb){var ed=rb.getAttribute('data-rb');if(!confirm('第'+ed+'弾の集計を、最初から作り直します。\nできあがるまで、いまの結果が見え続けます。よろしいですか?'))return;
     try{await A('POST','/api/admin/agg/rebuild',{edition:ed});msg('作り直しを予約しました。1分以内に始まります(急ぐ時は「今すぐ再計算」)','ok');aggLoad()}catch(x){msg(x.message)}return}

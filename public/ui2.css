@@ -734,3 +734,4 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 #candidateCount{position:absolute;right:2px;top:calc(100% + 6px)}
 .parbadge.todo{background:#fff3b0;color:#8a6d00;border-color:#e8c832}
 .matchtype.gap{background:#ffe3c2;color:#b35c00;border-color:#f08c1e}
+.ag-sel{display:inline-flex;margin-right:6px}.ag-sel input{width:20px;height:20px;accent-color:#ee3f8e}.ag-bulk{margin-top:8px;flex-wrap:wrap}.ag-bulk .btn{white-space:nowrap;font-size:12px}

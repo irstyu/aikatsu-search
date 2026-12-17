@@ -373,13 +373,30 @@ async function adminRoutes(request, env, path, method, url) {
   m = path.match(/^\/api\/admin\/agg\/items\/([\w-]+)\/state$/);
   if (m && method === 'POST') { // 仮確定(固定の閾値なし)/ 要確認を確認済みにする / 解除
     const b = await readJson(request), v = b.admin_state === undefined ? null : b.admin_state;
-    if (v !== null && v !== 'provisional' && v !== 'ack') fail(400, 'bad_state', 'admin_state は provisional / ack / null のどれかです');
+    if (v !== null && !['provisional', 'ack', 'confirmed'].includes(v)) fail(400, 'bad_state', 'admin_state は provisional / ack / confirmed / null のどれかです');
     const r = await env.DB.prepare("SELECT * FROM agg_pool_items WHERE id=? AND kind='asm'").bind(m[1]).first();
     if (!r) fail(404, 'not_found', '見つかりません');
     const a = rowToAsm(r); a.admin_state = v; evaluate(a, AGG);
+    if (v === 'confirmed' && !a.complete) fail(409, 'not_complete', '100枠そろっていない配列は、手動で確定にできません');
     await asmStmt(env, r.edition_id, r.gen, a).run();
     statsCache = { at: 0, data: null };
     return json({ ok: true, item: aggOut(await env.DB.prepare('SELECT * FROM agg_pool_items WHERE id=?').bind(m[1]).first()) });
+  }
+  if (path === '/api/admin/agg/items/bulk-state' && method === 'POST') { // 一括: 確定にする / 確定を取り消す(confirmed → null)
+    const b = await readJson(request), v = b.admin_state === undefined ? null : b.admin_state, ids = Array.isArray(b.ids) ? b.ids.slice(0, 100) : [];
+    if (v !== 'confirmed' && v !== null) fail(400, 'bad_state', '一括で変えられるのは confirmed / null だけです');
+    const done = [], skipped = [];
+    for (const id of ids) {
+      const r = await env.DB.prepare("SELECT * FROM agg_pool_items WHERE id=? AND kind='asm'").bind(String(id)).first();
+      if (!r) { skipped.push({ id, reason: 'not_found' }); continue; }
+      const a = rowToAsm(r);
+      if (v === null && a.admin_state !== 'confirmed') { skipped.push({ id, reason: 'not_manual' }); continue; } // 取り消しは手動確定だけ(仮確定・確認済みは触らない)
+      a.admin_state = v; evaluate(a, AGG);
+      if (v === 'confirmed' && !a.complete) { skipped.push({ id, reason: 'not_complete' }); continue; }
+      await asmStmt(env, r.edition_id, r.gen, a).run(); done.push(id);
+    }
+    statsCache = { at: 0, data: null };
+    return json({ ok: true, done, skipped });
   }
   if (path === '/api/admin/agg/run' && method === 'POST') { // 今すぐ再計算(少しずつ。steps回まで)
     const b = await readJson(request).catch(() => ({})), steps = Math.min(5, Math.max(1, Number(b && b.steps) || 1)), res = [];

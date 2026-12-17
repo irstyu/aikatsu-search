@@ -70,6 +70,12 @@ r = await call('GET', '/api/fragments?edition=x', { code: c1 }); T('bad edition 
 const aid = sL.assemblies[0].id;
 r = await call('GET', '/api/admin/agg/items/' + aid, { owner: O }); T('detail has slots', r.j.item.slots.length === 100 && r.j.item.top[0] === '101', r.j.item && r.j.item.top.slice(0, 3));
 r = await call('POST', '/api/admin/agg/items/' + aid + '/state', { owner: O, body: { admin_state: 'provisional' } }); T('admin provisional', r.j.item.status === 'provisional' && r.j.item.auto_status === 'confirmed', r.j);
+r = await call('POST', '/api/admin/agg/items/' + aid + '/state', { owner: O, body: { admin_state: 'confirmed' } }); T('admin manual confirm', r.j.item.status === 'confirmed' && r.j.item.admin_state === 'confirmed', r.j);
+r = await call('GET', '/api/stats', { code: c1 }); T('manual confirm counted as confirmed', r.j.agg['2'].confirmed === 1 && r.j.agg['2'].provisional === 0, r.j.agg);
+r = await call('POST', '/api/admin/agg/items/bulk-state', { owner: O, body: { ids: [aid, 'nope'], admin_state: null } }); T('bulk cancel manual confirm', r.j.done.length === 1 && r.j.skipped[0].reason === 'not_found', r.j);
+r = await call('POST', '/api/admin/agg/items/bulk-state', { owner: O, body: { ids: [aid], admin_state: 'confirmed' } }); T('bulk confirm', r.j.done[0] === aid, r.j);
+r = await call('POST', '/api/admin/agg/items/bulk-state', { owner: O, body: { ids: [aid], admin_state: 'provisional' } }); T('bulk bad state 400', r.s === 400, r);
+r = await call('POST', '/api/admin/agg/items/' + aid + '/state', { owner: O, body: { admin_state: 'provisional' } });
 r = await call('POST', '/api/admin/agg/items/' + aid + '/state', { owner: O, body: { admin_state: 'bogus' } }); T('bad admin_state 400', r.s === 400, r);
 
 // ---- 無効化 → 作り直し。作り直しの間も、いまの結果が見え続け、できあがると切り替わる。管理者の仮確定は引き継がれる ----

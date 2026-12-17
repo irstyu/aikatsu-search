@@ -34,7 +34,8 @@
   // 状態のチップ(自動確定 / 仮確定 / 復元中 + 確認済み + 要確認)
   function chips(it) {
     var h = '';
-    if (it.status === 'provisional') h += '<span class="ag-chip b">仮確定</span>';
+    if (it.admin_state === 'confirmed') h += '<span class="ag-chip c">手動確定</span>';
+    else if (it.status === 'provisional') h += '<span class="ag-chip b">仮確定</span>';
     else if (it.status === 'confirmed') h += '<span class="ag-chip c">自動確定</span>';
     else h += '<span class="ag-chip a">復元中</span>';
     if (it.admin_state === 'ack') h += '<span class="ag-chip k">確認済み</span>';
@@ -48,7 +49,7 @@
     if (it.contra) sub += ' ・ 食い違いでつながなかった ' + it.contra + '回';
     var an = (it.anomaly || []).map(function (a) { return '<div class="ag-an">' + E(anomalyText(a)) + '</div>'; }).join('');
     return '<div class="ag-row' + (it.needs_review ? ' rv' : '') + '" data-id="' + E(it.id) + '">' +
-      '<div class="ag-h"><b>' + (withEd ? E(edName(ctx, it.edition)) + ' ' : '') + E(len) + '</b>' + chips(it) + '</div>' +
+      '<div class="ag-h"><label class="ag-sel"><input type="checkbox" data-sel="' + E(it.id) + '"' + (it.cyclic || it.length >= 100 ? '' : ' disabled') + '></label><b>' + (withEd ? E(edName(ctx, it.edition)) + ' ' : '') + E(len) + '</b>' + chips(it) + '</div>' +
       '<div class="note2">' + E(sub) + ' ・ 更新 ' + E(jst(it.updated_at)) + '</div>' + an + '</div>';
   }
 
@@ -105,6 +106,7 @@
     var s = statsText(st.stats);
     if (s) h += '<div class="note2">' + E(s) + '</div>';
     var as = (st.assemblies || []);
+    if (as.some(function (it) { return it.cyclic || it.length >= 100; })) h += '<div class="row2 ag-bulk"><button type="button" class="btn" data-selall="1">100枠そろいを全て選ぶ</button><button type="button" class="btn fill" data-bulk="confirmed">選んだものを確定</button><button type="button" class="btn" data-bulk="null">確定を取り消す</button></div>';
     h += as.length ? as.map(function (it) { return itemRow(it, ctx, false); }).join('') : '<div class="note2">まだ組み立てられた配列候補はありません</div>';
     h += knownHtml(st, ctx);
     h += '<div class="row2"><button type="button" class="btn red" data-rb="' + E(st.edition) + '">この弾の集計を作り直す</button></div></div>';
@@ -132,11 +134,12 @@
     h += '<div class="note2">報告が一番少ない枠: 投稿' + it.min_support + '件(自動確定には、どの枠も' + minSup + '件以上が必要) ・ もとになった並び ' + it.runs + '件 ・ 食い違いでつながなかった ' + it.contra + '回' +
       (it.confirmed_at ? ' ・ 自動確定 ' + E(jst(it.confirmed_at)) : '') + '</div>';
     h += '<div class="row2">' +
+      (it.admin_state === 'confirmed' ? '<button type="button" class="btn red" data-st="null">確定を取り消す</button>' : '<button type="button" class="btn fill" data-st="confirmed"' + (it.cyclic || it.length >= 100 ? '' : ' disabled') + '>確定にする</button>') +
       (it.admin_state === 'provisional' ? '<button type="button" class="btn" data-st="null">仮確定を解除</button>' : '<button type="button" class="btn blue" data-st="provisional">仮確定にする</button>') +
       (it.admin_state === 'ack' ? '<button type="button" class="btn" data-st="null">確認済みを解除</button>' : '<button type="button" class="btn fill" data-st="ack"' + ((it.anomaly || []).length ? '' : ' disabled') + '>確認済みにする</button>') +
       '<button type="button" class="btn" id="agDClose">閉じる</button></div>';
     if (it.admin_state !== 'ack' && !(it.anomaly || []).length) h += '<div class="note2">「確認済みにする」は押せません。この候補には要確認の理由が無いので、確認の必要はありません。</div>';
-    h += '<div class="note2">仮確定は、100枠そろう前でも管理者が「この並びで確定」とするものです(閾値なし)。確認済みは、要確認の印を了承して、自動確定を止めないようにするものです(どちらか一方だけ付きます)。</div>';
+    h += '<div class="note2">確定にする=管理者が「正しい」と判断して、自動確定と同じ扱いにします(100枠そろったものだけ。取り消せます)。仮確定は、100枠そろう前でも管理者が「この並びで確定」とするものです(閾値なし)。確認済みは、要確認の印を了承して、自動確定を止めないようにするものです(どちらか一方だけ付きます)。</div>';
     h += '<label class="ag-only"><input type="checkbox" id="agOnly"> 気になる枠だけ(候補が複数・報告が少ない)</label><div class="ag-slots" id="agSlots">';
     (it.slots || []).forEach(function (s, i) {
       var ks = Object.keys(s.k).sort(function (a, b) { return s.k[b] - s.k[a] || keyN(a) - keyN(b); });

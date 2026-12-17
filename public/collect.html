@@ -43,7 +43,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
    var le=(b.editions||[]).slice(-1)[0]||{id:'1',label:'第1弾'};total=m[le.id]||0;cfTotal=cf[le.id]||0;if(document.querySelectorAll)document.querySelectorAll('.le').forEach(function(x){x.textContent=le.label});document.getElementById('tot').textContent=total;document.getElementById('cfm').textContent=cfTotal;
    box.innerHTML=(b.editions||[]).map(function(e){var s=SN[e.status]||['',''],p=AK.purpose(e);
     return'<div class="ed"><b>'+E(e.label)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span><span class="pill '+(e.accepting?'a':'x')+'">'+(e.accepting?'受付中':'受付停止中')+'</span>'+
-     '<span class="cnt">'+(m[e.id]||0)+'件</span><small>確定した配列: '+(cf[e.id]?cf[e.id]+'件':'まだありません')+(pv[e.id]?'(うち仮確定 '+pv[e.id]+'件)':'')+(fr[e.id]?' ・ 復元中の断片 '+fr[e.id]+'件':'')+'</small>'+
+     ((cf[e.id]&&e.id!==le.id)?'<span class="cnt">確定 '+cf[e.id]+'件</span><small>この弾は確定済みの配列があるため、投稿の件数は出していません</small>':'<span class="cnt">投稿 '+(m[e.id]||0)+'件</span><small>確定した配列: '+(cf[e.id]?cf[e.id]+'件':'まだありません')+(pv[e.id]&&!(cf[e.id]&&e.id!==le.id)?'(うち仮確定 '+pv[e.id]+'件)':'')+(fr[e.id]?' ・ 復元中の断片 '+fr[e.id]+'件':'')+'</small>')+
      '<div class="purp"><b>いま集めているもの</b>'+E(p.title)+'<br>'+E(p.text)+'</div></div>'}).join('')}
   catch(e){box.textContent=e.message||'読み込めませんでした';document.getElementById('tot').textContent='-';document.getElementById('cfm').textContent='-'}}
  go()})();</script>
