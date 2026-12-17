@@ -192,7 +192,20 @@ const cardImages={
    "84": "e2_n_84.webp"
   },
   "parallel": {
-   "40": "e2_p_40.webp"
+   "18": "e2_p_18.webp",
+   "40": "e2_p_40.webp",
+   "41": "e2_p_41.webp",
+   "42": "e2_p_42.webp",
+   "43": "e2_p_43.webp",
+   "44": "e2_p_44.webp",
+   "45": "e2_p_45.webp",
+   "64": "e2_p_64.webp",
+   "65": "e2_p_65.webp",
+   "66": "e2_p_66.webp",
+   "67": "e2_p_67.webp",
+   "68": "e2_p_68.webp",
+   "69": "e2_p_69.webp",
+   "85": "e2_p_85.webp"
   }
  }
 };
