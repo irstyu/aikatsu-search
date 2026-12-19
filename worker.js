@@ -216,7 +216,9 @@ async function fragmentRoute(env, url) {
   let frs = [];
   if (await hasAgg(env)) {
     const rows = (await env.DB.prepare(`SELECT i.* FROM agg_pool_items i ${LIVE_JOIN} WHERE i.edition_id=? AND i.kind='asm' AND i.length>=? ORDER BY i.length DESC,i.id`).bind(ed, ml).all()).results;
-    frs = rows.map(r => fragmentOut({ ...rowToAsm(r) }, AGG, Infinity)); // 候補は切り詰めず、全部返す
+    const ex = await loadExtras(env, ed);
+    const asms = rows.map(r => rowToAsm(r)), ov = applyExtras(asms.map(a => ({ id: a.id, slots: a.slots })), ex);
+    frs = asms.map(a => { if (ov.has(a.id)) a.slots = ov.get(a.id); return fragmentOut(a, AGG, Infinity); }); // 候補は切り詰めず、全部返す(元データ由来の候補を含む)
   }
   return json({ ok: true, edition: ed, params: { min_len: ml, frag_min: AGG.FRAG_MIN, part_th: AGG.FRAG_PART_TH }, fragments: frs });
 }
@@ -368,7 +370,12 @@ async function adminRoutes(request, env, path, method, url) {
   if (m && method === 'GET') {
     const r = await env.DB.prepare("SELECT * FROM agg_pool_items WHERE id=? AND kind='asm'").bind(m[1]).first();
     if (!r) fail(404, 'not_found', '見つかりません');
-    return json({ ok: true, item: aggOut(r, true) });
+    const it = aggOut(r, true), ex = await loadExtras(env, r.edition_id);
+    if (ex.length) { // 同じ弾の他の配列候補も見て、足す先を決める(足すのは表示だけ)
+      const sib = (await env.DB.prepare("SELECT id,data FROM agg_pool_items i " + LIVE_JOIN + " WHERE i.edition_id=? AND i.kind='asm'").bind(r.edition_id).all()).results.map(x => ({ id: x.id, slots: JSON.parse(x.data).slots }));
+      const ov = applyExtras(sib, ex); if (ov.has(r.id)) it.slots = ov.get(r.id);
+    }
+    return json({ ok: true, item: it });
   }
   m = path.match(/^\/api\/admin\/agg\/items\/([\w-]+)\/state$/);
   if (m && method === 'POST') { // 仮確定(固定の閾値なし)/ 要確認を確認済みにする / 解除
@@ -704,6 +711,35 @@ const aggOut = (r, full) => { const d = JSON.parse(r.data), f = JSON.parse(r.fla
   top = d.slots ? d.slots.map(s => { let b = null, c = -1; for (const k in s.k) if (s.k[k] > c || (s.k[k] === c && parseInt(k, 10) < parseInt(b, 10))) { b = k; c = s.k[k]; } return b; }) : [];
   return { id: r.id, edition: r.edition_id, length: r.length, status: r.admin_state === 'provisional' ? 'provisional' : r.status, auto_status: r.status, admin_state: r.admin_state, cyclic: !!d.cyclic, runs: r.runs,
     anomaly: f.anomaly || [], contra: f.contra || 0, over100: !!f.over100, min_support: f.min || 0, needs_review: !!(f.anomaly && f.anomaly.length) && !r.admin_state, confirmed_at: r.confirmed_at, updated_at: r.updated_at, top, ...(full ? { slots: d.slots } : {}) }; };
+
+// 便D-1: 既知データ(agg_known_extra)の重ね合わせ。集計の原文(agg_pool_items)は書き換えず、表示のときだけ候補を足す(件数0=報告ではなく元データ由来)
+async function loadExtras(env, ed) {
+  try { return (await env.DB.prepare('SELECT array_no,slot_no,card_id,star FROM agg_known_extra WHERE edition_id=? ORDER BY array_no,slot_no,card_id,star').bind(String(ed)).all()).results || []; }
+  catch (e) { return []; } // 表が無い(0008未実行)時は、何も足さない
+}
+// items: [{id, slots}] (同じ弾の配列候補すべて)。返り値: Map(id -> 候補を足した slots)。足す先が決まらないもの・足す必要のないものは入らない
+// どの配列候補に足すか: 候補の「パラレル枠」(1配列に1つだけ)に、この枠の候補のどれかが入っているもの。
+//  - 複数の配列候補が当てはまる時は、枠番号(slot_no)の位置にあるものを選ぶ。それでも1つに決まらなければ、間違って足さないよう、何もしない
+//  - 投稿が1番から始まっていれば枠番号と位置は一致する。作り直しで周回の起点がずれた時は、当てはまる配列候補が1つだけなら、そこに足す
+export function applyExtras(items, extras) {
+  const out = new Map();
+  if (!extras || !extras.length || !items || !items.length) return out;
+  const groups = new Map();
+  extras.forEach(x => { const g = x.array_no + ':' + x.slot_no; if (!groups.has(g)) groups.set(g, { slot: x.slot_no, keys: [] }); groups.get(g).keys.push(x.card_id + (x.star ? '*' : '')); });
+  const starIdx = it => { let r = -1; (it.slots || []).forEach((s, i) => { if (Object.keys(s.k).some(k => k.charCodeAt(k.length - 1) === 42)) r = r === -1 ? i : -2; }); return r; };
+  const idx = items.map(it => ({ it, p: starIdx(it) }));
+  groups.forEach(g => {
+    const hit = idx.filter(x => x.p >= 0 && g.keys.some(k => x.it.slots[x.p].k[k]));
+    if (!hit.length) return;
+    const exact = hit.filter(x => x.p === g.slot - 1);
+    const pick = exact.length === 1 ? exact[0] : (!exact.length && hit.length === 1 ? hit[0] : null);
+    if (!pick) return;
+    const cur = out.get(pick.it.id) || pick.it.slots, s = cur[pick.p], k = { ...s.k };
+    g.keys.forEach(key => { if (!(key in k)) k[key] = 0; });
+    const next = cur.slice(); next[pick.p] = { ...s, k }; out.set(pick.it.id, next);
+  });
+  return out;
+}
 const LIVE_JOIN = 'JOIN agg_pool_state s ON s.edition_id=i.edition_id AND s.live_gen=i.gen';
 
 export default {

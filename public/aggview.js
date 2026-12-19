@@ -146,9 +146,9 @@
       var sup = (s.s || []).length, weak = ks.length > 1 || sup < minSup;
       var top = ks[0], rest = ks.slice(1);
       h += '<div class="ag-s' + (weak ? ' w' : '') + '"><span class="no">' + (i + 1) + '</span>' + (top == null ? '' : imgTag(ctx, it.edition, top)) + '<span class="tx">' +
-        (top == null ? '<i>報告なし</i>' : E(cardText(ctx, it.edition, top)) + ' ×' + s.k[top]) +
+        (top == null ? '<i>報告なし</i>' : E(cardText(ctx, it.edition, top)) + (s.k[top] ? ' ×' + s.k[top] : ' (元データ)')) +
         '<small>投稿' + sup + (sup >= 6 ? '件以上' : '件') + 'から報告</small>' +
-        (rest.length ? '<small class="ot">他: ' + rest.slice(0, 4).map(function (k) { return '<span class="ag-alt">' + imgTag(ctx, it.edition, k) + E(cardText(ctx, it.edition, k)) + '×' + s.k[k] + '</span>'; }).join('') + (rest.length > 4 ? ' …ほか' + (rest.length - 4) + '種' : '') + '</small>' : '') +
+        (rest.length ? '<small class="ot">他: ' + rest.slice(0, 4).map(function (k) { return '<span class="ag-alt">' + imgTag(ctx, it.edition, k) + E(cardText(ctx, it.edition, k)) + (s.k[k] ? '×' + s.k[k] : '(元データ)') + '</span>'; }).join('') + (rest.length > 4 ? ' …ほか' + (rest.length - 4) + '種' : '') + '</small>' : '') +
         '</span></div>';
     });
     return h + '</div>';
