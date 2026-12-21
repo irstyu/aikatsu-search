@@ -32,6 +32,13 @@
   }
 
   // 状態のチップ(自動確定 / 仮確定 / 復元中 + 確認済み + 要確認)
+  var CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+  // 既知配列への紐づけのラベル(例: 配列5 自動 / 配列③ 固定 / 紐づけなし 手動)。第2弾は配列①〜⑫の表記
+  function linkText(it) {
+    var l = it.link; if (!l) return '';
+    var src = l.source === 'auto' ? '自動' : l.source === 'fixed' ? '固定' : '手動';
+    return (l.no === 0 ? '紐づけなし' : '配列' + (String(it.edition) === '2' && l.no >= 1 && l.no <= 12 ? CIRC.charAt(l.no - 1) : l.no)) + ' ' + src;
+  }
   function chips(it) {
     var h = '';
     if (it.admin_state === 'confirmed') h += '<span class="ag-chip c">手動確定</span>';
@@ -40,6 +47,7 @@
     else h += '<span class="ag-chip a">復元中</span>';
     if (it.admin_state === 'ack') h += '<span class="ag-chip k">確認済み</span>';
     if (it.needs_review) h += '<span class="ag-chip r">要確認</span>';
+    if (it.link) h += '<span class="ag-chip l' + (it.link.no === 0 ? ' z' : '') + '">' + E(linkText(it)) + '</span>';
     return h;
   }
 
@@ -140,6 +148,10 @@
       '<button type="button" class="btn" id="agDClose">閉じる</button></div>';
     if (it.admin_state !== 'ack' && !(it.anomaly || []).length) h += '<div class="note2">「確認済みにする」は押せません。この候補には要確認の理由が無いので、確認の必要はありません。</div>';
     h += '<div class="note2">確定にする=管理者が「正しい」と判断して、自動確定と同じ扱いにします(100枠そろったものだけ。取り消せます)。仮確定は、100枠そろう前でも管理者が「この並びで確定」とするものです(閾値なし)。確認済みは、要確認の印を了承して、自動確定を止めないようにするものです(どちらか一方だけ付きます)。</div>';
+    h += '<div class="note2">既知配列への紐づけ: <b>' + E(it.link ? linkText(it) : 'なし') + '</b>' + (it.link && it.link.source === 'auto' ? '(並びの一致で自動表示。手動で決めると、自動判定では上書きしません)' : '') + '</div>' +
+      '<div class="row2"><select id="agLinkSel" class="ag-sel2"><option value="">配列を選ぶ</option>' + [1,2,3,4,5,6,7,8,9,10,11,12].map(function (n) { return '<option value="' + n + '"' + (it.link && it.link.no === n ? ' selected' : '') + '>' + (String(it.edition) === '2' ? '配列' + CIRC.charAt(n - 1) : '配列' + n) + '</option>'; }).join('') + '<option value="0">紐づけなし</option></select>' +
+      '<button type="button" class="btn fill" id="agLinkSet">この配列に紐づける</button>' +
+      (it.link && it.link.source !== 'auto' ? '<button type="button" class="btn" id="agLinkOff">手動の紐づけを外す</button>' : '') + '</div>';
     h += '<label class="ag-only"><input type="checkbox" id="agOnly"> 気になる枠だけ(候補が複数・報告が少ない)</label><div class="ag-slots" id="agSlots">';
     (it.slots || []).forEach(function (s, i) {
       var ks = Object.keys(s.k).sort(function (a, b) { return s.k[b] - s.k[a] || keyN(a) - keyN(b); });
@@ -154,7 +166,7 @@
     return h + '</div>';
   }
 
-  var API = { E: E, jst: jst, anomalyText: anomalyText, chips: chips, itemRow: itemRow, warnHtml: warnHtml, stateCard: stateCard, knownHtml: knownHtml, statsText: statsText, summaryText: summaryText, detailHtml: detailHtml };
+  var API = { linkText: linkText, E: E, jst: jst, anomalyText: anomalyText, chips: chips, itemRow: itemRow, warnHtml: warnHtml, stateCard: stateCard, knownHtml: knownHtml, statsText: statsText, summaryText: summaryText, detailHtml: detailHtml };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.AggView = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -143,5 +143,14 @@ await call('DELETE', '/api/admin/submissions/' + sid, { 'X-Owner-Key': 'o' });
 T('owner can delete one submission by hand', subs() === 8, subs());
 T('deleting one marks the edition for rebuild', sql.prepare("SELECT needs_rebuild n FROM agg_pool_state WHERE edition_id='2'").get().n === 1);
 
+// 便D-1: 元データ由来の候補(件数0)も、報告された候補と同じ扱いで一致する(第2弾パラレル枠の複数候補)
+{
+  const ids = [...Array(10)].map((_, i) => 101 + i);
+  const PF = { id: 'p', status: 'confirmed', len: 10, cyclic: true, slots: ids.map((x, i) => i === 4 ? [[42, 1, 3], [43, 1, 0], [44, 1, 0], [45, 1, 0]] : [[x, 0, 3]]) };
+  for (const n of [42, 43, 44, 45]) { const rr = run(PF, [card(103), card(104), card(n, true)]); T('parallel candidate ' + n + ' matches (count 0 too)', rr.cont.length === 1 && rr.cont[0].last === 4, kinds(rr)); }
+  T('non-parallel same number does not match', kinds(run(PF, [card(103), card(104), card(43, false)], 100)) === '0,0,0');
+  T('other number in the parallel slot does not match', kinds(run(PF, [card(103), card(104), card(46, true)], 100)) === '0,0,0');
+}
+
 console.log(fails ? 'FAILED ' + fails : 'ALL OK');
 process.exit(fails ? 1 : 0);

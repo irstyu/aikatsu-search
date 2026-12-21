@@ -2,7 +2,7 @@
 // /api/* だけがここを通ります(wrangler.jsonc の run_worker_first)。それ以外は静的ファイルを配信します。
 // 必要な設定: D1 バインド DB、シークレット OWNER_KEY と CODE_PEPPER(手順は SETUP.md)
 
-import { AGG, newState, newAsm, processSubmission, buildKnown, evaluate, fragmentOut } from './agg.js';
+import { AGG, newState, newAsm, processSubmission, buildKnown, evaluate, fragmentOut, matchKnown } from './agg.js';
 
 const enc = new TextEncoder();
 const MAX_BODY = 64 * 1024;       // リクエストの大きさの上限
@@ -360,8 +360,9 @@ async function adminRoutes(request, env, path, method, url) {
       const pend = await aggPending(env, st, st.build_gen !== null ? st.build_gen : st.live_gen, 0, wdOn, true);
       const items = (await env.DB.prepare('SELECT * FROM agg_pool_items WHERE edition_id=? AND gen=? ORDER BY length DESC,id').bind(st.edition_id, st.live_gen).all()).results;
       const stats = items.filter(r => r.kind === 'stats').map(r => JSON.parse(r.data))[0] || null;
+      const asmRows = items.filter(r => r.kind === 'asm'), lab = await labelItems(env, st.edition_id, asmRows);
       out.push({ edition: st.edition_id, live_gen: st.live_gen, building: st.build_gen !== null, needs_rebuild: !!st.needs_rebuild, pending: pend, processed: st.processed, last_run_at: st.last_run_at, last_error: st.last_error,
-        stats, assemblies: items.filter(r => r.kind === 'asm').map(r => aggOut(r)),
+        stats, assemblies: asmRows.map(r => ({ ...aggOut(r), link: lab.get(r.id) || null })),
         known: items.filter(r => r.kind === 'known').map(r => { const d = JSON.parse(r.data); return { no: d.no, runs: d.runs, cont: d.cont, ord: d.ord, part: d.part, diffs: d.diffs }; }) });
     }
     return json({ ok: true, ready: true, params: AGG, states: out });
@@ -371,11 +372,27 @@ async function adminRoutes(request, env, path, method, url) {
     const r = await env.DB.prepare("SELECT * FROM agg_pool_items WHERE id=? AND kind='asm'").bind(m[1]).first();
     if (!r) fail(404, 'not_found', '見つかりません');
     const it = aggOut(r, true), ex = await loadExtras(env, r.edition_id);
+    it.link = (await labelItems(env, r.edition_id, [r])).get(r.id) || null;
     if (ex.length) { // 同じ弾の他の配列候補も見て、足す先を決める(足すのは表示だけ)
       const sib = (await env.DB.prepare("SELECT id,data FROM agg_pool_items i " + LIVE_JOIN + " WHERE i.edition_id=? AND i.kind='asm'").bind(r.edition_id).all()).results.map(x => ({ id: x.id, slots: JSON.parse(x.data).slots }));
       const ov = applyExtras(sib, ex); if (ov.has(r.id)) it.slots = ov.get(r.id);
     }
     return json({ ok: true, item: it });
+  }
+  m = path.match(/^\/api\/admin\/agg\/items\/([\w-]+)\/link$/);
+  if (m && method === 'POST') { // 便D-2: 既知配列への手動の紐づけ(1〜12 / 0=紐づけなし / null=手動を外す)
+    const b = await readJson(request), v = b.array_no === undefined ? null : b.array_no;
+    if (v !== null && !(Number.isInteger(v) && v >= 0 && v <= 12)) fail(400, 'bad_link', 'array_no は 1〜12 / 0(紐づけなし) / null(外す) のどれかです');
+    const r = await env.DB.prepare("SELECT * FROM agg_pool_items WHERE id=? AND kind='asm'").bind(m[1]).first();
+    if (!r) fail(404, 'not_found', '見つかりません');
+    if (!(await hasLinkTable(env))) fail(409, 'no_table', 'migrations/0009_known_link.sql をD1で実行してください');
+    const sig = sigOf(rowToAsm(r)), mine = new Set(sig);
+    const del = (await loadLinks(env, r.edition_id)).filter(l => [...l.sig].some(x => mine.has(x)));
+    const stm = del.map(l => env.DB.prepare('DELETE FROM agg_known_link WHERE id=?').bind(l.id)); // この並びに重なる、いまの手動・固定は外す(入れ替え)
+    if (v !== null) stm.push(env.DB.prepare("INSERT INTO agg_known_link (id,edition_id,array_no,source,sig) VALUES (?,?,?,'manual',?)").bind(crypto.randomUUID(), r.edition_id, v, JSON.stringify(sig)));
+    if (stm.length) await env.DB.batch(stm);
+    const item = aggOut(r); item.link = (await labelItems(env, r.edition_id, [r])).get(r.id) || null;
+    return json({ ok: true, item });
   }
   m = path.match(/^\/api\/admin\/agg\/items\/([\w-]+)\/state$/);
   if (m && method === 'POST') { // 仮確定(固定の閾値なし)/ 要確認を確認済みにする / 解除
@@ -628,7 +645,7 @@ function asmStmt(env, ed, gen, a) {
   return env.DB.prepare("INSERT OR REPLACE INTO agg_pool_items (id,edition_id,gen,kind,length,status,admin_state,flags,data,runs,created_at,updated_at,confirmed_at) VALUES (?,?,?,'asm',?,?,?,?,?,?,COALESCE((SELECT created_at FROM agg_pool_items WHERE id=?),datetime('now')),datetime('now'),?)")
     .bind(a.id, ed, gen, a.slots.length, a.status, a.admin_state || null, flags, JSON.stringify({ slots: a.slots, cyclic: a.cyclic }), a.runs, a.id, conf);
 }
-const gramsOf = a => { const top = a.slots.map(s => { let b = null, c = -1; for (const k in s.k) if (s.k[k] > c) { b = k; c = s.k[k]; } return b; }), n = top.length, g = new Set(), m = a.cyclic ? n : Math.max(0, n - 4);
+export const gramsOf = a => { const top = a.slots.map(s => { let b = null, c = -1; for (const k in s.k) if (s.k[k] > c) { b = k; c = s.k[k]; } return b; }), n = top.length, g = new Set(), m = a.cyclic ? n : Math.max(0, n - 4);
   for (let i = 0; i < m; i++) { const t = []; for (let j = 0; j < 5; j++) t.push(top[(i + j) % n]); if (n >= 5) g.add(t.join(',')); } return g; };
 
 async function aggProcess(env, st, maxSubs, wdOn) {
@@ -711,6 +728,44 @@ const aggOut = (r, full) => { const d = JSON.parse(r.data), f = JSON.parse(r.fla
   top = d.slots ? d.slots.map(s => { let b = null, c = -1; for (const k in s.k) if (s.k[k] > c || (s.k[k] === c && parseInt(k, 10) < parseInt(b, 10))) { b = k; c = s.k[k]; } return b; }) : [];
   return { id: r.id, edition: r.edition_id, length: r.length, status: r.admin_state === 'provisional' ? 'provisional' : r.status, auto_status: r.status, admin_state: r.admin_state, cyclic: !!d.cyclic, runs: r.runs,
     anomaly: f.anomaly || [], contra: f.contra || 0, over100: !!f.over100, min_support: f.min || 0, needs_review: !!(f.anomaly && f.anomaly.length) && !r.admin_state, confirmed_at: r.confirmed_at, updated_at: r.updated_at, top, ...(full ? { slots: d.slots } : {}) }; };
+
+// 便D-2: 既知配列への紐づけ(表示用のラベル)。集計の中身は書き換えない。
+// 手動(manual)・固定(fixed)の紐づけは agg_known_link に「並びの目印(5枚の並びの短い指紋)」で持つ。集計が作り直されて配列候補のidが変わっても、並びが重なれば同じ配列候補に付く。
+// 自動(auto)は、第1弾だけ、index.html 内蔵の既知配列12個と並びを突き合わせる(連続→順番(間が近い)→部分)。手動・固定があれば、自動より優先する
+export const gramHash = g => { let h = 2166136261; for (let i = 0; i < g.length; i++) { h ^= g.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+export const sigOf = a => [...gramsOf(a)].map(gramHash);
+async function hasLinkTable(env) { try { await env.DB.prepare('SELECT 1 FROM agg_known_link LIMIT 1').first(); return true; } catch (e) { return false; } }
+async function loadLinks(env, ed) {
+  try { return ((await env.DB.prepare('SELECT id,array_no,source,sig FROM agg_known_link WHERE edition_id=?').bind(String(ed)).all()).results || []).map(r => ({ id: r.id, no: r.array_no, source: r.source, sig: new Set(JSON.parse(r.sig || '[]')) })); }
+  catch (e) { return []; } // 表が無い(0009未実行)時は、紐づけなし
+}
+export function autoLink(known, a) {
+  const run = a.slots.map(s => { let b = null, c = -1; for (const k in s.k) if (s.k[k] > c) { b = k; c = s.k[k]; } return b; }).filter(x => x !== null);
+  if (run.length < 3) return null;
+  const m = matchKnown(known, run, AGG, { n: 0 });
+  if (m.cont.length === 1) return { no: Number(m.cont[0].no), source: 'auto', kind: 'cont' };
+  if (m.cont.length > 1) return null; // 複数に当たる時は決めない
+  const near = m.ord.filter(x => x.gaps <= AGG.ORD_NEAR).sort((x, y) => x.gaps - y.gaps);
+  if (near.length && (near.length === 1 || near[0].gaps < near[1].gaps)) return { no: Number(near[0].no), source: 'auto', kind: 'ord' };
+  const part = m.part.slice().sort((x, y) => y.m - x.m);
+  if (!near.length && part.length && (part.length === 1 || part[0].m > part[1].m)) return { no: Number(part[0].no), source: 'auto', kind: 'part' };
+  return null;
+}
+async function labelItems(env, ed, rows) {
+  const out = new Map(); if (!rows.length) return out;
+  const links = await loadLinks(env, ed);
+  const known = KNOWN_EDITIONS.has(String(ed)) ? await loadKnown(env) : null;
+  for (const r of rows) {
+    const a = rowToAsm(r); let hit = null;
+    if (links.length) {
+      const g = new Set(sigOf(a)), sc = links.map(l => { let c = 0; g.forEach(x => { if (l.sig.has(x)) c++; }); return { l, c }; }).filter(x => x.c > 0).sort((x, y) => y.c - x.c);
+      if (sc.length && (sc.length === 1 || sc[0].c > sc[1].c || sc[0].l.no === sc[1].l.no)) hit = { no: sc[0].l.no, source: sc[0].l.source };
+    }
+    if (!hit && known) hit = autoLink(known, a);
+    if (hit) out.set(r.id, hit);
+  }
+  return out;
+}
 
 // 便D-1: 既知データ(agg_known_extra)の重ね合わせ。集計の原文(agg_pool_items)は書き換えず、表示のときだけ候補を足す(件数0=報告ではなく元データ由来)
 async function loadExtras(env, ed) {

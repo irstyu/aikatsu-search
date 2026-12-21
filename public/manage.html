@@ -2,7 +2,7 @@
 /* 便C-2: 集計・復元タブ */
 #main .tabs button{padding:10px 2px;font-size:12.5px}
 .ag-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.ag-chip{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#ffe4f0;color:#ee3f8e}.ag-chip.c{background:#e0f7e6;color:#1b7a3a}.ag-chip.b{background:#e4f8ff;color:#075b70}.ag-chip.r{background:#d32f2f;color:#fff}.ag-chip.k{background:#eee;color:#555}
+.ag-chip{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#ffe4f0;color:#ee3f8e}.ag-chip.c{background:#e0f7e6;color:#1b7a3a}.ag-chip.b{background:#e4f8ff;color:#075b70}.ag-chip.r{background:#d32f2f;color:#fff}.ag-chip.l{background:#fff0c9;color:#8a5a00}.ag-chip.l.z{background:#eceff4;color:#5d6578}.ag-sel2{font-size:16px;padding:8px 10px;border:1.5px solid #d9dde8;border-radius:12px;background:#fff;max-width:48%}.ag-chip.k{background:#eee;color:#555}
 .ag-st{border:1.5px solid #f8a5c9;border-radius:14px;padding:10px;margin-top:12px;background:#fff}
 .ag-row{border:1.5px solid #f3c3d9;border-radius:12px;padding:8px 10px;margin-top:8px;cursor:pointer;background:#fffafd}.ag-row.rv{border-color:#d32f2f;background:#fff4f4}
 .ag-warn{border:2px solid #d32f2f;background:#fff4f4;border-radius:14px;padding:10px;margin-top:12px;color:#d32f2f}.ag-warn .note2{color:#573647}
@@ -319,6 +319,9 @@ $('jPrev').onclick=async function(){var rows;try{rows=jRows()}catch(x){msg(x.mes
     $('pn').innerHTML=AggView.detailHtml(it,agCtx());$('ovc').classList.add('show');
     $('agDClose').onclick=function(){$('ovc').classList.remove('show')};
     $('agOnly').onchange=function(){$('agSlots').classList.toggle('only',this.checked)};
+    var lk=async function(v){try{await FX.run(function(){return A('POST','/api/admin/agg/items/'+encodeURIComponent(id)+'/link',{array_no:v})},'更新中…');msg(v===null?'手動の紐づけを外しました':'紐づけを保存しました','ok');await agDetail(id);aggLoad()}catch(x){msg(x.message)}};
+    $('agLinkSet').onclick=function(){var v=$('agLinkSel').value;if(v===''){msg('配列を選んでください');return}lk(+v)};
+    if($('agLinkOff'))$('agLinkOff').onclick=function(){lk(null)};
     $('pn').querySelectorAll('[data-st]').forEach(function(b){b.onclick=async function(){var v=b.getAttribute('data-st');
      try{await FX.run(function(){return A('POST','/api/admin/agg/items/'+encodeURIComponent(id)+'/state',{admin_state:v==='null'?null:v})},'更新中…');msg(v==='confirmed'?'確定にしました':v==='provisional'?'仮確定にしました':v==='ack'?'確認済みにしました':'解除しました','ok');await agDetail(id);aggLoad()}catch(x){msg(x.message)}}});
    }catch(x){msg(x.message)}}
