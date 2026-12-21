@@ -108,15 +108,17 @@
     if (st.building) h += '<span class="ag-chip a">作り直し中</span>';
     else if (st.needs_rebuild) h += '<span class="ag-chip a">作り直し待ち</span>';
     if (st.pending > 0) h += '<span class="ag-chip a">未処理 ' + st.pending + '件</span>';
-    h += '</div>';
+    h += '<button type="button" class="btn" data-fold="1" style="margin-left:auto">格納する</button></div>';
     h += '<div class="note2">処理済み ' + (st.processed || 0) + '件 ・ 未処理 ' + (st.pending || 0) + '件 ・ 最終処理 ' + E(jst(st.last_run_at)) + '(日本時間)</div>';
     if (st.last_error) h += '<div class="msg show err" style="margin:6px 0">直近のエラー: ' + E(st.last_error) + '</div>';
     var s = statsText(st.stats);
     if (s) h += '<div class="note2">' + E(s) + '</div>';
+    h += '<div class="ag-fold">';
     var as = (st.assemblies || []);
     if (as.some(function (it) { return it.cyclic || it.length >= 100; })) h += '<div class="row2 ag-bulk"><button type="button" class="btn" data-selall="1">100枠そろいを全て選ぶ</button><button type="button" class="btn fill" data-bulk="confirmed">選んだものを確定</button><button type="button" class="btn" data-bulk="null">確定を取り消す</button></div>';
     h += as.length ? as.map(function (it) { return itemRow(it, ctx, false); }).join('') : '<div class="note2">まだ組み立てられた配列候補はありません</div>';
     h += knownHtml(st, ctx);
+    h += '</div>';
     h += '<div class="row2"><button type="button" class="btn red" data-rb="' + E(st.edition) + '">この弾の集計を作り直す</button></div></div>';
     return h;
   }

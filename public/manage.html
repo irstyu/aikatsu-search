@@ -326,6 +326,7 @@ $('jPrev').onclick=async function(){var rows;try{rows=jRows()}catch(x){msg(x.mes
      try{await FX.run(function(){return A('POST','/api/admin/agg/items/'+encodeURIComponent(id)+'/state',{admin_state:v==='null'?null:v})},'更新中…');msg(v==='confirmed'?'確定にしました':v==='provisional'?'仮確定にしました':v==='ack'?'確認済みにしました':'解除しました','ok');await agDetail(id);aggLoad()}catch(x){msg(x.message)}}});
    }catch(x){msg(x.message)}}
   $('p5').onclick=async function(e){
+   var fd=e.target.closest('[data-fold]');if(fd&&fd.closest){var fl=fd.closest('.ag-st').querySelector('.ag-fold'),off=fl.style.display!=='none';fl.style.display=off?'none':'';fd.textContent=off?'開く':'格納する';return}
    if(e.target.closest('.ag-sel'))return;
    var sa=e.target.closest('[data-selall]');if(sa){var bx=[].slice.call(sa.closest('.ag-st').querySelectorAll('[data-sel]:not(:disabled)')),on=bx.some(function(x){return!x.checked});bx.forEach(function(x){x.checked=on});return}
    var bk=e.target.closest('[data-bulk]');if(bk){var ids=[].slice.call(bk.closest('.ag-st').querySelectorAll('[data-sel]:checked')).map(function(x){return x.getAttribute('data-sel')}),bv=bk.getAttribute('data-bulk');
