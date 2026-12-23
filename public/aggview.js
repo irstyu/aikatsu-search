@@ -33,11 +33,19 @@
 
   // 状態のチップ(自動確定 / 仮確定 / 復元中 + 確認済み + 要確認)
   var CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
-  // 既知配列への紐づけのラベル(例: 配列5 自動 / 配列③ 固定 / 紐づけなし 手動)。第2弾は配列①〜⑫の表記
+  // 表示番号: パラレル枠位置の若い順に振り直した番号(利用者画面と同じ基準)。
+  // キー=データ側の旧番号、値=表示する新番号。データ側(known_link等)は変えず、表示変換だけ。
+  var DISP = {
+    '1': { 4: 1, 1: 2, 8: 3, 6: 4, 9: 5, 12: 6, 2: 7, 10: 8, 3: 9, 11: 10, 7: 11, 5: 12 },
+    '2': { 7: 1, 6: 2, 9: 3, 2: 4, 11: 5, 4: 6, 5: 7, 12: 8, 3: 9, 8: 10, 10: 11, 1: 12 }
+  };
+  function dispNo(ed, no) { var m = DISP[String(ed)]; return m && m[no] ? m[no] : no; }
+  function arrLabel(ed, no) { var d = dispNo(ed, no); return '配列' + (d >= 1 && d <= 12 ? CIRC.charAt(d - 1) : d); }
+  // 既知配列への紐づけのラベル(例: 配列⑫ 自動 / 配列⑨ 固定 / 紐づけなし 手動)
   function linkText(it) {
     var l = it.link; if (!l) return '';
     var src = l.source === 'auto' ? '自動' : l.source === 'fixed' ? '固定' : '手動';
-    return (l.no === 0 ? '紐づけなし' : '配列' + (String(it.edition) === '2' && l.no >= 1 && l.no <= 12 ? CIRC.charAt(l.no - 1) : l.no)) + ' ' + src;
+    return (l.no === 0 ? '紐づけなし' : arrLabel(it.edition, l.no)) + ' ' + src;
   }
   function chips(it) {
     var h = '';
@@ -82,7 +90,7 @@
 
   // 既知配列への当てはめの証拠と、既知との差分(候補追加の手がかり)
   function knownHtml(st, ctx) {
-    var ks = (st.known || []).slice().sort(function (a, b) { return keyN(a.no) - keyN(b.no); });
+    var ks = (st.known || []).slice().sort(function (a, b) { return dispNo(st.edition, keyN(a.no)) - dispNo(st.edition, keyN(b.no)); });
     if (!ks.length) return '';
     var nDiff = 0;
     var body = ks.map(function (k) {
@@ -95,7 +103,7 @@
         return '<div class="ag-df' + (d.c >= 2 ? ' m' : '') + '">' + d.slot + '枠: ' + E(cardText(ctx, st.edition, d.card)) + ' ×' + d.c + (d.c >= 2 ? ' ★複数の報告' : '') + '</div>';
       }).join('');
       if (ds.length > 10) dl += '<div class="note2">ほか ' + (ds.length - 10) + '件</div>';
-      return '<div class="ag-k"><b>配列' + E(k.no) + '</b> ・ 一致した並び ' + (k.runs || 0) + '件(連続一致 ' + (k.cont || 0) + ' ・ 順番一致 ' + (k.ord || 0) + ' ・ 部分一致 ' + (k.part || 0) + ')' +
+      return '<div class="ag-k"><b>' + E(arrLabel(st.edition, keyN(k.no))) + '</b> ・ 一致した並び ' + (k.runs || 0) + '件(連続一致 ' + (k.cont || 0) + ' ・ 順番一致 ' + (k.ord || 0) + ' ・ 部分一致 ' + (k.part || 0) + ')' +
         (ds.length ? '<div class="note2">登録に無いカードの報告:</div>' + dl : '') + '</div>';
     }).join('');
     return '<details class="ag-det"><summary>登録済みの配列との照らし合わせ(' + ks.length + '配列' + (nDiff ? ' ・ 登録と違うカード ' + nDiff + '件' : '') + ')</summary>' +
@@ -151,7 +159,7 @@
     if (it.admin_state !== 'ack' && !(it.anomaly || []).length) h += '<div class="note2">「確認済みにする」は押せません。この候補には要確認の理由が無いので、確認の必要はありません。</div>';
     h += '<div class="note2">確定にする=管理者が「正しい」と判断して、自動確定と同じ扱いにします(100枠そろったものだけ。取り消せます)。仮確定は、100枠そろう前でも管理者が「この並びで確定」とするものです(閾値なし)。確認済みは、要確認の印を了承して、自動確定を止めないようにするものです(どちらか一方だけ付きます)。</div>';
     h += '<div class="note2">既知配列への紐づけ: <b>' + E(it.link ? linkText(it) : 'なし') + '</b>' + (it.link && it.link.source === 'auto' ? '(並びの一致で自動表示。手動で決めると、自動判定では上書きしません)' : '') + '</div>' +
-      '<div class="row2"><select id="agLinkSel" class="ag-sel2"><option value="">配列を選ぶ</option>' + [1,2,3,4,5,6,7,8,9,10,11,12].map(function (n) { return '<option value="' + n + '"' + (it.link && it.link.no === n ? ' selected' : '') + '>' + (String(it.edition) === '2' ? '配列' + CIRC.charAt(n - 1) : '配列' + n) + '</option>'; }).join('') + '<option value="0">紐づけなし</option></select>' +
+      '<div class="row2"><select id="agLinkSel" class="ag-sel2"><option value="">配列を選ぶ</option>' + [1,2,3,4,5,6,7,8,9,10,11,12].sort(function (a, b) { return dispNo(it.edition, a) - dispNo(it.edition, b); }).map(function (n) { return '<option value="' + n + '"' + (it.link && it.link.no === n ? ' selected' : '') + '>' + arrLabel(it.edition, n) + '</option>'; }).join('') + '<option value="0">紐づけなし</option></select>' +
       '<button type="button" class="btn fill" id="agLinkSet">この配列に紐づける</button>' +
       (it.link && it.link.source !== 'auto' ? '<button type="button" class="btn" id="agLinkOff">手動の紐づけを外す</button>' : '') + '</div>';
     h += '<label class="ag-only"><input type="checkbox" id="agOnly"> 気になる枠だけ(候補が複数・報告が少ない)</label><div class="ag-slots" id="agSlots">';
@@ -168,7 +176,7 @@
     return h + '</div>';
   }
 
-  var API = { linkText: linkText, E: E, jst: jst, anomalyText: anomalyText, chips: chips, itemRow: itemRow, warnHtml: warnHtml, stateCard: stateCard, knownHtml: knownHtml, statsText: statsText, summaryText: summaryText, detailHtml: detailHtml };
+  var API = { dispNo: dispNo, arrLabel: arrLabel, linkText: linkText, E: E, jst: jst, anomalyText: anomalyText, chips: chips, itemRow: itemRow, warnHtml: warnHtml, stateCard: stateCard, knownHtml: knownHtml, statsText: statsText, summaryText: summaryText, detailHtml: detailHtml };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.AggView = API;
 })(typeof window !== 'undefined' ? window : globalThis);

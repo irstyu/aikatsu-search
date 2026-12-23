@@ -93,9 +93,17 @@ import { newAsm, buildKnown } from '../agg.js';
 // ---- 2b. 表示(aggview.js) ----
 {
   const { createRequire } = await import('node:module'); const AV = createRequire(import.meta.url)('../public/aggview.js');
-  T('label: edition 1 auto', AV.chips({ edition: '1', status: 'fragment', link: { no: 5, source: 'auto' } }).includes('配列5 自動'));
-  T('label: edition 2 fixed uses circled number', AV.chips({ edition: '2', status: 'confirmed', link: { no: 3, source: 'fixed' } }).includes('配列③ 固定'));
+  T('label: edition 1 auto renumbered', AV.chips({ edition: '1', status: 'fragment', link: { no: 5, source: 'auto' } }).includes('配列⑫ 自動'));
+  T('label: edition 2 fixed renumbered', AV.chips({ edition: '2', status: 'confirmed', link: { no: 3, source: 'fixed' } }).includes('配列⑨ 固定'));
   T('label: manual "no link"', AV.chips({ edition: '1', status: 'fragment', link: { no: 0, source: 'manual' } }).includes('紐づけなし 手動'));
+  T('dispNo: edition1 map', [4,1,8,6,9,12,2,10,3,11,7,5].map(n=>AV.dispNo('1',n)).join(',')==='1,2,3,4,5,6,7,8,9,10,11,12');
+  T('dispNo: edition2 map', [7,6,9,2,11,4,5,12,3,8,10,1].map(n=>AV.dispNo('2',n)).join(',')==='1,2,3,4,5,6,7,8,9,10,11,12');
+  T('dispNo: unknown edition/no unchanged', AV.dispNo('3',5)===5 && AV.dispNo('1',0)===0);
+  { const dh=AV.detailHtml({edition:'2',length:100,cyclic:true,status:'provisional',admin_state:null,anomaly:[],min_support:2,runs:1,contra:0,link:{no:1,source:'fixed'},slots:[]},{ed:{2:'第2弾'},params:{}});
+    const opts=[...dh.matchAll(/<option value="(\d+)"( selected)?>(配列.)<\/option>/g)].map(m=>[m[1],m[3],!!m[2]]);
+    T('link select: new-number order, internal values, selected kept', opts.map(o=>o[2]?'*'+o[0]+o[1]:o[0]+o[1]).join(' ')==='7配列① 6配列② 9配列③ 2配列④ 11配列⑤ 4配列⑥ 5配列⑦ 12配列⑧ 3配列⑨ 8配列⑩ 10配列⑪ *1配列⑫', opts); }
+  { const kh=AV.knownHtml({edition:'1',known:[{no:'5',runs:1,diffs:{}},{no:'4',runs:1,diffs:{}}]},{});
+    T('knownHtml: renumbered labels sorted by new number', kh.indexOf('配列①')>=0 && kh.indexOf('配列①')<kh.indexOf('配列⑫'), kh); }
   T('label: none -> no chip', !AV.chips({ edition: '1', status: 'fragment', link: null }).includes('ag-chip l'));
 }
 // ---- 3. 0009未実行でも止まらない ----

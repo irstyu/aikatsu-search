@@ -74,7 +74,7 @@ T('state card: confirmed chip + 100枠 + rebuild button', cardL.includes('自動
 T('state card: review row is marked', cardR.includes('ag-row rv') && cardR.includes('要確認') && cardR.includes('復元中'), cardR.slice(0, 400));
 T('state card: stats text', cardL.includes('投稿 ' + (starts.length + 8) + '件'), AggView.statsText(stL.stats));
 const kh = AggView.knownHtml(st1, ctx);
-T('known evidence + diff hint', kh.includes('配列10') && kh.includes('★複数の報告') && kh.includes('E1-' + odd) && kh.includes('自動で書き換わることはありません'), kh.slice(0, 500));
+T('known evidence + diff hint', kh.includes('配列⑧') && kh.includes('★複数の報告') && kh.includes('E1-' + odd) && kh.includes('自動で書き換わることはありません'), kh.slice(0, 500));
 T('summary text', AggView.summaryText(ov.states) === '自動確定 1 ・ 仮確定 0 ・ 復元中の断片 1 ・ 要確認 1', AggView.summaryText(ov.states));
 const dL = (await call('GET', '/api/admin/agg/items/' + aL.id, { owner: O })).j.item, dR = (await call('GET', '/api/admin/agg/items/' + aR.id, { owner: O })).j.item;
 const hL = AggView.detailHtml(dL, ctx), hR = AggView.detailHtml(dR, ctx);

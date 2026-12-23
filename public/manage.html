@@ -216,9 +216,9 @@ textarea.t{width:100%;min-height:150px;font-size:13px;font-family:monospace}
     h+='<div class="sr"><div class="t">並び'+(k+1)+': '+r.cards.length+'枚('+r.cards.map(function(c){return c.n+(c.s?'★':'')}).join(' ')+')';
     if(!r.res)h+='<small>3枚未満のため判定しません</small>';
     else{var R=r.res,L=[];
-     R.cont.slice(0,4).forEach(function(x){L.push('連続一致 No.'+x.no+(x.wrap?'(100枠→1枠をまたぐ)':'')+' / 最後のカード:'+(x.last+1)+'枠目')});
-     R.ord.slice(0,3).forEach(function(x){L.push('順番一致 No.'+x.no+'(間に'+x.gaps+'枠) / 最後のカード:'+(x.last+1)+'枠目')});
-     R.part.slice(0,3).forEach(function(x){L.push('部分一致 No.'+x.no+' '+Math.round(x.m*100/r.cards.length)+'%('+x.m+'/'+r.cards.length+') / 窓の開始:'+(x.start+1)+'枠目 / <span class="miss">合わなかった:'+x.miss.map(function(m){return(m+1)+'枚目('+r.cards[m].n+')'}).join('、')+'</span>')});
+     R.cont.slice(0,4).forEach(function(x){L.push('連続一致 No.'+(window.AggView?AggView.dispNo('1',x.no):x.no)+(x.wrap?'(100枠→1枠をまたぐ)':'')+' / 最後のカード:'+(x.last+1)+'枠目')});
+     R.ord.slice(0,3).forEach(function(x){L.push('順番一致 No.'+(window.AggView?AggView.dispNo('1',x.no):x.no)+'(間に'+x.gaps+'枠) / 最後のカード:'+(x.last+1)+'枠目')});
+     R.part.slice(0,3).forEach(function(x){L.push('部分一致 No.'+(window.AggView?AggView.dispNo('1',x.no):x.no)+' '+Math.round(x.m*100/r.cards.length)+'%('+x.m+'/'+r.cards.length+') / 窓の開始:'+(x.start+1)+'枠目 / <span class="miss">合わなかった:'+x.miss.map(function(m){return(m+1)+'枚目('+r.cards[m].n+')'}).join('、')+'</span>')});
      h+='<small>'+(L.length?L.join('<br>'):'<span class="miss">既知のどの配列にも一致しません(新しい配列・入力の間違い・別の弾の可能性)</span>')+'</small>'}
     h+='</div></div>'});
    h+='</div>'}
