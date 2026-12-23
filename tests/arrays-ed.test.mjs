@@ -22,6 +22,11 @@ T('detail: current position marked', d.includes('現在位置(6枠目)') && d.in
 T('detail: parallel slot lists both candidates, PR★, rarity class PAR', d.includes('rarity-PAR') && d.includes('PR★ 42:ローズボンボントップス') && d.includes('PR★ 43:'), d.slice(0, 100));
 T('detail: normal slot has rarity N class and badge', d.includes('rarity-N') && d.includes('bd">N<'));
 T('detail: image shown when available', d.includes('img42.webp'));
+// 横向きカードは cbox に land が渡る(第2弾は CARD_INFO の第1弾リストに無いため)
+let landSeen=null; const ctx2={...ctx,img:()=> 'img60.webp',cbox:(img,o)=>{landSeen=o.land;return '<i>'+img+'</i>'},info:()=>({name:'ジングルベルのラブリーサンタ帽',rarity:'N',landscape:true})};
+A.detailHtml({no:1,status:'provisional',slots:Array.from({length:100},()=>[[60,0,1]])},-1,ctx2);
+T('detail: landscape flag passed to cbox', landSeen===true, landSeen);
+T('pick: provisional arrays included (仮確定でも一覧に出る)', list.some(f=>f.status==='provisional'));
 T('detail: heading has the array label and status', d.includes('配列① 100枠配列表') && d.includes('仮確定'));
 // index.html の組み込み
 const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');

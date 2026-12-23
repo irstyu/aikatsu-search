@@ -258,6 +258,8 @@ body.hide-sug-img .suggestion{height:auto}
 .dbsheet img[style*="width:56px"]{width:56px!important;height:82px!important;object-fit:contain;background:#f4f5f8}
 /* D3: 弾の選択枠 */
 .edhead{margin:14px 0 10px!important}.edpick{width:190px}
+.edpick .cs-btn,.edpick .cs-btn span,.edpick .cs-item{color:#ee3f8e!important}
+#dbView .dbsel .cs-btn,#dbView .dbsel .cs-btn span,#dbView .dbsel .cs-item{color:#ee3f8e!important}
 /* F2: マス詳細は文字ピンクで統一。タイプ色はバッジと枠だけ */
 .dbsheet .tcol,.dbsheet .tcol b{color:#ee3f8e!important}
 .dbsheet .gridin.ty-cool{border-color:#79cdee!important}.dbsheet .gridin.ty-sexy{border-color:#b794dd!important}.dbsheet .gridin.ty-pop{border-color:#ffb25a!important}

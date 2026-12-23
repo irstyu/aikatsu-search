@@ -39,7 +39,7 @@
       var r = slotRarity(s, ctx), cur = idx === hi;
       var opts = s.length ? s.map(function (o) {
         var i = ctx.info(o[0], o[1]), img = ctx.img(o[0], !!o[1]);
-        return '<div class="slotopt">' + (img ? ctx.cbox(img, { id: o[0], star: !!o[1], name: i.name }, 'slot') : '') + '<div class="optbody"><span class="opt-text">' + (o[1] ? 'PR★ ' : '') + o[0] + ':' + ctx.esc(i.name || '') + '</span>' + (ctx.info(o[0], o[1]).rarity ? ctx.badge(i.rarity) : '') + '</div></div>';
+        return '<div class="slotopt">' + (img ? ctx.cbox(img, { id: o[0], star: !!o[1], name: i.name, land: !!i.landscape }, 'slot') : '') + '<div class="optbody"><span class="opt-text">' + (o[1] ? 'PR★ ' : '') + o[0] + ':' + ctx.esc(i.name || '') + '</span>' + (ctx.info(o[0], o[1]).rarity ? ctx.badge(i.rarity) : '') + '</div></div>';
       }).join('') : '<span class="meta">報告なし</span>';
       return '<div id="slot-' + idx + '" class="slot rarity-' + r + (s.length ? '' : ' emptySlot') + (cur ? ' current-pos' : '') + '">' +
         (cur ? '<div class="current-pos-badge">★ 現在位置(' + (idx + 1) + '枠目)</div>' : '') +
@@ -60,11 +60,12 @@
   function ss(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
   var storage = { getItem: function (k) { return localStorage.getItem(k); }, setItem: function (k, v) { localStorage.setItem(k, v); }, removeItem: function (k) { localStorage.removeItem(k); }, key: function (i) { return localStorage.key(i); }, get length() { return localStorage.length; } };
   function ctx(ed) {
-    return { esc: window.esc, badge: window.badge, img: function (id, star) { return window.getCardImagePath(id, star, ed); }, cbox: window.cbox,
+    return { esc: window.esc, badge: window.badge, img: function (id, star) { return window.getCardImagePath(id, star, ed); },
+      cbox: function (img, o, kind) { var h = window.cbox(img, o, kind); return o && o.land && h.indexOf(' land') < 0 ? h.replace('class="cbox ', 'class="cbox land ') : h; },
       info: function (id, star) {
         var v = window.CardMaster && CardMaster.peek(ed), c = null;
         ((v && v.cards) || []).some(function (x) { if (x.n === id && (x.s ? 1 : 0) === (star ? 1 : 0)) { c = x; return true; } return false; });
-        return { name: c ? c.name || '' : '', rarity: star ? 'PAR' : (c ? c.rarity || '' : '') };
+        return { name: c ? c.name || '' : '', rarity: star ? 'PAR' : (c ? c.rarity || '' : ''), landscape: !!(c && c.landscape) };
       } };
   }
   function load(ed, done) {
@@ -85,6 +86,7 @@
     if (s.state === 'err') return '<div class="empty">読み込めませんでした。通信を確認して、もう一度開いてください。</div>';
     return gridBody(s.list, active, ctx(ed));
   };
+  API.list = function (ed, redraw) { if (!st[ed]) load(ed, redraw); var s = st[ed]; return s.state === 'ok' ? s.list : null; };
   API.find = function (ed, id) { var s = st[ed]; return s && s.list.filter(function (f) { return f.id === id; })[0] || null; };
   API.len = function (ed, id) { var f = API.find(ed, id); return f ? f.slots.length : 0; };
   API.reload = function (ed) { delete st[ed]; };
