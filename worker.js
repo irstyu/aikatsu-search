@@ -218,7 +218,8 @@ async function fragmentRoute(env, url) {
     const rows = (await env.DB.prepare(`SELECT i.* FROM agg_pool_items i ${LIVE_JOIN} WHERE i.edition_id=? AND i.kind='asm' AND i.length>=? ORDER BY i.length DESC,i.id`).bind(ed, ml).all()).results;
     const ex = await loadExtras(env, ed);
     const asms = rows.map(r => rowToAsm(r)), ov = applyExtras(asms.map(a => ({ id: a.id, slots: a.slots })), ex);
-    frs = asms.map(a => { if (ov.has(a.id)) a.slots = ov.get(a.id); return fragmentOut(a, AGG, Infinity); }); // 候補は切り詰めず、全部返す(元データ由来の候補を含む)
+    const lab = await labelItems(env, ed, rows.filter(r => r.length >= 100)); // 便D-3: 100枠そろった配列だけ、既知配列の番号(配列①など)を付ける
+    frs = asms.map(a => { if (ov.has(a.id)) a.slots = ov.get(a.id); const o = fragmentOut(a, AGG, Infinity), l = lab.get(a.id); if (l && l.no >= 1) o.no = l.no; return o; }); // 候補は切り詰めず、全部返す(元データ由来の候補を含む)
   }
   return json({ ok: true, edition: ed, params: { min_len: ml, frag_min: AGG.FRAG_MIN, part_th: AGG.FRAG_PART_TH }, fragments: frs });
 }

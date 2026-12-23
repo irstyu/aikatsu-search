@@ -703,7 +703,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderSavedList();
 });
 
-function goNextCard(){ if(!currentActiveArray)return; var n=Math.min(arrays[currentActiveArray].length-1,currentActiveSlotIndex+1); showArray(currentActiveArray,n); }
+function goNextCard(){ if(!currentActiveArray)return; var n=Math.min(arrLen(currentActiveArray)-1,currentActiveSlotIndex+1); showArray(currentActiveArray,n); }
 function goPrevCard(){ if(!currentActiveArray)return; var n=Math.max(0,currentActiveSlotIndex<0?0:currentActiveSlotIndex-1); showArray(currentActiveArray,n); }
 function toggleFab(show) {
   const fab = document.getElementById('arrayFabContainer');
@@ -711,6 +711,7 @@ function toggleFab(show) {
 }
 
 function viewArrayDetail(no, lastIndex) {
+  arrEd='1'; // 検索結果からの配列表示は、第1弾の組み込み配列
   $('searchView').classList.remove('active');
   $('arraysView').classList.add('active');
   toggleFab(true);
@@ -720,12 +721,13 @@ function viewArrayDetail(no, lastIndex) {
 // 弾ごとの配列データ。第2弾以降は配列が確定したらここに足すと、同じ画面に弾ごとのセクションが増える
 const EDITION_ARRAYS={'1':arrays};
 let arrEd='1';
-function setArrEd(v){arrEd=v;$('arrayDetail').innerHTML='';currentActiveArray=null;currentActiveSlotIndex=-1;$('arrayGrid').innerHTML=arrGridHtml(null);if(window.enhanceSelects)enhanceSelects()}
+function setArrEd(v){arrEd=v;if(v!=='1'&&window.ArrEd)ArrEd.reload(v);$('arrayDetail').innerHTML='';currentActiveArray=null;currentActiveSlotIndex=-1;$('arrayGrid').innerHTML=arrGridHtml(null);if(window.enhanceSelects)enhanceSelects()}
 function arrGridHtml(active){
  const eds=[...($('editionSelect')?$('editionSelect').options:[])].map(o=>({v:o.value,l:o.textContent.replace(/\(.*\)/,'')}));
  if(!eds.length)eds.push({v:'1',l:'第1弾'});
  const sel=`<div class="arrayhead edhead"><div class="hwrap"><div class="edpick"><select id="arrEdSel" onchange="setArrEd(this.value)">${eds.map(e=>`<option value="${e.v}"${e.v===arrEd?' selected':''}>${e.l}</option>`).join('')}</select></div><button type="button" class="helpq" data-t="第1弾" aria-label="配列のしくみの説明">?</button></div></div>`;
  const E=EDITION_ARRAYS[arrEd];
+ if(arrEd!=='1'&&window.ArrEd){const ed=arrEd;return `<div class="edsec">${sel}${ArrEd.body(ed,active,function(){if(arrEd===ed&&$('arrayGrid'))$('arrayGrid').innerHTML=arrGridHtml(currentActiveArray||null),window.enhanceSelects&&enhanceSelects()})}</div>`}
  const body=E?`<div class="arrgrid">${Object.keys(E).map(num=>`<button class="arrbtn${num===active?' active':''}" style="${num===active?'border-color:var(--accent);background:#fff0f6;':''}" onclick="showArray('${num}', -1)"><b>No.${num}</b><small class="arrpar">${(()=>{const p=parInfo(E[num]);return p?'PR★'+esc(p.name)+(p.more?'ほか'+p.more+'種':'')+'・'+p.n+'枠目':'100枠'})()}</small></button>`).join('')}</div>`:'<div class="empty">この弾の配列はまだありません。</div>';
  return `<div class="edsec">${sel}${body}</div>`;
 }
@@ -746,6 +748,7 @@ function backToSearch(){
 }
 
 function showArray(n, highlightIndex = -1){
+ if(arrEd!=='1')return showEdArray(n,highlightIndex);
  const slots=arrays[n];
  currentActiveArray = n;
  currentActiveSlotIndex = highlightIndex;
@@ -789,6 +792,16 @@ function showArray(n, highlightIndex = -1){
  }
 }
 
+// 第2弾以降の配列詳細(確定・仮確定した配列。データは /api/fragments から)
+function showEdArray(n, highlightIndex = -1){
+ currentActiveArray = n; currentActiveSlotIndex = highlightIndex;
+ $('arrayGrid').innerHTML=arrGridHtml(n);if(window.enhanceSelects)enhanceSelects();
+ $('arrayDetail').innerHTML=ArrEd.html(arrEd,n,highlightIndex);
+ if (highlightIndex >= 0) { setTimeout(() => { const el = document.getElementById(`slot-${highlightIndex}`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100); }
+ else $('arrayDetail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function arrLen(n){return arrEd==='1'?arrays[n].length:ArrEd.len(arrEd,n)}
+
 render();
 
 </script>
@@ -807,6 +820,7 @@ var b=window.backToSearch;window.backToSearch=function(){var r=b.apply(this,argu
 <script src="ui2.js"></script>
 <script src="session.js"></script>
 <script src="fragview.js"></script>
+<script src="arrays-ed.js"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>

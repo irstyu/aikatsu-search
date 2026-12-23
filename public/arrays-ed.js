@@ -1,0 +1,93 @@
+// 便D-3: 配列詳細・配列一覧に、第2弾以降の「確定・仮確定した配列」を出す。
+// 第1弾は index.html 内蔵の arrays(確定済みの元データ)をそのまま使い、この仕組みは通らない。
+// 第2弾以降は /api/fragments(アクセスコードが必要)の確定・仮確定の100枠を、同じ見た目の一覧・詳細にする。
+(function (root) {
+  'use strict';
+  var CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+  var ST = { provisional: '仮確定', confirmed: '確定' };
+  function label(no) { return no >= 1 && no <= 12 ? '配列' + CIRC.charAt(no - 1) : '配列(番号未設定)'; }
+
+  // 一覧に出す配列: 確定・仮確定で100枠そろっているもの。番号のあるものを番号順、番号の無いものはあとに
+  function pick(frs) {
+    var a = (frs || []).filter(function (f) { return (f.status === 'confirmed' || f.status === 'provisional') && f.len >= 100; });
+    a.sort(function (x, y) { return (x.no || 999) - (y.no || 999) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0); });
+    return a;
+  }
+  function parSlot(f) { for (var i = 0; i < f.slots.length; i++) if (f.slots[i].some(function (o) { return o[1]; })) return i; return -1; }
+
+  // ctx = { esc, badge(r), img(id, star), cbox(img, o, kind), info(id, star) -> {name, rarity} }
+  function gridBody(list, active, ctx) {
+    if (!list.length) return '<div class="empty">この弾の配列はまだありません。確定・仮確定した配列がここに出ます。</div>';
+    return '<div class="arrgrid">' + list.map(function (f) {
+      var p = parSlot(f), sub = '100枠';
+      if (p >= 0) {
+        var os = f.slots[p].filter(function (o) { return o[1]; }), nm = ctx.info(os[0][0], 1).name || (os[0][0] + '');
+        sub = 'PR★' + ctx.esc(nm) + (os.length > 1 ? 'ほか' + (os.length - 1) + '種' : '') + '・' + (p + 1) + '枠目';
+      }
+      var on = f.id === active;
+      return '<button class="arrbtn' + (on ? ' active' : '') + '" style="' + (on ? 'border-color:var(--accent);background:#fff0f6;' : '') + '" onclick="showArray(\'' + f.id + '\', -1)"><b>' + label(f.no) + '</b><small class="arrpar">' + sub + '・' + ST[f.status] + '</small></button>';
+    }).join('') + '</div>';
+  }
+
+  function slotRarity(slot, ctx) { // 枠のレアリティ。★があればPAR、なければ候補のうち最初に分かったもの
+    if (slot.some(function (o) { return o[1]; })) return 'PAR';
+    for (var i = 0; i < slot.length; i++) { var r = ctx.info(slot[i][0], 0).rarity; if (r) return r; }
+    return '';
+  }
+  function detailHtml(f, hi, ctx) {
+    var slots = f.slots.map(function (s, idx) {
+      var r = slotRarity(s, ctx), cur = idx === hi;
+      var opts = s.length ? s.map(function (o) {
+        var i = ctx.info(o[0], o[1]), img = ctx.img(o[0], !!o[1]);
+        return '<div class="slotopt">' + (img ? ctx.cbox(img, { id: o[0], star: !!o[1], name: i.name }, 'slot') : '') + '<div class="optbody"><span class="opt-text">' + (o[1] ? 'PR★ ' : '') + o[0] + ':' + ctx.esc(i.name || '') + '</span>' + (ctx.info(o[0], o[1]).rarity ? ctx.badge(i.rarity) : '') + '</div></div>';
+      }).join('') : '<span class="meta">報告なし</span>';
+      return '<div id="slot-' + idx + '" class="slot rarity-' + r + (s.length ? '' : ' emptySlot') + (cur ? ' current-pos' : '') + '">' +
+        (cur ? '<div class="current-pos-badge">★ 現在位置(' + (idx + 1) + '枠目)</div>' : '') +
+        '<div class="slotin"><span class="slotnum">' + (idx + 1) + '</span><div class="slotopts">' + opts + '</div>' + (s.length ? '' : ctx.badge(r)) + '</div></div>';
+    }).join('');
+    return '<div class="arrayhead" style="margin-top:20px;"><h2>' + label(f.no) + ' 100枠配列表</h2>' +
+      (hi >= 0 ? '<span class="badge" style="background:#e85b91;color:#fff;">現在位置:' + (hi + 1) + '枠目</span>' : '') +
+      '<span class="badge">' + ST[f.status] + '</span></div><div class="slotlist">' + slots + '</div>';
+  }
+
+  var API = { label: label, pick: pick, gridBody: gridBody, detailHtml: detailHtml, parSlot: parSlot };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+
+  // ---- 画面とのつなぎ(ブラウザだけ) ----
+  if (typeof window === 'undefined' || !window.document) { root.ArrEd = API; return; }
+  var st = {}; // ed -> {state: 'loading'|'ok'|'auth'|'err', list}
+  function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function ss(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  var storage = { getItem: function (k) { return localStorage.getItem(k); }, setItem: function (k, v) { localStorage.setItem(k, v); }, removeItem: function (k) { localStorage.removeItem(k); }, key: function (i) { return localStorage.key(i); }, get length() { return localStorage.length; } };
+  function ctx(ed) {
+    return { esc: window.esc, badge: window.badge, img: function (id, star) { return window.getCardImagePath(id, star, ed); }, cbox: window.cbox,
+      info: function (id, star) {
+        var v = window.CardMaster && CardMaster.peek(ed), c = null;
+        ((v && v.cards) || []).some(function (x) { if (x.n === id && (x.s ? 1 : 0) === (star ? 1 : 0)) { c = x; return true; } return false; });
+        return { name: c ? c.name || '' : '', rarity: star ? 'PAR' : (c ? c.rarity || '' : '') };
+      } };
+  }
+  function load(ed, done) {
+    var F = window.Fragments; st[ed] = { state: 'loading', list: [] };
+    if (window.CardMaster) CardMaster.load(ed).then(function () { done && done(); });
+    F.load(ed, { fetch: window.fetch.bind(window), storage: storage, code: ls('aikatsu_code_v2'), ownerKey: ls('aikatsu_owner_key_v1') || ss('aikatsu_owner_key_v1'),
+      signal: function () { return window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined; } }).then(function (d) {
+      var list = pick(d.fragments);
+      st[ed] = { state: list.length || d.from !== 'none' ? 'ok' : (d.reason === 'nocred' || d.reason === 'auth' ? 'auth' : 'err'), list: list };
+      done && done();
+    });
+  }
+  API.body = function (ed, active, redraw) { // 一覧の本体(読み込み前は案内を出し、読み込めたら描き直す)
+    if (!st[ed]) load(ed, redraw);
+    var s = st[ed];
+    if (s.state === 'loading') return '<div class="empty">読み込み中…</div>';
+    if (s.state === 'auth') return '<div class="empty">この弾の配列は、アクセスコードを入れると見られます。</div>';
+    if (s.state === 'err') return '<div class="empty">読み込めませんでした。通信を確認して、もう一度開いてください。</div>';
+    return gridBody(s.list, active, ctx(ed));
+  };
+  API.find = function (ed, id) { var s = st[ed]; return s && s.list.filter(function (f) { return f.id === id; })[0] || null; };
+  API.len = function (ed, id) { var f = API.find(ed, id); return f ? f.slots.length : 0; };
+  API.reload = function (ed) { delete st[ed]; };
+  API.html = function (ed, id, hi) { var f = API.find(ed, id); return f ? detailHtml(f, hi, ctx(ed)) : ''; };
+  root.ArrEd = API;
+})(typeof window !== 'undefined' ? window : globalThis);

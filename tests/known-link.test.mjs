@@ -63,6 +63,9 @@ import { newAsm, buildKnown } from '../agg.js';
   asm = await list(); const lx = asm.find(a => a.id === ids.X).link, ly = asm.find(a => a.id === ids.Y).link;
   T('fixed link shows on X only', lx && lx.no === 3 && lx.source === 'fixed' && ly === null, { lx, ly });
   r = await call('GET', '/api/admin/agg/items/' + ids.X, { owner: O }); T('detail has the link', r.j.item.link && r.j.item.link.no === 3, r.j.item.link);
+  r = await call('GET', '/api/fragments?edition=2&min_len=1', { code: c1 }); // 便D-3: 100枠そろった配列には、既知配列の番号(no)が付く(利用者向けAPI)
+  { const fx = r.j.fragments.find(f => f.slots[0].some(o => o[0] === 101)), fy = r.j.fragments.find(f => f.slots[0].some(o => o[0] === 301));
+    T('fragments API: linked array has no=3, unlinked has none', fx && fx.no === 3 && fy && fy.no === undefined, [fx && fx.no, fy && fy.no]); }
   // 手動で入れ替え
   r = await call('POST', '/api/admin/agg/items/' + ids.X + '/link', { owner: O, body: { array_no: 5 } });
   T('manual link replaces fixed', r.s === 200 && r.j.item.link.no === 5 && r.j.item.link.source === 'manual', r.j);
@@ -85,7 +88,7 @@ import { newAsm, buildKnown } from '../agg.js';
   r = await call('POST', '/api/admin/agg/items/' + nx + '/link', { owner: 'wrong', body: { array_no: 1 } }); T('wrong owner key -> 401', r.s === 401, r.s);
   r = await call('POST', '/api/admin/agg/items/zzz/link', { owner: O, body: { array_no: 1 } }); T('unknown item 404', r.s === 404, r.s);
   // 利用者向けAPIには出ない
-  r = await call('GET', '/api/fragments?edition=2', { code: c1 }); T('link not exposed to users', !JSON.stringify(r.j).includes('"link"'));
+  r = await call('GET', '/api/fragments?edition=2', { code: c1 }); T('link detail (source etc.) not exposed to users', !JSON.stringify(r.j).includes('"link"') && !JSON.stringify(r.j).includes('source'));
 }
 // ---- 2b. 表示(aggview.js) ----
 {
