@@ -15,10 +15,18 @@
   }
   function parSlot(f) { for (var i = 0; i < f.slots.length; i++) if (f.slots[i].some(function (o) { return o[1]; })) return i; return -1; }
 
+  // パラレル順: PAR枠位置の昇順、PAR枠が無い配列は末尾、同位置は配列番号順。元の並びは変えない
+  function sortPar(list) {
+    return list.slice().sort(function (x, y) {
+      var px = parSlot(x), py = parSlot(y);
+      return (px < 0 ? Infinity : px) - (py < 0 ? Infinity : py) || (x.no || 999) - (y.no || 999) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0);
+    });
+  }
+
   // ctx = { esc, badge(r), img(id, star), cbox(img, o, kind), info(id, star) -> {name, rarity} }
-  function gridBody(list, active, ctx) {
+  function gridBody(list, active, ctx, sortParOn) {
     if (!list.length) return '<div class="empty">この弾の配列はまだありません。確定・仮確定した配列がここに出ます。</div>';
-    return '<div class="arrgrid">' + list.map(function (f) {
+    return '<div class="arrgrid">' + (sortParOn ? sortPar(list) : list).map(function (f) {
       var p = parSlot(f), sub = '100枠';
       if (p >= 0) {
         var os = f.slots[p].filter(function (o) { return o[1]; }), nm = ctx.info(os[0][0], 1).name || (os[0][0] + '');
@@ -50,7 +58,7 @@
       '<span class="badge">' + ST[f.status] + '</span></div><div class="slotlist">' + slots + '</div>';
   }
 
-  var API = { label: label, pick: pick, gridBody: gridBody, detailHtml: detailHtml, parSlot: parSlot };
+  var API = { label: label, pick: pick, gridBody: gridBody, detailHtml: detailHtml, parSlot: parSlot, sortPar: sortPar };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 
   // ---- 画面とのつなぎ(ブラウザだけ) ----
@@ -81,13 +89,13 @@
       done && done();
     });
   }
-  API.body = function (ed, active, redraw) { // 一覧の本体(読み込み前は案内を出し、読み込めたら描き直す)
+  API.body = function (ed, active, redraw, sortParOn) { // 一覧の本体(読み込み前は案内を出し、読み込めたら描き直す)
     if (!st[ed]) load(ed, redraw);
     var s = st[ed];
     if (s.state === 'loading') return '<div class="empty">読み込み中…</div>';
     if (s.state === 'auth') return '<div class="empty">この弾の配列は、アクセスコードを入れると見られます。</div>';
     if (s.state === 'err') return '<div class="empty">読み込めませんでした。通信を確認して、もう一度開いてください。</div>';
-    return gridBody(s.list, active, ctx(ed));
+    return gridBody(s.list, active, ctx(ed), sortParOn);
   };
   API.list = function (ed, redraw) { if (!st[ed]) load(ed, redraw); var s = st[ed]; return s.state === 'ok' ? s.list : null; };
   API.find = function (ed, id) { var s = st[ed]; return s && s.list.filter(function (f) { return f.id === id; })[0] || null; };

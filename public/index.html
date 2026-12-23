@@ -721,14 +721,17 @@ function viewArrayDetail(no, lastIndex) {
 // 弾ごとの配列データ。第2弾以降は配列が確定したらここに足すと、同じ画面に弾ごとのセクションが増える
 const EDITION_ARRAYS={'1':arrays};
 let arrEd='1';
+let arrSortPar=false; // 配列選択ボタンの並び。false=配列番号順(既定) / true=パラレルが出る枠位置の昇順
+function toggleArrSort(){arrSortPar=!arrSortPar;$('arrayGrid').innerHTML=arrGridHtml(currentActiveArray||null);if(window.enhanceSelects)enhanceSelects()}
 function setArrEd(v){arrEd=v;if(v!=='1'&&window.ArrEd)ArrEd.reload(v);$('arrayDetail').innerHTML='';currentActiveArray=null;currentActiveSlotIndex=-1;$('arrayGrid').innerHTML=arrGridHtml(null);if(window.enhanceSelects)enhanceSelects()}
 function arrGridHtml(active){
  const eds=[...($('editionSelect')?$('editionSelect').options:[])].map(o=>({v:o.value,l:o.textContent.replace(/\(.*\)/,'')}));
  if(!eds.length)eds.push({v:'1',l:'第1弾'});
- const sel=`<div class="arrayhead edhead"><div class="hwrap"><div class="edpick"><select id="arrEdSel" onchange="setArrEd(this.value)">${eds.map(e=>`<option value="${e.v}"${e.v===arrEd?' selected':''}>${e.l}</option>`).join('')}</select></div><button type="button" class="helpq" data-t="第1弾" aria-label="配列のしくみの説明">?</button></div></div>`;
+ const sel=`<div class="arrayhead edhead"><div class="hwrap"><div class="edpick"><select id="arrEdSel" onchange="setArrEd(this.value)">${eds.map(e=>`<option value="${e.v}"${e.v===arrEd?' selected':''}>${e.l}</option>`).join('')}</select></div><button type="button" class="helpq" data-t="第1弾" aria-label="配列のしくみの説明">?</button><button type="button" class="arrsortbtn${arrSortPar?' on':''}" aria-pressed="${arrSortPar}" onclick="toggleArrSort()">${arrSortPar?'番号順':'パラレル順'}</button></div></div>`;
  const E=EDITION_ARRAYS[arrEd];
- if(arrEd!=='1'&&window.ArrEd){const ed=arrEd;return `<div class="edsec">${sel}${ArrEd.body(ed,active,function(){if(arrEd===ed&&$('arrayGrid'))$('arrayGrid').innerHTML=arrGridHtml(currentActiveArray||null),window.enhanceSelects&&enhanceSelects()})}</div>`}
- const body=E?`<div class="arrgrid">${Object.keys(E).map(num=>`<button class="arrbtn${num===active?' active':''}" style="${num===active?'border-color:var(--accent);background:#fff0f6;':''}" onclick="showArray('${num}', -1)"><b>配列${'①②③④⑤⑥⑦⑧⑨⑩⑪⑫'.charAt(num-1)}</b><small class="arrpar">${(()=>{const p=parInfo(E[num]);return p?'PR★'+esc(p.name)+(p.more?'ほか'+p.more+'種':'')+'・'+p.n+'枠目':'100枠'})()}</small></button>`).join('')}</div>`:'<div class="empty">この弾の配列はまだありません。</div>';
+ if(arrEd!=='1'&&window.ArrEd){const ed=arrEd;return `<div class="edsec">${sel}${ArrEd.body(ed,active,function(){if(arrEd===ed&&$('arrayGrid'))$('arrayGrid').innerHTML=arrGridHtml(currentActiveArray||null),window.enhanceSelects&&enhanceSelects()},arrSortPar)}</div>`}
+ const nums=E?Object.keys(E).sort((a,b)=>{if(!arrSortPar)return a-b;const pa=parInfo(E[a]),pb=parInfo(E[b]);return (pa?pa.n:Infinity)-(pb?pb.n:Infinity)||a-b}):[];
+ const body=E?`<div class="arrgrid">${nums.map(num=>`<button class="arrbtn${num===active?' active':''}" style="${num===active?'border-color:var(--accent);background:#fff0f6;':''}" onclick="showArray('${num}', -1)"><b>配列${'①②③④⑤⑥⑦⑧⑨⑩⑪⑫'.charAt(num-1)}</b><small class="arrpar">${(()=>{const p=parInfo(E[num]);return p?'PR★'+esc(p.name)+(p.more?'ほか'+p.more+'種':'')+'・'+p.n+'枠目':'100枠'})()}</small></button>`).join('')}</div>`:'<div class="empty">この弾の配列はまだありません。</div>';
  return `<div class="edsec">${sel}${body}</div>`;
 }
 function showAllArrays(){

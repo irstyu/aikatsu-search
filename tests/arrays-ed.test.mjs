@@ -46,4 +46,12 @@ T('index.html inline scripts parse', ok && scripts.length >= 2);
 T('index.html loads arrays-ed.js after fragments.js', html.indexOf('arrays-ed.js') > html.indexOf('fragments.js'));
 T('index.html: showArray branches to edition >1, next/prev use arrLen, search results force edition 1', html.includes("if(arrEd!=='1')return showEdArray") && html.includes('arrLen(currentActiveArray)') && html.includes("arrEd='1'; // 検索結果"));
 T('index.html: edition 1 path unchanged (arrays built-in still used)', html.includes('const slots=arrays[n];') && html.includes("const EDITION_ARRAYS={'1':arrays}"));
+// パラレル順並び替え: PAR枠位置の昇順、PAR無しは末尾、元の並びは不変、既定は番号順
+const slist=[mk('s1','provisional',1,95),mk('s2','provisional',2,12),mk('s3','provisional',3,-1),mk('s4','provisional',4,12)];
+T('sortPar: ascending by parallel slot, no-parallel last, tie by number', A.sortPar(slist).map(f=>f.id).join()==='s2,s4,s1,s3', A.sortPar(slist).map(f=>f.id));
+T('sortPar: original list order unchanged', slist.map(f=>f.id).join()==='s1,s2,s3,s4');
+const gs=A.gridBody(slist,'s1',ctx,true), gd=A.gridBody(slist,'s1',ctx);
+T('grid sortPar: buttons in parallel order, active kept', gs.indexOf('配列②')<gs.indexOf('配列④')&&gs.indexOf('配列④')<gs.indexOf('配列①')&&gs.indexOf('配列①')<gs.indexOf('配列③')&&/arrbtn active[^>]*>.*?配列①/.test(gs.replace(/\n/g,'')));
+T('grid default: buttons in number order', gd.indexOf('配列①')<gd.indexOf('配列②')&&gd.indexOf('配列②')<gd.indexOf('配列③'));
+T('index.html: sort toggle button, default number order, edition>1 gets flag', html.includes('toggleArrSort()')&&html.includes('let arrSortPar=false')&&html.includes('arrSortPar)')&&html.includes("'パラレル順'")&&html.includes("'番号順'"));
 console.log(fails ? 'FAILED ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
