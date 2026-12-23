@@ -11,6 +11,10 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){note('
 function k(e,a,s){return e+'-'+a+'-'+s}
 function base(a,s){var b=(ed==='1'&&typeof arrays!=='undefined'&&arrays[a])?arrays[a][s-1]:null;return b}
 function srvByNo(a){if(ed==='1'||!window.ArrEd||!ArrEd.list)return null;var list=ArrEd.list(ed,function(){var v=$('dbView');if(v&&v.classList.contains('active'))draw()});if(!list)return null;for(var i=0;i<list.length;i++)if(list[i].no===+a)return list[i];return null}
+var disp1Cache=null;
+function dispArr(a){ // 表示番号: パラレル枠位置の若い順。内部の配列番号(arr・保存キー)は変えない
+ if(ed==='1'){if(!disp1Cache){disp1Cache={};if(typeof arrays!=='undefined')Object.keys(arrays).sort(function(x,y){function pn(n){var sl=arrays[n];for(var i=0;i<sl.length;i++)if(sl[i].rarity==='PAR')return i;return 999}return pn(x)-pn(y)||x-y}).forEach(function(no,i){disp1Cache[no]=i+1})}return disp1Cache[a]||a}
+ var m=window.ArrEd&&ArrEd.dispMapFor?ArrEd.dispMapFor(ed):null;return m&&m[a]?m[a]:a}
 function srvInfo(id,star){var v=window.CardMaster&&CardMaster.peek(ed),cards=(v&&v.cards)||[],c=null,alt=null;cards.some(function(x){if(x.n===id&&(x.s?1:0)===(star?1:0)){c=x;return true}return false});cards.some(function(x){if(x.n===id&&(x.s?1:0)!==(star?1:0)){alt=x;return true}return false});return{name:c?c.name||'':'',rarity:star?'PAR':(c?c.rarity||'':''),type:c?c.type||'':'',landscape:!!((c&&c.landscape)||(alt&&alt.landscape))}}
 function eff(a,s){if(ed!=='1'){var f=srvByNo(a);if(f&&f.slots[s-1]&&f.slots[s-1].length){var slot=f.slots[s-1],rar=slot.some(function(o){return o[1]})?'PAR':'';if(!rar)for(var i=0;i<slot.length;i++){rar=srvInfo(slot[i][0],0).rarity;if(rar)break}
  return{ids:slot.map(function(o){return o[0]}),name:slot.map(function(o){return(o[1]?'★':'')+o[0]+':'+srvInfo(o[0],o[1]).name}).join(' / '),rarity:rar,cert:'confirmed',src:'server',opts:slot.map(function(o){var i=srvInfo(o[0],o[1]);return{id:o[0],star:!!o[1],name:i.name,type:i.type,landscape:i.landscape}})}}
@@ -38,19 +42,19 @@ function cardType(id,star){if(ed!=='1')return srvInfo(id,star).type||'';if(typeo
 function nArr(){return db.editions[ed].arrays}
 function draw(){
  $('dbEd').innerHTML=Object.keys(db.editions).map(function(e){return'<option value="'+e+'"'+(edConf(e)?' data-pink="1"':'')+(e===ed?' selected':'')+'>'+esc(db.editions[e].label)+'</option>'}).join('');
- var o='';for(var a=1;a<=nArr();a++)o+='<option value="'+a+'"'+(arrConf(a)?' data-pink="1"':'')+(String(a)===arr?' selected':'')+'>配列 No.'+a+'</option>';$('dbArr').innerHTML=o;applyOwner();
+ var o='',ord=[];for(var a=1;a<=nArr();a++)ord.push(a);ord.sort(function(x,y){return dispArr(x)-dispArr(y)||x-y});ord.forEach(function(a){o+='<option value="'+a+'"'+(arrConf(a)?' data-pink="1"':'')+(String(a)===arr?' selected':'')+'>配列 No.'+dispArr(a)+'</option>'});$('dbArr').innerHTML=o;applyOwner();
  var c={confirmed:0,estimated:0,unknown:0,none:0},g='';
  for(var s=1;s<=100;s++){var e=eff(arr,s),st=e.src==='none'?'none':e.cert;c[st]++;
   g+='<button class="dbc r-'+e.rarity+' st-'+st+'" data-s="'+s+'"><b>'+s+'</b><span class="rr">'+(e.rarity==='PAR'?'PR★':(e.rarity||''))+'</span>'+(e.ids&&e.ids.length?'<small>'+e.ids[0]+(e.ids.length>1?'+':'')+'</small>':'')+'</button>'}
  $('dbGrid').innerHTML=g;if(window.__dbk!==ed+'-'+arr){window.__dbk=ed+'-'+arr;var _g=$('dbGrid');_g.classList.remove('swap');void _g.offsetWidth;_g.classList.add('swap')}
- $('dbProg').innerHTML='<b style="color:'+(c.confirmed===100?'#e85b91':'inherit')+'">配列 No.'+arr+'</b>';
+ $('dbProg').innerHTML='<b style="color:'+(c.confirmed===100?'#e85b91':'inherit')+'">配列 No.'+dispArr(arr)+'</b>';
  $('dbBk').textContent='v'+VER+' '+(db.lastBackup?'最後の書き出し:'+db.lastBackup:'まだ書き出していません。こまめに書き出して保管してください。');drawObs()}
 $('dbEd').onchange=function(){ed=this.value;arr='1';draw()};$('dbArr').onchange=function(){arr=this.value;draw()};
 $('dbGrid').onclick=function(ev){var b=ev.target.closest('.dbc');if(b)sheet(+b.dataset.s)};
 function sheet(s){var e=eff(arr,s),r=e.rec||{},old=$('dbSheet');if(old)old.remove();
- if(db.editions[ed].locked||ed!=='1'){var ops=ed==='1'?(base(arr,s)||{options:[]}).options:(e.opts||[]),h=ops.map(function(o){var im=dbImg(o.id,o.star);return'<div style="display:flex;gap:12px;margin:10px 0;align-items:center">'+(im?(typeof cbox==='function'?cbox(im,{id:o.id,star:o.star,name:o.name,land:!!o.landscape},'slot').replace('<span ','<span style="width:92px" '):'<img src="'+im+'" style="width:92px;border-radius:8px">'):'')+'<div class="tcol ty-'+cardType(o.id,o.star)+'"><b>No.'+o.id+'</b>'+(o.star?' PR★(パラレル)':'')+'<br>'+esc(o.name)+'</div></div>'}).join('')||(ed==='1'?'カード名未記載':'報告なし');var q=document.createElement('div');q.id='dbSheet';q.className='dbsheet';q.innerHTML='<div class="gridframe"><div class="gridin'+(function(){var ks=[];ops.forEach(function(o){var k=cardType(o.id,o.star);if(k&&ks.indexOf(k)<0)ks.push(k)});return ks.length===1?' ty-'+ks[0]:''})()+'"><b>配列 No.'+arr+' '+s+'枠目</b><br>'+h+'<div>レアリティ:'+(RN[e.rarity]||'不明')+(function(){var ks=[];ops.forEach(function(o){var k=cardType(o.id,o.star);if(k&&ks.indexOf(k)<0)ks.push(k)});return ks.length&&typeof CARD_INFO!=='undefined'&&CARD_INFO.typeLabel?'<br>タイプ:'+ks.map(function(k){return'<span class="tyc ty-'+k+'">'+CARD_INFO.typeLabel[k]+'</span>'}).join(' '):''})()+'</div><small>'+(ed==='1'?'第1弾はPDF資料で確定済みのため、編集できません。':(ops.length?'確定・仮確定した配列のため、編集できません。':'この配列はまだ確定・仮確定していません。'))+'</small></div></div><div class="row"><button class="g" id="x9">閉じる</button></div>';document.body.appendChild(q);$('x9').onclick=function(){q.remove()};return}
+ if(db.editions[ed].locked||ed!=='1'){var ops=ed==='1'?(base(arr,s)||{options:[]}).options:(e.opts||[]),h=ops.map(function(o){var im=dbImg(o.id,o.star);return'<div style="display:flex;gap:12px;margin:10px 0;align-items:center">'+(im?(typeof cbox==='function'?cbox(im,{id:o.id,star:o.star,name:o.name,land:!!o.landscape},'slot').replace('<span ','<span style="width:92px" '):'<img src="'+im+'" style="width:92px;border-radius:8px">'):'')+'<div class="tcol ty-'+cardType(o.id,o.star)+'"><b>No.'+o.id+'</b>'+(o.star?' PR★(パラレル)':'')+'<br>'+esc(o.name)+'</div></div>'}).join('')||(ed==='1'?'カード名未記載':'報告なし');var q=document.createElement('div');q.id='dbSheet';q.className='dbsheet';q.innerHTML='<div class="gridframe"><div class="gridin'+(function(){var ks=[];ops.forEach(function(o){var k=cardType(o.id,o.star);if(k&&ks.indexOf(k)<0)ks.push(k)});return ks.length===1?' ty-'+ks[0]:''})()+'"><b>配列 No.'+dispArr(arr)+' '+s+'枠目</b><br>'+h+'<div>レアリティ:'+(RN[e.rarity]||'不明')+(function(){var ks=[];ops.forEach(function(o){var k=cardType(o.id,o.star);if(k&&ks.indexOf(k)<0)ks.push(k)});return ks.length&&typeof CARD_INFO!=='undefined'&&CARD_INFO.typeLabel?'<br>タイプ:'+ks.map(function(k){return'<span class="tyc ty-'+k+'">'+CARD_INFO.typeLabel[k]+'</span>'}).join(' '):''})()+'</div><small>'+(ed==='1'?'第1弾はPDF資料で確定済みのため、編集できません。':(ops.length?'確定・仮確定した配列のため、編集できません。':'この配列はまだ確定・仮確定していません。'))+'</small></div></div><div class="row"><button class="g" id="x9">閉じる</button></div>';document.body.appendChild(q);$('x9').onclick=function(){q.remove()};return}
  var d=document.createElement('div');d.id='dbSheet';d.className='dbsheet';
- d.innerHTML='<b>配列 No.'+arr+' '+s+'枠目</b>'+(e.src==='base'?'<br><small>初期資料:'+esc(e.name||'カード名未記載')+'('+e.rarity+')。保存すると自分の記録として別に残り、初期資料は変わりません。</small>':'')+
+ d.innerHTML='<b>配列 No.'+dispArr(arr)+' '+s+'枠目</b>'+(e.src==='base'?'<br><small>初期資料:'+esc(e.name||'カード名未記載')+'('+e.rarity+')。保存すると自分の記録として別に残り、初期資料は変わりません。</small>':'')+
  '<label>カード番号(カードデータが無くても入力できます)</label><input id="f0" inputmode="numeric" placeholder="例:24" value="'+(r.num||'')+'"><div id="f0r"></div><label>カード名(不明なら空欄)</label><input id="f1" value="'+esc(r.name||'')+'"><label>レアリティ</label><div class="rarow"><select id="f2">'+RAR.map(function(x){return'<option value="'+x+'"'+(x===(r.rarity||(e.src==='base'?e.rarity:''))?' selected':'')+'>'+(RN[x]||'不明')+'</option>'}).join('')+'</select></div>'+
  '<label>確かさ</label><select id="f3">'+Object.keys(CERT).map(function(x){return'<option value="'+x+'"'+(x===(r.cert||(e.src==='base'?'confirmed':'unknown'))?' selected':'')+'>'+CERT[x]+'</option>'}).join('')+'</select>'+
  '<label>見つけたシリンダー</label><select id="f4">'+Object.keys(SIDE).map(function(x){return'<option value="'+x+'">'+SIDE[x]+'</option>'}).join('')+'</select>'+
@@ -110,11 +114,11 @@ $('dbDelEd').onclick=function(){if(!isOwner())return;var e=db.editions[ed];
 $('dbDelArr').onclick=function(){if(!isOwner())return;var e=db.editions[ed],n=nArr();
  if(e.locked){note('確定済みの弾の配列は削除できません。');return}
  if(n<2){note('最後の1つの配列は削除できません。');return}
- var c=cnt(ed+'-'+n+'-');if(c){if(!ask('配列 No.'+n+' には記録があります(枠 '+c+'件)。削除すると元に戻せません。削除しますか?'))return}
- else if(!ask('配列 No.'+n+' を削除しますか?'))return;
+ var c=cnt(ed+'-'+n+'-');if(c){if(!ask('配列 No.'+dispArr(n)+' には記録があります(枠 '+c+'件)。削除すると元に戻せません。削除しますか?'))return}
+ else if(!ask('配列 No.'+dispArr(n)+' を削除しますか?'))return;
  Object.keys(db.slots).forEach(function(x){if(x.indexOf(ed+'-'+n+'-')===0)delete db.slots[x]});e.arrays=n-1;if(+arr>e.arrays)arr=String(e.arrays);save();draw()};
-function apills(){var h='';for(var a=1;a<=nArr();a++){var cf=true;for(var s=1;s<=100;s++){var x=eff(a,s);if(!(x.cert==='confirmed'&&(x.name||x.rarity))){cf=false;break}}
- h+='<button type="button" class="ap'+(cf?' cf':'')+(String(a)===arr?' on':'')+'" data-a="'+a+'">'+a+'</button>'}
+function apills(){var h='',ord=[];for(var a=1;a<=nArr();a++)ord.push(a);ord.sort(function(x,y){return dispArr(x)-dispArr(y)||x-y});ord.forEach(function(a){var cf=true;for(var s=1;s<=100;s++){var x=eff(a,s);if(!(x.cert==='confirmed'&&(x.name||x.rarity))){cf=false;break}}
+ h+='<button type="button" class="ap'+(cf?' cf':'')+(String(a)===arr?' on':'')+'" data-a="'+a+'">'+dispArr(a)+'</button>'});
  var p=$('dbArrP');if(!p){p=document.createElement('div');p.id='dbArrP';p.className='dbpills';$('dbArr').parentNode.insertBefore(p,$('dbArr').nextSibling)}
  p.innerHTML=h;[].forEach.call(p.querySelectorAll('.ap'),function(b){b.onclick=function(){arr=b.dataset.a;draw()}});applyOwner()}
 function buildPills(){var p=$('edPills');if(p)p.remove()}

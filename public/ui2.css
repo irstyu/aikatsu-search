@@ -737,7 +737,4 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 .parbadge.todo{background:#fff3b0;color:#8a6d00;border-color:#e8c832}
 .matchtype.gap{background:#ffe3c2;color:#b35c00;border-color:#f08c1e}
 .ag-sel{display:inline-flex;margin-right:6px}.ag-sel input{width:20px;height:20px;accent-color:#ee3f8e}.ag-bulk{margin-top:8px;flex-wrap:wrap}.ag-bulk .btn{white-space:nowrap;font-size:12px}
-/* 配列選択ボタンの並び替え(番号順⇔パラレル順) */
 .edhead .edpick{flex:0 1 190px;min-width:0}
-.arrsortbtn{flex:none;margin-left:auto;white-space:nowrap;border:1.5px solid #ee3f8e;border-radius:12px;background:#fff;color:#ee3f8e;font-family:inherit;font-size:.82rem;font-weight:800;padding:9px 12px}
-.arrsortbtn.on{background:#ee3f8e;color:#fff}

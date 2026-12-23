@@ -405,6 +405,9 @@ function bestMatch(slots,input){
 }
 function nextRare(slots,last){const all=[];for(let i=last+1;i<slots.length;i++)if(['PR','ER','PAR'].includes(slots[i].rarity))all.push({slot:slots[i],distance:i-last});const pi=all.findIndex(r=>r.slot.rarity==='PAR');const cut=pi>=0?Math.max(pi+1,5):Math.min(5,all.length);return{main:all.slice(0,cut),rest:all.slice(cut)}}
 function parInfo(slots){const idx=[];slots.forEach((s,i)=>{if(s.rarity==='PAR')idx.push(i)});if(!idx.length)return null;const p=idx[0],o=slots[p].options;return{p:p,n:p+1,name:o.length?o[0].name:'カード名未記載',more:Math.max(0,o.length-1),names:o.map(x=>x.name)}}
+// 表示番号(第1弾): パラレル枠位置の若い順に1〜12を振り直す(同位置は元の番号順)。データ側の番号は変えない
+const DISP1=(()=>{const m={};Object.keys(arrays).sort((a,b)=>{const pa=parInfo(arrays[a]),pb=parInfo(arrays[b]);return (pa?pa.n:Infinity)-(pb?pb.n:Infinity)||a-b}).forEach((no,i)=>m[no]=i+1);return m})();
+function dispNo1(no){return DISP1[no]||no}
 function toggleColl(b){const c=b.nextElementSibling;if(!c)return;const o=c.classList.toggle('open');b.classList.toggle('open',o);if(b.dataset.open)b.textContent=o?b.dataset.close:b.dataset.open}
 function rareLineHtml(r){const optHtml=r.slot.options.map(o=>{const img=getCardImagePath(o.id,o.star,'1');const imgTag=img?cbox(img,o,'thumb'):'';return `<div class="rare-opt">${imgTag}<span>${o.star?'PR★ ':''}${o.id}:${esc(o.name)}</span></div>`}).join('');return `<div class="rareline rarity-${r.slot.rarity}"><span class="distance">あと${r.distance}枚</span>${badge(r.slot.rarity)}<div class="optname-container">${optHtml||'カード名未記載'}</div></div>`}
 function jumpToParallel(){if(!currentActiveArray)return;const idx=[];if(arrEd!=='1'&&window.ArrEd){const f=ArrEd.find(arrEd,currentActiveArray);if(!f)return;f.slots.forEach((s,i)=>{if(s.some(o=>o[1]))idx.push(i)})}else{const sl=arrays[currentActiveArray];if(!sl)return;sl.forEach((s,i)=>{if(s.rarity==='PAR')idx.push(i)})}if(!idx.length)return;let t=idx.find(i=>i>currentActiveSlotIndex);if(t===undefined)t=idx[0];const el=document.getElementById('slot-'+t);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}}
@@ -468,7 +471,7 @@ function cardResultHtml(x,hist){
    meta=`${hist.length}枚が一致 / 現在位置:${m.last+1}枠目`;
   }
   return `<div role="button" tabindex="0" class="cardresult${x.kind==='cont'?' cont':''}" onclick="viewArrayDetail('${x.no}', ${m.last})"><div class="crin">
-    <div class="rhead"><strong>No.${x.no}</strong><span class="matchtype ${x.kind==='cont'?'':'gap'}">${label}</span></div>
+    <div class="rhead"><strong>No.${dispNo1(x.no)}</strong><span class="matchtype ${x.kind==='cont'?'':'gap'}">${label}</span></div>
     <div class="meta">${meta}</div>
     ${parHtml}
     <div class="tap-hint">タップでこの配列の現在位置&全カードを見る</div>
@@ -721,17 +724,15 @@ function viewArrayDetail(no, lastIndex) {
 // 弾ごとの配列データ。第2弾以降は配列が確定したらここに足すと、同じ画面に弾ごとのセクションが増える
 const EDITION_ARRAYS={'1':arrays};
 let arrEd='1';
-let arrSortPar=false; // 配列選択ボタンの並び。false=配列番号順(既定) / true=パラレルが出る枠位置の昇順
-function toggleArrSort(){arrSortPar=!arrSortPar;$('arrayGrid').innerHTML=arrGridHtml(currentActiveArray||null);if(window.enhanceSelects)enhanceSelects()}
 function setArrEd(v){arrEd=v;if(v!=='1'&&window.ArrEd)ArrEd.reload(v);$('arrayDetail').innerHTML='';currentActiveArray=null;currentActiveSlotIndex=-1;$('arrayGrid').innerHTML=arrGridHtml(null);if(window.enhanceSelects)enhanceSelects()}
 function arrGridHtml(active){
  const eds=[...($('editionSelect')?$('editionSelect').options:[])].map(o=>({v:o.value,l:o.textContent.replace(/\(.*\)/,'')}));
  if(!eds.length)eds.push({v:'1',l:'第1弾'});
- const sel=`<div class="arrayhead edhead"><div class="hwrap"><div class="edpick"><select id="arrEdSel" onchange="setArrEd(this.value)">${eds.map(e=>`<option value="${e.v}"${e.v===arrEd?' selected':''}>${e.l}</option>`).join('')}</select></div><button type="button" class="helpq" data-t="第1弾" aria-label="配列のしくみの説明">?</button><button type="button" class="arrsortbtn${arrSortPar?' on':''}" aria-pressed="${arrSortPar}" onclick="toggleArrSort()">${arrSortPar?'番号順':'パラレル順'}</button></div></div>`;
+ const sel=`<div class="arrayhead edhead"><div class="hwrap"><div class="edpick"><select id="arrEdSel" onchange="setArrEd(this.value)">${eds.map(e=>`<option value="${e.v}"${e.v===arrEd?' selected':''}>${e.l}</option>`).join('')}</select></div><button type="button" class="helpq" data-t="第1弾" aria-label="配列のしくみの説明">?</button></div></div>`;
  const E=EDITION_ARRAYS[arrEd];
- if(arrEd!=='1'&&window.ArrEd){const ed=arrEd;return `<div class="edsec">${sel}${ArrEd.body(ed,active,function(){if(arrEd===ed&&$('arrayGrid'))$('arrayGrid').innerHTML=arrGridHtml(currentActiveArray||null),window.enhanceSelects&&enhanceSelects()},arrSortPar)}</div>`}
- const nums=E?Object.keys(E).sort((a,b)=>{if(!arrSortPar)return a-b;const pa=parInfo(E[a]),pb=parInfo(E[b]);return (pa?pa.n:Infinity)-(pb?pb.n:Infinity)||a-b}):[];
- const body=E?`<div class="arrgrid">${nums.map(num=>`<button class="arrbtn${num===active?' active':''}" style="${num===active?'border-color:var(--accent);background:#fff0f6;':''}" onclick="showArray('${num}', -1)"><b>配列${'①②③④⑤⑥⑦⑧⑨⑩⑪⑫'.charAt(num-1)}</b><small class="arrpar">${(()=>{const p=parInfo(E[num]);return p?'PR★'+esc(p.name)+(p.more?'ほか'+p.more+'種':'')+'・'+p.n+'枠目':'100枠'})()}</small></button>`).join('')}</div>`:'<div class="empty">この弾の配列はまだありません。</div>';
+ if(arrEd!=='1'&&window.ArrEd){const ed=arrEd;return `<div class="edsec">${sel}${ArrEd.body(ed,active,function(){if(arrEd===ed&&$('arrayGrid'))$('arrayGrid').innerHTML=arrGridHtml(currentActiveArray||null),window.enhanceSelects&&enhanceSelects()})}</div>`}
+ const nums=E?Object.keys(E).sort((a,b)=>dispNo1(a)-dispNo1(b)):[];
+ const body=E?`<div class="arrgrid">${nums.map(num=>`<button class="arrbtn${num===active?' active':''}" style="${num===active?'border-color:var(--accent);background:#fff0f6;':''}" onclick="showArray('${num}', -1)"><b>配列${'①②③④⑤⑥⑦⑧⑨⑩⑪⑫'.charAt(dispNo1(num)-1)}</b><small class="arrpar">${(()=>{const p=parInfo(E[num]);return p?'PR★'+esc(p.name)+(p.more?'ほか'+p.more+'種':'')+'・'+p.n+'枠目':'100枠'})()}</small></button>`).join('')}</div>`:'<div class="empty">この弾の配列はまだありません。</div>';
  return `<div class="edsec">${sel}${body}</div>`;
 }
 function showAllArrays(){
@@ -777,7 +778,7 @@ function showArray(n, highlightIndex = -1){
 
  $('arrayDetail').innerHTML=`
    <div class="arrayhead" style="margin-top:20px;">
-     <h2>No.${n} 100枠配列表</h2>
+     <h2>配列${'①②③④⑤⑥⑦⑧⑨⑩⑪⑫'.charAt(dispNo1(n)-1)} 100枠配列表</h2>
      ${highlightIndex>=0 ? `<span class="badge" style="background:#e85b91;color:#fff;">現在位置:${highlightIndex+1}枠目</span>` : ''}
    </div>
    <div class="slotlist">${slotsHtml}</div>

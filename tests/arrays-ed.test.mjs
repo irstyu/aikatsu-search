@@ -14,7 +14,7 @@ const g = A.gridBody(list, 'b2', ctx);
 T('grid: one button per array, with label, parallel info, status', (g.match(/arrbtn/g) || []).length === 4 /* 3 buttons + 1 active class? */ || (g.match(/<button/g) || []).length === 3, g.slice(0, 200));
 T('grid: calls showArray with the array id', g.includes("showArray('a1', -1)") && g.includes("showArray('b2', -1)"));
 T('grid: shows 配列① 仮確定 and the parallel slot (22枠目, ほか1種)', g.includes('配列①') && g.includes('仮確定') && g.includes('22枠目') && g.includes('ほか1種') && g.includes('PR★ローズボンボントップス'), g);
-T('grid: active one highlighted', /arrbtn active[^>]*>.*?配列③/.test(g.replace(/\n/g, '')));
+T('grid: active one highlighted with renumbered label', /arrbtn active[^>]*>.*?配列②/.test(g.replace(/\n/g, '')));
 T('grid: empty message', A.gridBody([], null, ctx).includes('まだありません'));
 const d = A.detailHtml(list[0], 5, ctx);
 T('detail: 100 slots numbered 1..100', (d.match(/class="slotnum"/g) || []).length === 100 && d.includes('>100</span>'));
@@ -46,12 +46,19 @@ T('index.html inline scripts parse', ok && scripts.length >= 2);
 T('index.html loads arrays-ed.js after fragments.js', html.indexOf('arrays-ed.js') > html.indexOf('fragments.js'));
 T('index.html: showArray branches to edition >1, next/prev use arrLen, search results force edition 1', html.includes("if(arrEd!=='1')return showEdArray") && html.includes('arrLen(currentActiveArray)') && html.includes("arrEd='1'; // 検索結果"));
 T('index.html: edition 1 path unchanged (arrays built-in still used)', html.includes('const slots=arrays[n];') && html.includes("const EDITION_ARRAYS={'1':arrays}"));
-// パラレル順並び替え: PAR枠位置の昇順、PAR無しは末尾、元の並びは不変、既定は番号順
+// 表示番号の振り直し: パラレル枠位置の若い順に①〜⑫、同位置は元の番号順。データ側の番号は不変
 const slist=[mk('s1','provisional',1,95),mk('s2','provisional',2,12),mk('s3','provisional',3,-1),mk('s4','provisional',4,12)];
 T('sortPar: ascending by parallel slot, no-parallel last, tie by number', A.sortPar(slist).map(f=>f.id).join()==='s2,s4,s1,s3', A.sortPar(slist).map(f=>f.id));
 T('sortPar: original list order unchanged', slist.map(f=>f.id).join()==='s1,s2,s3,s4');
-const gs=A.gridBody(slist,'s1',ctx,true), gd=A.gridBody(slist,'s1',ctx);
-T('grid sortPar: buttons in parallel order, active kept', gs.indexOf('配列②')<gs.indexOf('配列④')&&gs.indexOf('配列④')<gs.indexOf('配列①')&&gs.indexOf('配列①')<gs.indexOf('配列③')&&/arrbtn active[^>]*>.*?配列①/.test(gs.replace(/\n/g,'')));
-T('grid default: buttons in number order', gd.indexOf('配列①')<gd.indexOf('配列②')&&gd.indexOf('配列②')<gd.indexOf('配列③'));
-T('index.html: sort toggle button, default number order, edition>1 gets flag', html.includes('toggleArrSort()')&&html.includes('let arrSortPar=false')&&html.includes('arrSortPar)')&&html.includes("'パラレル順'")&&html.includes("'番号順'"));
+T('dispMap: renumber by parallel slot, tie by old number, no-parallel last', JSON.stringify(A.dispMap(slist))===JSON.stringify({2:1,4:2,1:3,3:4}), A.dispMap(slist));
+// 旧→新対応表(実データのパラレル枠位置): 第1弾 ①22②54③74④13⑤96⑥35⑦84⑧22⑨35⑩55⑪79⑫38
+const e1pos=[22,54,74,13,96,35,84,22,35,55,79,38], e2pos=[96,35,74,38,54,22,13,79,22,84,35,55];
+const mkPos=pos=>pos.map((n,i)=>mk('x'+(i+1),'provisional',i+1,n-1));
+T('dispMap edition1 correspondence', JSON.stringify(A.dispMap(mkPos(e1pos)))===JSON.stringify({4:1,1:2,8:3,6:4,9:5,12:6,2:7,10:8,3:9,11:10,7:11,5:12}), A.dispMap(mkPos(e1pos)));
+T('dispMap edition2 correspondence', JSON.stringify(A.dispMap(mkPos(e2pos)))===JSON.stringify({7:1,6:2,9:3,2:4,11:5,4:6,5:7,12:8,3:9,8:10,10:11,1:12}), A.dispMap(mkPos(e2pos)));
+const gd=A.gridBody(slist,'s1',ctx);
+T('grid: buttons in renumbered order with renumbered labels, active kept', gd.indexOf('配列①')<gd.indexOf('配列②')&&gd.indexOf('配列②')<gd.indexOf('配列③')&&gd.indexOf('配列③')<gd.indexOf('配列④')&&/arrbtn active[^>]*>.*?配列③/.test(gd.replace(/\n/g,''))&&gd.includes("showArray('s2', -1)"));
+T('detail: heading uses renumbered label when map given', A.detailHtml(slist[0],-1,ctx,A.dispMap(slist)).includes('配列③ 100枠配列表'));
+T('index.html: no sort toggle, renumbered labels in grid/search/heading', !html.includes('toggleArrSort')&&!html.includes('arrSortPar')&&html.includes('dispNo1(x.no)')&&html.includes('charAt(dispNo1(num)-1)')&&html.includes('charAt(dispNo1(n)-1)'));
+T('db.js: selector/sheet use display number, value stays internal', dbjs.includes("dispArr(a)")&&dbjs.includes("value=\"'+a+'\"")&&dbjs.includes("配列 No.'+dispArr(arr)+"));
 console.log(fails ? 'FAILED ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
