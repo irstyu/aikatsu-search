@@ -26,6 +26,16 @@ T('detail: image shown when available', d.includes('img42.webp'));
 let landSeen=null; const ctx2={...ctx,img:()=> 'img60.webp',cbox:(img,o)=>{landSeen=o.land;return '<i>'+img+'</i>'},info:()=>({name:'ジングルベルのラブリーサンタ帽',rarity:'N',landscape:true})};
 A.detailHtml({no:1,status:'provisional',slots:Array.from({length:100},()=>[[60,0,1]])},-1,ctx2);
 T('detail: landscape flag passed to cbox', landSeen===true, landSeen);
+// 複数候補のうち横向きパラレル(45)にも land が渡る
+let lands=[]; const ctx3={...ctx,img:(id)=>'img'+id+'.webp',cbox:(img,o)=>{lands.push(o.id+':'+o.land);return '<i>'+img+'</i>'},info:(id)=>({name:'c'+id,rarity:'PAR',landscape:id===45})};
+A.detailHtml({no:1,status:'provisional',slots:Array.from({length:100},(_,i)=>i===95?[[42,1,1],[43,1,1],[44,1,1],[45,1,1]]:[[5,0,1]])},-1,ctx3);
+T('detail: landscape parallel candidate gets land, others not', lands.includes('45:true')&&lands.includes('42:false'), lands);
+// index/db/fragview の横向き・タイプ経路
+const dbjs=fs.readFileSync(new URL('../public/db.js',import.meta.url),'utf8');
+const frag=fs.readFileSync(new URL('../public/fragview.js',import.meta.url),'utf8');
+T('index cbox respects o.land', fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8').includes("o.land||L.indexOf(o.id)>=0"));
+T('db: type from server card for edition>1, badge not edition-1 only', dbjs.includes("if(ed!=='1')return srvInfo(id,star).type")&&!dbjs.includes("(ed==='1'?(function(){var ks=[];ops.forEach(function(o){var k=cardType"));
+T('db/fragview/arrays-ed: landscape falls back to counterpart', dbjs.includes('alt&&alt.landscape')&&frag.includes('alt && alt.landscape')&&fs.readFileSync(new URL('../public/arrays-ed.js',import.meta.url),'utf8').includes('alt && alt.landscape'));
 T('pick: provisional arrays included (仮確定でも一覧に出る)', list.some(f=>f.status==='provisional'));
 T('detail: heading has the array label and status', d.includes('配列① 100枠配列表') && d.includes('仮確定'));
 // index.html の組み込み

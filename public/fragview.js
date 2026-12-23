@@ -47,7 +47,7 @@
       var b = cards.filter(function (x) { return x.id === n && (x.star ? 1 : 0) === s; })[0];
       if (b) { name = name || b.name; r = rarOf[b.id + '|' + b.name + '|' + s] || r; }
     }
-    return { name: name || '', rarity: s ? 'PAR' : (r || '') };
+    var alt = m[n + '|' + (s ? 0 : 1)]; return { name: name || '', rarity: s ? 'PAR' : (r || ''), landscape: !!((c && c.landscape) || (alt && alt.landscape)) };
   }
   function loadMap(ed) {
     var v = window.CardMaster && CardMaster.peek(ed), m = {};
@@ -57,7 +57,7 @@
 
   function optHtml(ed, o) {
     var i = info(ed, o[0], o[1]), img = getCardImagePath(o[0], !!o[1], ed);
-    return '<div class="rare-opt">' + (img ? cbox(img, { id: o[0], star: !!o[1], name: i.name }, 'thumb') : '') +
+    return '<div class="rare-opt">' + (img ? cbox(img, { id: o[0], star: !!o[1], name: i.name, land: !!i.landscape }, 'thumb') : '') +
       '<span>' + (o[1] ? 'PR★ ' : '') + Number(o[0]) + (i.name ? ':' + esc(i.name) : '') + ' ' + badge(i.rarity) + '</span></div>';
   }
   function slotRarity(ed, slot) {

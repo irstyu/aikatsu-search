@@ -343,7 +343,7 @@ function getCardImagePath(cardId, isStar, edition) { // edition: 表示する配
 
 function cbox(img,o,kind){
   const L=(typeof CARD_INFO!=='undefined'&&CARD_INFO.landscape)?(CARD_INFO.landscape[o.star?'parallel':'normal']||[]):[];
-  return `<span class="cbox cbox-${kind}${L.indexOf(o.id)>=0?' land':''}"><img src="${img}" alt="${esc(o.name)}"></span>`;
+  return `<span class="cbox cbox-${kind}${(o.land||L.indexOf(o.id)>=0)?' land':''}"><img src="${img}" alt="${esc(o.name)}"></span>`;
 }
 function toggleImages() {
   const show = $('showImageToggle') ? $('showImageToggle').checked : true;

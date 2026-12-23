@@ -64,8 +64,11 @@
       cbox: function (img, o, kind) { var h = window.cbox(img, o, kind); return o && o.land && h.indexOf(' land') < 0 ? h.replace('class="cbox ', 'class="cbox land ') : h; },
       info: function (id, star) {
         var v = window.CardMaster && CardMaster.peek(ed), c = null;
-        ((v && v.cards) || []).some(function (x) { if (x.n === id && (x.s ? 1 : 0) === (star ? 1 : 0)) { c = x; return true; } return false; });
-        return { name: c ? c.name || '' : '', rarity: star ? 'PAR' : (c ? c.rarity || '' : ''), landscape: !!(c && c.landscape) };
+        var cards = (v && v.cards) || [], alt = null;
+        cards.some(function (x) { if (x.n === id && (x.s ? 1 : 0) === (star ? 1 : 0)) { c = x; return true; } return false; });
+        // パラレル側に横向きフラグが無いことがある(例: 第2弾45・69)。同じ番号の通常版が横向きなら横向きとして扱う
+        cards.some(function (x) { if (x.n === id && (x.s ? 1 : 0) !== (star ? 1 : 0)) { alt = x; return true; } return false; });
+        return { name: c ? c.name || '' : '', rarity: star ? 'PAR' : (c ? c.rarity || '' : ''), landscape: !!((c && c.landscape) || (alt && alt.landscape)) };
       } };
   }
   function load(ed, done) {
