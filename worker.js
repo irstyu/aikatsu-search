@@ -251,8 +251,8 @@ async function userRoutes(request, env, path, method, url) {
       const eds = (await env.DB.prepare("SELECT id,label,status,accepting FROM editions WHERE id GLOB '[0-9]*' ORDER BY CAST(id AS INTEGER)").all()).results;
       let agg = {};
       if (await hasAgg(env)) { // 便C: 弾ごとの、確定した配列(自動確定+仮確定)・断片の数
-        const ar = (await env.DB.prepare(`SELECT i.edition_id AS e,i.status,i.admin_state AS a,COUNT(*) AS c FROM agg_pool_items i ${LIVE_JOIN} WHERE i.kind='asm' GROUP BY i.edition_id,i.status,i.admin_state`).all()).results;
-        ar.forEach(r => { const o = agg[r.e] || (agg[r.e] = { confirmed: 0, provisional: 0, fragments: 0 }); if (r.a === 'provisional') o.provisional += r.c; else if (r.status === 'confirmed') o.confirmed += r.c; else o.fragments += r.c; });
+        const ar = (await env.DB.prepare(`SELECT i.edition_id AS e,i.status,i.admin_state AS a,(i.length>=100) AS full,COUNT(*) AS c FROM agg_pool_items i ${LIVE_JOIN} WHERE i.kind='asm' GROUP BY i.edition_id,i.status,i.admin_state,full`).all()).results;
+        ar.forEach(r => { const o = agg[r.e] || (agg[r.e] = { confirmed: 0, provisional: 0, fragments: 0 }); if (!r.full) o.fragments += r.c; else if (r.a === 'provisional') o.provisional += r.c; else if (r.status === 'confirmed') o.confirmed += r.c; else o.fragments += r.c; });
       }
       statsCache = { at: Date.now(), data: rows, editions: eds, agg };
     }

@@ -80,7 +80,7 @@ const dL = (await call('GET', '/api/admin/agg/items/' + aL.id, { owner: O })).j.
 const hL = AggView.detailHtml(dL, ctx), hR = AggView.detailHtml(dR, ctx);
 T('detail: 100 slot rows', (hL.match(/class="ag-s[ "]/g) || []).length === 100, (hL.match(/class="ag-s[ "]/g) || []).length);
 T('detail: weak slot shows other candidates', hR.includes('ag-s w') && hR.includes('他:') && hR.includes('E2-400'), hR.slice(0, 200));
-T('detail: buttons by state', hL.includes('data-st="provisional"') && hL.includes('data-st="ack" disabled') && !hR.includes('data-st="ack" disabled') && hR.includes('data-st="confirmed" disabled') && hL.includes('data-st="confirmed">') && hR.includes('data-st="ack"') && hR.includes('data-st="provisional"'));
+T('detail: buttons by state', hL.includes('data-st="provisional"') && !hL.includes('data-st="ack"') && !hR.includes('data-st="ack" disabled') && hR.includes('data-st="confirmed" disabled') && hL.includes('data-st="confirmed">') && hR.includes('data-st="ack"') && hR.includes('data-st="provisional"'));
 const ctxX = { ...ctx, nm: () => '<img src=x onerror=1>' };
 T('detail: names are escaped', !AggView.detailHtml(dL, ctxX).includes('<img') && AggView.detailHtml(dL, ctxX).includes('&lt;img'));
 
@@ -157,11 +157,11 @@ await ownerApi('POST', '/api/admin/agg/items/' + rid + '/state', { admin_state: 
 let cc = await runCollect(); const done = await call('GET', '/api/stats', { code: c1 });
 T('collect: counts come from /api/stats agg', done.j.agg['2'].confirmed === 1 && done.j.agg['2'].fragments === 1 && done.j.agg['2'].provisional === 0, done.j.agg);
 T('collect: big number = latest edition only', cc.cfm === '1', cc.cfm);
-T('collect: ed2 shows confirmed + fragments', cc.st.includes('確定した配列: 1件 ・ 復元中の断片 1件'), cc.txt.slice(0, 400));
+T('collect: ed2 shows confirmed + fragments', cc.st.includes('確定した配列: 1件 ・ 復元中の断片 1個'), cc.txt.slice(0, 400));
 T('collect: confirmed non-latest edition shows 確定 N件 and hides the post count', cc.st.includes('確定 12件') && !cc.st.includes('投稿 0件') && cc.st.includes('投稿 38件'), cc.txt.slice(0, 300));
 // 管理者が仮確定にした状態: 確定した配列に数える(うち仮確定 を出す)
 await ownerApi('POST', '/api/admin/agg/items/' + rid + '/state', { admin_state: 'provisional' });
 cc = await runCollect();
-T('collect: provisional is counted and labelled', cc.cfm === '2' && cc.st.includes('確定した配列: 2件(うち仮確定 1件)') && !cc.st.includes('復元中の断片'), cc.txt.slice(0, 400));
+T('collect: provisional fragment is not counted', cc.cfm === '1' && cc.st.includes('確定した配列: 1件 ・ 復元中の断片 1個'), cc.txt.slice(0, 400));
 
 console.log(fails ? 'FAILED ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);

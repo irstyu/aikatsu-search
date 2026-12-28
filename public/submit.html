@@ -63,13 +63,14 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   <div class="qrow"><input id="q" placeholder="番号・カード名で検索"><button id="add" type="button" class="btn fill">追加</button></div><div id="sug" class="sug"></div>
   <div class="note2" id="hint"></div>
   <div class="cl" id="cl"></div>
-  <div class="row2" id="bulk" style="display:none"><span class="note2">カードの間を一括で:</span><button id="allc" type="button" class="btn blue">すべて連続</button><button id="allu" type="button" class="btn">すべて不明</button></div>
+  <div class="row2" id="bulk" style="display:none"><span class="note2">カードの間を一括で:</span><button id="allc" type="button" class="btn blue">すべて連続</button><button id="allu" type="button" class="btn">すべて飛ばした</button></div>
   <div class="row2"><span class="fxfl"><input id="note" class="wide" maxlength="200" placeholder="例: 店名・号機など"><label for="note">メモ(任意)</label></span></div>
   <div class="msg" id="msg"></div>
   <div class="acts"><button id="post" type="button" class="btn fill">投稿</button><button id="postBoth" type="button" class="btn fill">左右とも投稿</button><button id="draft" type="button" class="btn blue full">下書き保存</button></div>
   <div class="note2">間の指定:「連続」= 次に出た / 「飛ばした」= 間に記録していないカードがある / 「不明」= 分からない</div>
  </div>
  <div class="card2"><h2>自分の投稿</h2><div class="note2">下書きも、提出した投稿も、弾にかかわらず全部ここに出ます。</div><div class="note2" style="margin-top:6px"><label><input type="checkbox" id="invTgl"> 無効にした投稿も表示する</label></div><div class="sl" id="mine"><span class="fxsklines" aria-label="読み込み中"><i></i><i></i><i></i></span></div></div>
+<div style="text-align:center;font-size:.8rem;margin:14px 0"><a href="manage.html" style="color:#8a90a3">管理者の方はこちら</a></div>
 </div>
 <div id="ovc"><div class="pn" id="pn"></div></div>
 
@@ -228,7 +229,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
  $('cl').onclick=function(e){var x=e.target.closest('[data-x]');if(!x)return;var i=+x.dataset.x,f=forms[side];f.cards.splice(i,1);if(f.gaps.length)f.gaps.splice(i>0?i-1:0,1);draw()};
  $('cl').onchange=function(e){var g=e.target.closest('[data-g]');if(g)forms[side].gaps[+g.dataset.g]=g.value};
  $('allc').onclick=function(){var f=forms[side];f.gaps=f.gaps.map(function(){return'c'});draw()};
- $('allu').onclick=function(){var f=forms[side];f.gaps=f.gaps.map(function(){return'u'});draw()};
+ $('allu').onclick=function(){var f=forms[side];f.gaps=f.gaps.map(function(){return's'});draw()};
  $('note').oninput=function(){forms[side].note=this.value};
  $('draft').onclick=async function(){msg('');try{await FX.run(async function(){var ss=['left','right'].filter(function(x){return forms[x].cards.length});for(var k=0;k<ss.length;k++)await saveDraft(ss[k])},'保存中…');msg('下書きを保存しました','ok');loadMine()}catch(e){msg(e.message)}};
  $('post').onclick=function(){doPost([side])};
