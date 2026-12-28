@@ -69,10 +69,11 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   <div class="acts"><button id="post" type="button" class="btn fill">投稿</button><button id="postBoth" type="button" class="btn fill">左右とも投稿</button><button id="draft" type="button" class="btn blue full">下書き保存</button></div>
   <div class="note2">間の指定:「連続」= 次に出た / 「飛ばした」= 間に記録していないカードがある / 「不明」= 分からない</div>
  </div>
- <div class="card2"><h2>自分の投稿</h2><div class="note2">下書きも、提出した投稿も、弾にかかわらず全部ここに出ます。</div><div class="note2" style="margin-top:6px"><label><input type="checkbox" id="invTgl"> 無効にした投稿も表示する</label></div><div class="sl" id="mine"><span class="fxsklines" aria-label="読み込み中"><i></i><i></i><i></i></span></div></div>
+ <div class="card2"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>自分の投稿</h2><button type="button" class="btn" id="mineFold" style="white-space:nowrap">格納する</button></div><div id="mineBody"><div class="note2">下書きも、提出した投稿も、弾にかかわらず全部ここに出ます。</div><div class="note2" style="margin-top:6px"><label><input type="checkbox" id="invTgl"> 無効にした投稿も表示する</label></div><div class="sl" id="mine"><span class="fxsklines" aria-label="読み込み中"><i></i><i></i><i></i></span></div></div></div>
 <div style="text-align:center;font-size:.8rem;margin:14px 0"><a href="manage.html" style="color:#8a90a3">管理者の方はこちら</a></div>
 </div>
 <div id="ovc"><div class="pn" id="pn"></div></div>
+<script>document.getElementById('mineFold').onclick=function(){var b=document.getElementById('mineBody');b.hidden=!b.hidden;this.textContent=b.hidden?'開く':'格納する'};</script>
 
 <script>var MB=document.getElementById("menuBtn"),MO=document.getElementById("menuOv");function setMenu(on){MO.classList.toggle("show",on);MB.innerHTML=on?'<span class="x">×</span>':'<span class="bars"></span><span>MENU</span>'}MB.onclick=function(){setMenu(!MO.classList.contains("show"))};document.getElementById("menuHere").onclick=function(e){e.preventDefault();setMenu(false)};document.getElementById("menuBack").onclick=function(){location.href="./"};document.getElementById("brandTop").onclick=function(){location.href="./"};if(window.IntersectionObserver)new IntersectionObserver(function(es){document.getElementById("homeFloat").classList.toggle("show",!es[0].isIntersecting)},{threshold:0.05}).observe(document.querySelector("header.top"));</script>
 <script>

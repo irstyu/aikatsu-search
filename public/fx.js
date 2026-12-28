@@ -88,7 +88,7 @@
   var w=document.createElement('span');w.className='ux';w.innerHTML='<button type="button" aria-haspopup="listbox"><span></span><i></i></button><div></div>';
   if(s.style.flex)w.style.flex=s.style.flex;
   s.classList.add('ux-src');s.after(w);s._ux=w;
-  w.firstChild.onclick=function(e){e.preventDefault();if(s.disabled)return;var o=!w.classList.contains('open');close();w.classList.toggle('open',o)};
+  w.firstChild.onclick=function(e){e.preventDefault();if(s.disabled)return;var o=!w.classList.contains('open');close();w.classList.toggle('open',o);if(o)requestAnimationFrame(function(){w.lastChild.scrollIntoView({block:'nearest',behavior:'smooth'})})};
   var d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
   Object.defineProperty(s,'value',{configurable:true,get:function(){return d.get.call(s)},set:function(v){d.set.call(s,v);sync(s)}});
   s.addEventListener('change',function(){sync(s)});sync(s);
@@ -106,3 +106,6 @@
  function start(){scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+
+// 画面に重ねたシートは、外(背景)のタップでも閉じる(閉じるボタンがある時だけ)
+document.addEventListener('click',function(e){if(e.target.id!=='ovc')return;var b=e.target.querySelector('#svClose,#vClose,#dOk,#dClose');if(b)b.click()});

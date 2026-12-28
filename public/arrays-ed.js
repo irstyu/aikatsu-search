@@ -42,7 +42,7 @@
         sub = 'PR★' + ctx.esc(nm) + (os.length > 1 ? 'ほか' + (os.length - 1) + '種' : '') + '・' + (p + 1) + '枠目';
       }
       var on = f.id === active;
-      return '<button class="arrbtn' + (on ? ' active' : '') + '" style="' + (on ? 'border-color:var(--accent);background:#fff0f6;' : '') + '" onclick="showArray(\'' + f.id + '\', -1)"><b>' + label(f.no, map) + '</b><small class="arrpar">' + sub + '・' + ST[f.status] + '</small></button>';
+      return '<button class="arrbtn' + (on ? ' active' : '') + '" style="' + (on ? 'border-color:var(--accent);background:#fff0f6;' : '') + '" onclick="showArray(\'' + f.id + '\', -1)"><b>' + label(f.no, map) + '</b><small class="arrpar">' + sub + (f.status === 'confirmed' ? '' : '・' + ST[f.status]) + '</small></button>';
     }).join('') + '</div>';
   }
 
@@ -64,7 +64,7 @@
     }).join('');
     return '<div class="arrayhead" style="margin-top:20px;"><h2>' + label(f.no, map) + ' 100枠配列表</h2>' +
       (hi >= 0 ? '<span class="badge" style="background:#e85b91;color:#fff;">現在位置:' + (hi + 1) + '枠目</span>' : '') +
-      '<span class="badge">' + ST[f.status] + '</span></div><div class="slotlist">' + slots + '</div>';
+      (f.status === 'confirmed' ? '' : '<span class="badge">' + ST[f.status] + '</span>') + '</div><div class="slotlist">' + slots + '</div>';
   }
 
   var API = { label: label, pick: pick, gridBody: gridBody, detailHtml: detailHtml, parSlot: parSlot, sortPar: sortPar, dispMap: dispMap };

@@ -826,6 +826,7 @@ var b=window.backToSearch;window.backToSearch=function(){var r=b.apply(this,argu
 <script src="session.js"></script>
 <script src="fragview.js"></script>
 <script src="arrays-ed.js"></script>
+<script>(function(){var s=document.getElementById('editionSelect'),K='aikatsu_view_ed';if(!s||!s.options.length)return;var v='';try{v=localStorage.getItem(K)||''}catch(e){}if(![].some.call(s.options,function(o){return o.value===v}))v=s.options[s.options.length-1].value;s.addEventListener('change',function(){try{localStorage.setItem(K,s.value)}catch(e){}});setEdition(v);setArrEd(v)})();</script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
