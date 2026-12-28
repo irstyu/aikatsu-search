@@ -13,7 +13,7 @@ T('label: circled number / unset', A.label(1) === '配列①' && A.label(12) ===
 const g = A.gridBody(list, 'b2', ctx);
 T('grid: one button per array, with label, parallel info, status', (g.match(/arrbtn/g) || []).length === 4 /* 3 buttons + 1 active class? */ || (g.match(/<button/g) || []).length === 3, g.slice(0, 200));
 T('grid: calls showArray with the array id', g.includes("showArray('a1', -1)") && g.includes("showArray('b2', -1)"));
-T('grid: shows 配列① 仮確定 and the parallel slot (22枠目, ほか1種)', g.includes('配列①') && g.includes('仮確定') && g.includes('22枠目') && g.includes('ほか1種') && g.includes('PR★ローズボンボントップス'), g);
+T('grid: shows 配列① without status and the parallel slot (22枠目, ほか1種)', g.includes('配列①') && !g.includes('仮確定') && g.includes('22枠目') && g.includes('ほか1種') && g.includes('PR★ローズボンボントップス'), g);
 T('grid: active one highlighted with renumbered label', /arrbtn active[^>]*>.*?配列②/.test(g.replace(/\n/g, '')));
 T('grid: empty message', A.gridBody([], null, ctx).includes('まだありません'));
 const d = A.detailHtml(list[0], 5, ctx);
@@ -37,7 +37,7 @@ T('index cbox respects o.land', fs.readFileSync(new URL('../public/index.html',i
 T('db: type from server card for edition>1, badge not edition-1 only', dbjs.includes("if(ed!=='1')return srvInfo(id,star).type")&&!dbjs.includes("(ed==='1'?(function(){var ks=[];ops.forEach(function(o){var k=cardType"));
 T('db/fragview/arrays-ed: landscape falls back to counterpart', dbjs.includes('alt&&alt.landscape')&&frag.includes('alt && alt.landscape')&&fs.readFileSync(new URL('../public/arrays-ed.js',import.meta.url),'utf8').includes('alt && alt.landscape'));
 T('pick: provisional arrays included (仮確定でも一覧に出る)', list.some(f=>f.status==='provisional'));
-T('detail: heading has the array label and status', d.includes('配列① 100枠配列表') && d.includes('仮確定'));
+T('detail: heading has the array label without status', d.includes('配列① 100枠配列表') && !d.includes('仮確定'));
 // index.html の組み込み
 const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
