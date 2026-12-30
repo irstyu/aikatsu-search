@@ -20,7 +20,7 @@
  function hide(t){if(!t)return;t.classList.remove('in');t.classList.add('out');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},320);if(cur===t)cur=null}
  function toast(msg,kind){
   kind=kind==='err'||kind==='info'?kind:'ok';
-  var h=getHost();place(h);if(cur){clearTimeout(timer);hide(cur)}
+  var h=getHost();place(h);nearPressed(h);if(cur){clearTimeout(timer);hide(cur)}
   var t=el('div','fxtoast '+kind,'<span class="fxi">'+ICON[kind]+'</span><span class="fxm">'+esc(msg)+'</span>');
   t.onclick=function(){hide(t)};h.appendChild(t);cur=t;
   void t.offsetWidth;t.classList.add('in');
@@ -109,3 +109,9 @@
 
 // 画面に重ねたシートは、外(背景)のタップでも閉じる(閉じるボタンがある時だけ)
 document.addEventListener('click',function(e){if(e.target.id!=='ovc')return;var b=e.target.querySelector('#svClose,#vClose,#dOk,#dClose');if(b)b.click()});
+
+// 通知は、直前に押したボタンの近くに出す
+var fxPressed=null;document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('button');if(b)fxPressed={el:b,at:Date.now()}},true);
+function nearPressed(h){var p=fxPressed,r=p&&p.el.getBoundingClientRect(),vv=window.visualViewport,top=vv?vv.offsetTop:0,H=vv?vv.height:innerHeight;
+  var y=r&&r.height&&Date.now()-p.at<15000?r.top-72:top+10;h.style.top=Math.max(top+10,Math.min(y,top+H-80))+'px';h.style.bottom='auto';
+  if(!h.fxSwipe){h.fxSwipe=1;var x0,y0;h.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});h.addEventListener('touchend',function(e){var c=e.changedTouches[0];if(Math.abs(c.clientX-x0)+Math.abs(c.clientY-y0)>30&&e.target.closest('.fxtoast'))e.target.closest('.fxtoast').click()})}}

@@ -241,12 +241,12 @@ var ti=window.toggleImages;window.toggleImages=function(){
  if(window.MutationObserver)new MutationObserver(vis).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});vis();setInterval(vis,700);
  // 更新しても今のページを保つ
  var VK='aikatsu_view_v1';
- function saveView(){try{set(VK,JSON.stringify({v:curView(),no:currentActiveArray||null,idx:currentActiveSlotIndex,y:window.scrollY}))}catch(e){}}
+ function saveView(){try{set(VK,JSON.stringify({v:curView(),no:currentActiveArray||null,ed:arrEd,idx:currentActiveSlotIndex,y:window.scrollY}))}catch(e){}}
  window.addEventListener('pagehide',function(){persist();saveView()});document.addEventListener('visibilitychange',saveView);setInterval(saveView,2000);
  setTimeout(function(){if(location.hash==='#search'){try{localStorage.removeItem(VK)}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return}
   if(location.hash==='#arrays'){showAllArrays();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return}
   if(location.hash==='#db'&&window.dbShow){dbShow(true);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return}var s=null;try{s=JSON.parse(get(VK)||'null')}catch(e){}if(!s)return;
-  if(s.v==='db'&&window.dbShow)dbShow(true);else if(s.v==='arrays'&&s.no)viewArrayDetail(String(s.no),s.idx);
+  if(s.v==='db'&&window.dbShow)dbShow(true);else if(s.v==='arrays'){if(s.ed&&s.ed!=='1')openEdArray(s.ed,s.no,s.idx);else if(s.no)viewArrayDetail(String(s.no),s.idx);else showAllArrays()}
   setTimeout(function(){window.scrollTo(0,s.y||0)},150)},150);
 })();
 

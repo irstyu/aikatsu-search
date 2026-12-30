@@ -16,7 +16,7 @@
 
   // 一覧に出す配列: 確定・仮確定で100枠そろっているもの。番号のあるものを番号順、番号の無いものはあとに
   function pick(frs) {
-    var a = (frs || []).filter(function (f) { return (f.status === 'confirmed' || f.status === 'provisional') && f.len >= 100; });
+    var a = (frs || []).filter(function (f) { return f.status !== 'invalid' && f.len >= 100; });
     a.sort(function (x, y) { return (x.no || 999) - (y.no || 999) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0); });
     return a;
   }
@@ -104,13 +104,13 @@
     if (s.state === 'loading') return '<div class="empty">読み込み中…</div>';
     if (s.state === 'auth') return '<div class="empty">この弾の配列は、アクセスコードを入れると見られます。</div>';
     if (s.state === 'err') return '<div class="empty">読み込めませんでした。通信を確認して、もう一度開いてください。</div>';
-    return gridBody(s.list, active, ctx(ed));
+    return (window.CardMaster && !CardMaster.peek(ed) ? '<div class="empty">カード情報を読み込み中…</div>' : '') + gridBody(s.list, active, ctx(ed));
   };
   API.list = function (ed, redraw) { if (!st[ed]) load(ed, redraw); var s = st[ed]; return s.state === 'ok' ? s.list : null; };
   API.find = function (ed, id) { var s = st[ed]; return s && s.list.filter(function (f) { return f.id === id; })[0] || null; };
   API.len = function (ed, id) { var f = API.find(ed, id); return f ? f.slots.length : 0; };
   API.reload = function (ed) { delete st[ed]; };
-  API.html = function (ed, id, hi) { var f = API.find(ed, id), s = st[ed]; return f ? detailHtml(f, hi, ctx(ed), s ? dispMap(s.list) : null) : ''; };
+  API.html = function (ed, id, hi) { var f = API.find(ed, id), s = st[ed]; return f ? (window.CardMaster && !CardMaster.peek(ed) ? '<div class="empty">カード情報を読み込み中…</div>' : '') + detailHtml(f, hi, ctx(ed), s ? dispMap(s.list) : null) : ''; };
   API.dispMapFor = function (ed) { var s = st[ed]; return s && s.state === 'ok' ? dispMap(s.list) : null; };
   root.ArrEd = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -287,6 +287,7 @@ body{background-color:#fff6fa!important;background-image:url("data:image/svg+xml
   <button class="fab-btn" onclick="scrollToTop()" title="ページトップへ"><i class="chev u"></i>TOP</button>
 </div>
 
+<div style="text-align:center;font-size:.8rem;margin:14px 0"><a href="manage.html" style="color:#8a90a3">管理者の方はこちら</a></div>
 <footer class="legal">
 <p>© BNP/BANDAI, DENTSU, TV TOKYO<br>© BNP/AIKATSU 10TH STORY<br>© BANDAI</p>
 <p>本サイトは、個人が制作・運営する非公式のファンメイドサイトです。『アイカツ！アンコール』の公式運営元および各権利者とは一切関係ありません。</p>
@@ -294,7 +295,6 @@ body{background-color:#fff6fa!important;background-image:url("data:image/svg+xml
 <p>本サイトで使用している作品名、画像、その他のコンテンツに関する著作権・商標権その他の知的財産権は、各権利者に帰属します。</p>
 <p><a href="https://dcd.aikatsu.com/encore/" target="_blank" rel="noopener noreferrer">アイカツ！アンコール 公式サイト</a></p>
 </footer>
-<div style="text-align:center;font-size:.8rem;margin:14px 0"><a href="manage.html" style="color:#8a90a3">管理者の方はこちら</a></div>
 </main>
 
 <script src="images.js"></script>
@@ -312,7 +312,7 @@ const histories={left:[],right:[]};
 let currentSide='right'; // 最後に触った側(候補・保存の対象)
 const SIDES=['left','right'],SIDE_NAME={left:'左',right:'右'};
 // 表示の形: single=従来(左右タブで切替) / dual=同時表示(左右2列)。選んだ形は端末に保存
-let layout=(function(){try{return localStorage.getItem('aikatsu_layout_v1')==='dual'?'dual':'single'}catch(e){return'single'}})();
+let layout='dual'; // 開いた時は毎回、左右同時表示
 let currentActiveArray = null;
 let currentActiveSlotIndex = -1;
 
@@ -506,7 +506,7 @@ function render(){
  SIDES.forEach(function(s){var t=$('card-'+s).querySelector('.sideTitle');if(t)t.textContent=layout==='dual'?(s==='left'?'左':'右'):(s==='left'?'左シリンダー':'右シリンダー')});
  const hist=histories[currentSide];$('candSide').textContent=SIDE_NAME[currentSide]+'シリンダー';
  if(!hist.length){$('candidateCount').textContent='入力待ち';$('results').className='empty';$('results').textContent='カードを入力すると、候補配列と次の高レア枠を表示します。';return}
- if(!hasArrays($('editionSelect').value)){$('candidateCount').textContent='未確定の弾';$('results').className='empty';$('results').textContent='';return}
+ if(!hasArrays($('editionSelect').value)){edCands($('editionSelect').value,hist);return}
  const th=partTh(), c=classify(hist,th), total=c.cont.length+c.ord.length+c.part.length;
  $('candidateCount').textContent=total+'件';
  $('results').className='';
@@ -550,6 +550,24 @@ function itemSides(item){
 }
 // 左右それぞれ、候補リストの一番上の配列でパラレル枠を通過していれば「出た」。判定できる側がすべて「出た」のときだけ記録全体が「出た」
 // 確定配列が無い弾は、入力した中にパラレルがあるかで判定する(左右とも入力があれば、両方に必要)
+// 第2弾以降の配列候補: 100枠そろった配列を、入力の順番で探す(連続一致。無ければ順番一致)
+function edCands(ed,hist){
+ const R=$('results'),N=$('candidateCount');R.className='empty';
+ const list=window.ArrEd?ArrEd.list(ed,()=>{if($('editionSelect').value===ed)render()}):null;
+ if(!list){const m=ArrEd.body(ed,null,()=>{});N.textContent=m.includes('読み込み中')?'読み込み中':'-';R.className='';R.innerHTML=m;return}
+ const hit=(o,c)=>o[0]===c.id&&!!o[1]===!!c.star,found=[];
+ [true,false].forEach(cont=>{if(found.length)return;list.forEach((f,k)=>{const n=f.slots.length;for(let s=0;s<n;s++){let j=0,p=s,last=s;for(;j<hist.length&&p<s+n;p++){if(f.slots[p%n].some(o=>hit(o,hist[j]))){last=p%n;j++}else if(cont||!j)break}if(j===hist.length){found.push({f,k,last,cont});break}}})});
+ N.textContent=found.length+'件';
+ if(!found.length){R.textContent=list.length?'一致する配列が見つかりません。':'この弾の100枠そろった配列は、まだありません。';return}
+ const map=ArrEd.dispMapFor(ed);R.className='';
+ R.innerHTML=found.map(x=>`<div role="button" tabindex="0" class="cardresult${x.cont?' cont':''}" onclick="openEdArray('${ed}','${x.f.id}',${x.last})"><div class="crin"><div class="rhead"><strong>${ArrEd.label(x.f.no,map)}</strong><span class="matchtype ${x.cont?'':'gap'}">${x.cont?'連続一致':'順番一致'}</span></div><div class="meta">現在位置:${x.last+1}枠目</div><div class="tap-hint">タップでこの配列の現在位置&全カードを見る</div></div></div>`).join('');
+}
+// 弾を指定して配列詳細(idが無ければ一覧)を開く。読み込みを待ってから表示する
+function openEdArray(ed,id,idx){
+ showAllArrays();setArrEd(ed);if(!id)return;
+ $('arrayDetail').innerHTML='<div class="empty">配列を読み込み中…</div>';
+ let n=0;const t=setInterval(()=>{if(arrEd!==ed||++n>80){clearInterval(t);return}if(ArrEd.find(ed,id)){clearInterval(t);showArray(id,idx)}},150);
+}
 function hasArrays(ed){return !!EDITION_ARRAYS[ed||'1']}
 function isPar(c){return !!(c.star||c.rarity==='PAR')}
 function autoStar(sd,ed){

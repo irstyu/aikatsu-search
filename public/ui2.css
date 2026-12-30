@@ -738,3 +738,10 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 .matchtype.gap{background:#ffe3c2;color:#b35c00;border-color:#f08c1e}
 .ag-sel{display:inline-flex;margin-right:6px}.ag-sel input{width:20px;height:20px;accent-color:#ee3f8e}.ag-bulk{margin-top:8px;flex-wrap:wrap}.ag-bulk .btn{white-space:nowrap;font-size:12px}
 .edhead .edpick{flex:0 1 190px;min-width:0}
+
+.fxtoasts{padding-top:0!important}
+.fxtoast,.fxtoast.ok,.fxtoast.err{background:#ffe4f0!important;border:0!important;color:#8c1e4c!important;touch-action:none}
+html body #saveAllBtn{border:0!important;background:linear-gradient(#ff86bf,#ee3f8e)!important;box-shadow:0 6px 0 #b4276a,0 10px 16px rgba(180,39,106,.3)!important;padding:14px 12px;margin-bottom:6px}
+html body #saveAllBtn:active{transform:translateY(5px);box-shadow:0 1px 0 #b4276a!important}
+html body #pageTitle{background:#ee3f8e!important;color:#fff!important;border-color:#fff!important;box-shadow:0 0 0 4px #ee3f8e,0 8px 18px rgba(238,63,142,.35)!important;font-size:1.4rem!important}
+html body #pageTitle *{color:#fff!important}

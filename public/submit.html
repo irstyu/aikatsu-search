@@ -70,6 +70,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   <div class="note2">間の指定:「連続」= 次に出た / 「飛ばした」= 間に記録していないカードがある / 「不明」= 分からない</div>
  </div>
  <div class="card2"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>自分の投稿</h2><button type="button" class="btn" id="mineFold" style="white-space:nowrap">格納する</button></div><div id="mineBody"><div class="note2">下書きも、提出した投稿も、弾にかかわらず全部ここに出ます。</div><div class="note2" style="margin-top:6px"><label><input type="checkbox" id="invTgl"> 無効にした投稿も表示する</label></div><div class="sl" id="mine"><span class="fxsklines" aria-label="読み込み中"><i></i><i></i><i></i></span></div></div></div>
+<div style="text-align:center;font-size:.8rem;margin:14px 0"><a href="manage.html" style="color:#8a90a3">管理者の方はこちら</a></div>
 </div>
 <div id="ovc"><div class="pn" id="pn"></div></div>
 <script>document.getElementById('mineFold').onclick=function(){var b=document.getElementById('mineBody');b.hidden=!b.hidden;this.textContent=b.hidden?'開く':'格納する'};</script>
@@ -179,7 +180,7 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
   catch(e){$('mine').innerHTML='<span class="note2">'+E(e.message)+'</span>'}
  }
  function pagerHtml(){var tp=Math.ceil(mineView().length/10);if(tp<=1)return'';return'<div class="pager"><button type="button" class="btn blue" data-pg="-1"'+(minePage<=0?' disabled':'')+'>前へ</button><span>'+(minePage+1)+' / '+tp+'ページ</span><button type="button" class="btn blue" data-pg="1"'+(minePage>=tp-1?' disabled':'')+'>次へ</button></div>'}
- function mineView(){var v=[];mineRows.forEach(function(s,i){if(showInv||!s.wd_invalidated_at)v.push({s:s,i:i})});return v}
+ function mineView(){var v=[];mineRows.forEach(function(s,i){var d=s.submitted_at;if(s.status!=='draft'&&d&&Date.now()-Date.parse(String(d).replace(' ','T')+'Z')>30*864e5)return;if(showInv||!s.wd_invalidated_at)v.push({s:s,i:i})});return v}
  function renderMine(){
    $('mine').innerHTML=mineView().length?mineView().slice(minePage*10,minePage*10+10).map(function(x,pi){var s=x.s,i=x.i;
     var d=s.status==='draft';
@@ -261,5 +262,4 @@ h1{display:block;width:max-content;max-width:78%;margin:24px auto 20px;padding:1
  };
  start();
 })();
-</script><div style="text-align:center;font-size:.8rem;margin:14px 0"><a href="manage.html" style="color:#8a90a3">管理者の方はこちら</a></div>
-</body></html>
+</script></body></html>
