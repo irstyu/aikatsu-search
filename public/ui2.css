@@ -743,5 +743,5 @@ input[type=checkbox]#invTgl:checked{background:#ee3f8e}input[type=checkbox]#invT
 .fxtoast,.fxtoast.ok,.fxtoast.err{background:#ffe4f0!important;border:0!important;color:#8c1e4c!important;touch-action:none}
 html body #saveAllBtn{border:0!important;background:linear-gradient(#fea8cb,#fe76b6)!important;box-shadow:0 6px 0 #e85b91,0 10px 16px rgba(232,91,145,.3)!important;padding:14px 12px;margin-bottom:6px}
 html body #saveAllBtn:active{transform:translateY(5px);box-shadow:0 1px 0 #e85b91!important}
-html body #pageTitle,html body h1{background:#fe76b6!important;color:#fff!important;border-color:#fff!important;box-shadow:0 0 0 4px #fe76b6,0 8px 18px rgba(254,118,182,.35)!important;font-size:1.4rem!important}
-html body #pageTitle *,html body h1 *{color:#fff!important}
+html body #pageTitle,html body h1:not(.hero h1){display:inline-block;background:#e85b91!important;color:#fff!important;border:3px solid #fff!important;border-radius:999px!important;padding:8px 28px!important;box-shadow:0 0 0 3px #e85b91,0 8px 18px rgba(254,118,182,.35)!important;font-size:1.4rem!important}
+html body #pageTitle *,html body h1:not(.hero h1) *{color:#fff!important}
