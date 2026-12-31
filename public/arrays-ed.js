@@ -89,7 +89,8 @@
       } };
   }
   function load(ed, done) {
-    var F = window.Fragments; st[ed] = { state: 'loading', list: [] };
+    var F = window.Fragments; var cbs = done ? [done] : []; st[ed] = { state: 'loading', list: [], cbs: cbs };
+    done = function () { cbs.slice().forEach(function (f) { f(); }); }; // 後から開いた画面にも、読み込み完了を知らせる
     if (window.CardMaster) CardMaster.load(ed).then(function () { done && done(); });
     F.load(ed, { fetch: window.fetch.bind(window), storage: storage, code: ls('aikatsu_code_v2'), ownerKey: ls('aikatsu_owner_key_v1') || ss('aikatsu_owner_key_v1'),
       signal: function () { return window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined; } }).then(function (d) {
@@ -99,14 +100,14 @@
     });
   }
   API.body = function (ed, active, redraw) { // 一覧の本体(読み込み前は案内を出し、読み込めたら描き直す)
-    if (!st[ed]) load(ed, redraw);
+    if (!st[ed]) load(ed, redraw); else if (st[ed].state === 'loading' && redraw) st[ed].cbs.push(redraw);
     var s = st[ed];
     if (s.state === 'loading') return '<div class="empty">読み込み中…</div>';
     if (s.state === 'auth') return '<div class="empty">この弾の配列は、アクセスコードを入れると見られます。</div>';
     if (s.state === 'err') return '<div class="empty">読み込めませんでした。通信を確認して、もう一度開いてください。</div>';
     return (window.CardMaster && !CardMaster.peek(ed) ? '<div class="empty">カード情報を読み込み中…</div>' : '') + gridBody(s.list, active, ctx(ed));
   };
-  API.list = function (ed, redraw) { if (!st[ed]) load(ed, redraw); var s = st[ed]; return s.state === 'ok' ? s.list : null; };
+  API.list = function (ed, redraw) { if (!st[ed]) load(ed, redraw); else if (st[ed].state === 'loading' && redraw) st[ed].cbs.push(redraw); var s = st[ed]; return s.state === 'ok' ? s.list : null; };
   API.find = function (ed, id) { var s = st[ed]; return s && s.list.filter(function (f) { return f.id === id; })[0] || null; };
   API.len = function (ed, id) { var f = API.find(ed, id); return f ? f.slots.length : 0; };
   API.reload = function (ed) { delete st[ed]; };

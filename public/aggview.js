@@ -116,15 +116,19 @@
     if (st.building) h += '<span class="ag-chip a">作り直し中</span>';
     else if (st.needs_rebuild) h += '<span class="ag-chip a">作り直し待ち</span>';
     if (st.pending > 0) h += '<span class="ag-chip a">未処理 ' + st.pending + '件</span>';
-    h += '<button type="button" class="btn" data-fold="1" style="margin-left:auto">格納する</button></div>';
+    var open = !!(ctx.open && ctx.open[st.edition]), hopen = !!(ctx.hist && ctx.hist[st.edition]);
+    var done = function (it) { return (it.admin_state === 'confirmed' || it.status === 'confirmed') && !it.needs_review; };
+    var all = st.assemblies || [], old = all.filter(done);
+    h += '<button type="button" class="btn fill" data-hist="' + E(st.edition) + '" style="margin-left:auto">履歴 ' + old.length + '</button><button type="button" class="btn" data-fold="' + E(st.edition) + '">' + (open ? '格納する' : '開く') + '</button></div>';
+    h += '<div class="ag-hist"' + (hopen ? '' : ' style="display:none"') + '><div class="note2">確定した配列</div>' + (old.length ? old.map(function (it) { return itemRow(it, ctx, false); }).join('') : '<div class="note2">まだありません</div>') + '</div>';
     h += '<div class="note2">処理済み ' + (st.processed || 0) + '件 ・ 未処理 ' + (st.pending || 0) + '件 ・ 最終処理 ' + E(jst(st.last_run_at)) + '(日本時間)</div>';
     if (st.last_error) h += '<div class="msg show err" style="margin:6px 0">直近のエラー: ' + E(st.last_error) + '</div>';
     var s = statsText(st.stats);
     if (s) h += '<div class="note2">' + E(s) + '</div>';
-    h += '<div class="ag-fold">';
-    var as = (st.assemblies || []);
-    if (as.some(function (it) { return it.cyclic || it.length >= 100; })) h += '<div class="row2 ag-bulk"><button type="button" class="btn" data-selall="1">100枠そろいを全て選ぶ</button><button type="button" class="btn fill" data-bulk="confirmed">選んだものを確定</button><button type="button" class="btn" data-bulk="null">確定を取り消す</button></div>';
-    h += as.length ? as.map(function (it) { return itemRow(it, ctx, false); }).join('') : '<div class="note2">まだ組み立てられた配列候補はありません</div>';
+    h += '<div class="ag-fold"' + (open ? '' : ' style="display:none"') + '>';
+    var as = all.filter(function (it) { return !done(it); });
+    if (as.some(function (it) { return it.cyclic || it.length >= 100; })) h += '<div class="row2 ag-bulk"><button type="button" class="btn" data-selall="1">100枠そろいを全て選ぶ</button><button type="button" class="btn fill" data-bulk="confirmed">選んだものを確定</button></div>';
+    h += as.length ? as.map(function (it) { return itemRow(it, ctx, false); }).join('') : '<div class="note2">未確定・要確認の配列候補はありません</div>';
     h += knownHtml(st, ctx);
     h += '</div>';
     h += '<div class="row2"><button type="button" class="btn red" data-rb="' + E(st.edition) + '">この弾の集計を作り直す</button></div></div>';
@@ -151,16 +155,18 @@
     (it.anomaly || []).forEach(function (a) { h += '<div class="ag-an">' + E(anomalyText(a)) + '</div>'; });
     h += '<div class="note2">報告が一番少ない枠: 投稿' + it.min_support + '件(自動確定には、どの枠も' + minSup + '件以上が必要) ・ もとになった並び ' + it.runs + '件 ・ 食い違いでつながなかった ' + it.contra + '回' +
       (it.confirmed_at ? ' ・ 自動確定 ' + E(jst(it.confirmed_at)) : '') + '</div>';
-    h += '<div class="row2">' +
+    var locked = (it.admin_state === 'confirmed' || it.status === 'confirmed') && !it.needs_review;
+    if (locked) h += '<div class="row2"><button type="button" class="btn" id="agEdit">修正する</button></div>';
+    h += '<div class="ag-ops"' + (locked ? ' style="display:none"' : '') + '><div class="row2">' +
       (it.admin_state === 'confirmed' ? '<button type="button" class="btn red" data-st="null">確定を取り消す</button>' : '<button type="button" class="btn fill" data-st="confirmed"' + (it.cyclic || it.length >= 100 ? '' : ' disabled') + '>確定にする</button>') +
       (it.admin_state === 'provisional' ? '<button type="button" class="btn" data-st="null">仮確定を解除</button>' : '<button type="button" class="btn blue" data-st="provisional">仮確定にする</button>') +
       (it.admin_state !== 'ack' && !(it.anomaly || []).length ? '' : it.admin_state === 'ack' ? '<button type="button" class="btn" data-st="null">確認済みを解除</button>' : '<button type="button" class="btn fill" data-st="ack"' + ((it.anomaly || []).length ? '' : ' disabled') + '>確認済みにする</button>') +
-      '</div><div style="margin:18px 0 6px"><button type="button" class="btn fill" id="agDClose" style="display:block;width:100%">× 閉じる</button></div>';
+      '</div></div><div style="margin:18px 0 6px"><button type="button" class="btn fill" id="agDClose" style="display:block;width:100%">× 閉じる</button></div>';
     h += '<div class="note2">確定にする=管理者が「正しい」と判断して、自動確定と同じ扱いにします(100枠そろったものだけ。取り消せます)。仮確定は、100枠そろう前でも管理者が「この並びで確定」とするものです(閾値なし)。'+((it.anomaly||[]).length||it.admin_state==='ack'?'確認済みは、要確認の印を了承して、自動確定を止めないようにするものです(どちらか一方だけ付きます)。':'')+'</div>';
     h += '<div class="note2">既知配列への紐づけ: <b>' + E(it.link ? linkText(it) : 'なし') + '</b>' + (it.link && it.link.source === 'auto' ? '(並びの一致で自動表示。手動で決めると、自動判定では上書きしません)' : '') + '</div>' +
-      '<div class="row2"><select id="agLinkSel" class="ag-sel2"><option value="">配列を選ぶ</option>' + [1,2,3,4,5,6,7,8,9,10,11,12].sort(function (a, b) { return dispNo(it.edition, a) - dispNo(it.edition, b); }).map(function (n) { return '<option value="' + n + '"' + (it.link && it.link.no === n ? ' selected' : '') + '>' + arrLabel(it.edition, n) + '</option>'; }).join('') + '<option value="0">紐づけなし</option></select>' +
+      '<div class="ag-ops"' + (locked ? ' style="display:none"' : '') + '><div class="row2"><select id="agLinkSel" class="ag-sel2"><option value="">配列を選ぶ</option>' + [1,2,3,4,5,6,7,8,9,10,11,12].sort(function (a, b) { return dispNo(it.edition, a) - dispNo(it.edition, b); }).map(function (n) { return '<option value="' + n + '"' + (it.link && it.link.no === n ? ' selected' : '') + '>' + arrLabel(it.edition, n) + '</option>'; }).join('') + '<option value="0">紐づけなし</option></select>' +
       '<button type="button" class="btn fill" id="agLinkSet">この配列に紐づける</button>' +
-      (it.link && it.link.source !== 'auto' ? '<button type="button" class="btn" id="agLinkOff">手動の紐づけを外す</button>' : '') + '</div>';
+      (it.link && it.link.source !== 'auto' ? '<button type="button" class="btn" id="agLinkOff">手動の紐づけを外す</button>' : '') + '</div></div>';
     h += '<label class="ag-only"><input type="checkbox" id="agOnly"> 気になる枠だけ(候補が複数・報告が少ない)</label><div class="ag-slots" id="agSlots">';
     (it.slots || []).forEach(function (s, i) {
       var ks = Object.keys(s.k).sort(function (a, b) { return s.k[b] - s.k[a] || keyN(a) - keyN(b); });

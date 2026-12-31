@@ -43,6 +43,7 @@ function nArr(){return db.editions[ed].arrays}
 function draw(){
  $('dbEd').innerHTML=Object.keys(db.editions).map(function(e){return'<option value="'+e+'"'+(edConf(e)?' data-pink="1"':'')+(e===ed?' selected':'')+'>'+esc(db.editions[e].label)+'</option>'}).join('');
  var o='',ord=[];for(var a=1;a<=nArr();a++)ord.push(a);ord.sort(function(x,y){return dispArr(x)-dispArr(y)||x-y});ord.forEach(function(a){o+='<option value="'+a+'"'+(arrConf(a)?' data-pink="1"':'')+(String(a)===arr?' selected':'')+'>配列 No.'+dispArr(a)+'</option>'});$('dbArr').innerHTML=o;applyOwner();
+ if(ed!=='1'&&window.ArrEd&&ArrEd.body&&ArrEd.body(ed,null,null)==='<div class="empty">読み込み中…</div>'){$('dbGrid').innerHTML='<div class="empty" style="grid-column:1/-1">読み込み中…</div>';$('dbProg').innerHTML='';window.__dbk='';return}
  var c={confirmed:0,estimated:0,unknown:0,none:0},g='';
  for(var s=1;s<=100;s++){var e=eff(arr,s),st=e.src==='none'?'none':e.cert;c[st]++;
   g+='<button class="dbc r-'+e.rarity+' st-'+st+'" data-s="'+s+'"><b>'+s+'</b><span class="rr">'+(e.rarity==='PAR'?'PR★':(e.rarity||''))+'</span>'+(e.ids&&e.ids.length?'<small>'+e.ids[0]+(e.ids.length>1?'+':'')+'</small>':'')+'</button>'}
