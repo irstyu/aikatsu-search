@@ -80,7 +80,7 @@ const dL = (await call('GET', '/api/admin/agg/items/' + aL.id, { owner: O })).j.
 const hL = AggView.detailHtml(dL, ctx), hR = AggView.detailHtml(dR, ctx);
 T('detail: 100 slot rows', (hL.match(/class="ag-s[ "]/g) || []).length === 100, (hL.match(/class="ag-s[ "]/g) || []).length);
 T('detail: weak slot shows other candidates', hR.includes('ag-s w') && hR.includes('他:') && hR.includes('E2-400'), hR.slice(0, 200));
-T('detail: buttons by state', hL.includes('data-st="provisional"') && !hL.includes('data-st="ack"') && !hR.includes('data-st="ack" disabled') && hR.includes('data-st="confirmed" disabled') && hL.includes('data-st="confirmed">') && hR.includes('data-st="ack"') && hR.includes('data-st="provisional"'));
+T('detail: buttons by state', hL.includes('data-st="provisional"') && !hL.includes('data-st="ack"') && !hR.includes('data-st="ack" disabled') && hR.includes('data-st="confirmed">') && hL.includes('data-st="confirmed">') && hR.includes('data-st="ack"') && hR.includes('data-st="provisional"'));
 const ctxX = { ...ctx, nm: () => '<img src=x onerror=1>' };
 T('detail: names are escaped', !AggView.detailHtml(dL, ctxX).includes('<img') && AggView.detailHtml(dL, ctxX).includes('&lt;img'));
 
