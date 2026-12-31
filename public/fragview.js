@@ -117,7 +117,7 @@
   function draw() {
     var ed = edNow(), open = !hasArrays(ed);
     ensure(ed); loadMap(ed);
-    var d = mem[ed], frags = ((d && d.fragments) || []).filter(function (f) { return f.status !== 'provisional' && f.status !== 'confirmed'; });
+    var d = mem[ed], frags = ((d && d.fragments) || []).filter(function (f) { return f.status !== 'provisional' && f.status !== 'confirmed' && f.slots.length < 100; });
     var minLen = F.getMin(storage, d && d.params && d.params.frag_min);
     var shown = frags.filter(function (f) { return f.slots.length >= minLen; }).length;
     var hist = histories[currentSide];
