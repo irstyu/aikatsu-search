@@ -90,7 +90,7 @@
       if (same) meta += '<br><span class="fragref">参考: 合わなかった' + x.miss.length + '枚のうち' + same + '枚は、その枠の候補と同じレアリティです(一致には数えていません)</span>';
     }
     var a = x.beyond ? [] : ahead(ed, f, x.last);
-    return '<div class="cardresult frag"><div class="crin"><div class="rhead"><strong>' + (ST[f.status] || '復元中') + 'の断片(' + f.slots.length + '枚)</strong><span class="matchtype' + (x.kind === 'cont' ? '' : ' gap') + '">' + label + '</span></div>' +
+    return '<div class="cardresult frag"><div class="crin"><div class="rhead">' + (layout === 'dual' ? sideDot(x.side) : '') + '<strong>' + (ST[f.status] || '復元中') + 'の断片(' + f.slots.length + '枚)</strong><span class="matchtype' + (x.kind === 'cont' ? '' : ' gap') + '">' + label + '</span></div>' +
       '<div class="meta">' + meta + '</div>' +
       '<div class="rares"><b>この先の高レア(分かっている範囲)</b>' + (a.length ? a.slice(0, SHOW).join('') + (a.length > SHOW ? more('続きを表示(' + (a.length - SHOW) + '件)', 'たたむ', a.slice(SHOW).join('')) : '') : '<div class="meta">この先に、分かっている高レアはありません</div>') + '</div>' +
       '<button type="button" class="restbtn fragall" data-i="' + i + '">断片の全カードを見る</button><div class="fraglist" hidden></div></div></div>';
@@ -113,6 +113,20 @@
     return '<div class="fragstat warn">' + why + '、まだ表示できる情報がありません。</div>';
   }
 
+  // 片側ぶんの断片の照合
+  function sideFrags(ed, side, hist, frags, minLen, shown, open) {
+    var th = partTh(), c = F.classify(frags, hist, { th: th, minLen: minLen });
+    var total = c.cont.length + c.ord.length + c.part.length;
+    c.cont.concat(c.ord, c.part).forEach(function (x) { x.side = side; });
+    var ctl = open ? '<span class="thctl"><span>一致率</span><button type="button" onclick="setPartTh(-10)" aria-label="しきい値を下げる">−</button><b>' + th + '%以上</b><button type="button" onclick="setPartTh(10)" aria-label="しきい値を上げる">＋</button></span>' : '';
+    var near = c.ord.filter(function (x) { return x.gaps <= ORD_FAR; }), far = c.ord.filter(function (x) { return x.gaps > ORD_FAR; });
+    var html = section(ed, '連続一致の断片', c.cont, hist) + section(ed, '順番一致の断片', near, hist) +
+      (far.length ? more('間が大きい断片(' + far.length + '件)を表示', 'たたむ', far.map(function (x) { return cardHtml(ed, x, hist); }).join('')) : '') +
+      section(ed, '部分一致の断片', c.part, hist, ctl);
+    if (!total) html += '<div class="sectnone">' + (shown ? '一致する断片はありません' : minLen + '枚以上の断片は、まだありません') + '</div>';
+    return { total: total, html: html };
+  }
+
   var lastHtml = null;
   function draw() {
     var ed = edNow(), open = !hasArrays(ed);
@@ -120,26 +134,19 @@
     var d = mem[ed], frags = ((d && d.fragments) || []).filter(function (f) { return f.status !== 'provisional' && f.status !== 'confirmed' && f.slots.length < 100; });
     var minLen = F.getMin(storage, d && d.params && d.params.frag_min);
     var shown = frags.filter(function (f) { return f.slots.length >= minLen; }).length;
-    var hist = histories[currentSide];
+    var sides = viewSides(), any = sides.some(function (s) { return histories[s].length; });
     // 確定配列がある弾では、断片が1つも無いうちは何も出さない
-    if (!open && ((!frags.length && !(d && d.reason === 'auth')) || !hist.length)) { if (lastHtml !== '') box.innerHTML = lastHtml = ''; return; }
+    if (!open && ((!frags.length && !(d && d.reason === 'auth')) || !any)) { if (lastHtml !== '') box.innerHTML = lastHtml = ''; return; }
     list = [];
     var head = '<div class="resulttitle"><h2>復元中の配列(参考)</h2></div><div class="fragnote">みんなの投稿から復元している途中の情報です。確定した配列ではありません。表示する断片の長さの下限は3枚です。</div>' +
       status(d) +
       '<div class="fragmin"><label>表示する断片の長さ <input type="number" inputmode="numeric" min="3" max="100" id="fragMin" value="' + minLen + '"> 枚以上</label><span>' + shown + '個</span></div>';
-    var body = '', total = 0;
-    if (hist.length) {
-      var th = partTh(), c = F.classify(frags, hist, { th: th, minLen: minLen });
-      total = c.cont.length + c.ord.length + c.part.length;
-      var ctl = open ? '<span class="thctl"><span>一致率</span><button type="button" onclick="setPartTh(-10)" aria-label="しきい値を下げる">−</button><b>' + th + '%以上</b><button type="button" onclick="setPartTh(10)" aria-label="しきい値を上げる">＋</button></span>' : '';
-      var near = c.ord.filter(function (x) { return x.gaps <= ORD_FAR; }), far = c.ord.filter(function (x) { return x.gaps > ORD_FAR; });
-      body = section(ed, '連続一致の断片', c.cont, hist) + section(ed, '順番一致の断片', near, hist) +
-        (far.length ? more('間が大きい断片(' + far.length + '件)を表示', 'たたむ', far.map(function (x) { return cardHtml(ed, x, hist); }).join('')) : '') +
-        section(ed, '部分一致の断片', c.part, hist, ctl);
-      if (!total) body += '<div class="sectnone">' + (shown ? '一致する断片はありません' : minLen + '枚以上の断片は、まだありません') + '</div>';
-      if (open) $('candidateCount').textContent = '復元中の候補 ' + total + '件';
-    }
-    if (!hist.length) body = '<div class="sectnone">カードを入力すると、一致する断片がここに出ます</div>';
+    var res = sides.map(function (s) {
+      var h = histories[s];
+      return h.length ? Object.assign({ s: s }, sideFrags(ed, s, h, frags, minLen, shown, open)) : { s: s, html: null };
+    });
+    var body = any ? sideWrap(res) : '<div class="sectnone">カードを入力すると、一致する断片がここに出ます</div>';
+    if (open && any) $('candidateCount').textContent = '復元中の候補 ' + countText(res);
     var html = head + body;
     if (html !== lastHtml) box.innerHTML = lastHtml = html; // 中身が同じなら作り直さない(開いた一覧を保つ)
   }

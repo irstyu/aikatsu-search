@@ -30,6 +30,30 @@
     });
   }
 
+  // 現在位置より先の高レア枠。周回する配列は一周ぶん、そうでなければ分かっている終わりまで
+  function ahead(f, last, ctx) {
+    var out = [], L = f.slots.length, max = f.cyclic ? L - 1 : L - 1 - last;
+    for (var d = 1; d <= max; d++) {
+      var slot = f.slots[(last + d) % L], r = slotRarity(slot, ctx);
+      if (r === 'PAR' || r === 'PR' || r === 'ER') out.push({ d: d, slot: slot, r: r });
+    }
+    return out;
+  }
+  function aheadHtml(f, last, ctx) {
+    var all = ahead(f, last, ctx), pi = -1;
+    all.some(function (x, i) { if (x.r === 'PAR') { pi = i; return true; } return false; });
+    var cut = pi >= 0 ? Math.max(pi + 1, 5) : 5;
+    function line(x) {
+      return '<div class="rareline rarity-' + x.r + '"><span class="distance">あと' + x.d + '枚</span>' + ctx.badge(x.r) + '<div class="optname-container">' + x.slot.map(function (o) {
+        var i = ctx.info(o[0], o[1]), img = ctx.img(o[0], !!o[1]);
+        return '<div class="rare-opt">' + (img ? ctx.cbox(img, { id: o[0], star: !!o[1], name: i.name, land: !!i.landscape }, 'thumb') : '') + '<span>' + (o[1] ? 'PR★ ' : '') + o[0] + (i.name ? ':' + ctx.esc(i.name) : '') + '</span></div>';
+      }).join('') + '</div></div>';
+    }
+    var rest = all.slice(cut), n = rest.length;
+    return '<div class="rares"><b>この先の高レア枠</b>' + (all.length ? all.slice(0, cut).map(line).join('') : '<div class="meta">この先に、分かっている高レアはありません</div>') +
+      (n ? '<button type="button" class="restbtn" data-open="続きを表示(' + n + '件)" data-close="たたむ" onclick="event.stopPropagation();toggleColl(this)">続きを表示(' + n + '件)</button><div class="coll"><div class="colli">' + rest.map(line).join('') + '</div></div>' : '') + '</div>';
+  }
+
   // ctx = { esc, badge(r), img(id, star), cbox(img, o, kind), info(id, star) -> {name, rarity} }
   function gridBody(list, active, ctx) {
     if (!list.length) return '<div class="empty">この弾の配列はまだありません。確定・仮確定した配列がここに出ます。</div>';
@@ -67,7 +91,7 @@
       '</div><div class="slotlist">' + slots + '</div>';
   }
 
-  var API = { label: label, pick: pick, gridBody: gridBody, detailHtml: detailHtml, parSlot: parSlot, sortPar: sortPar, dispMap: dispMap };
+  var API = { label: label, pick: pick, gridBody: gridBody, detailHtml: detailHtml, parSlot: parSlot, sortPar: sortPar, dispMap: dispMap, ahead: ahead };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 
   // ---- 画面とのつなぎ(ブラウザだけ) ----
@@ -110,6 +134,7 @@
   API.list = function (ed, redraw) { if (!st[ed]) load(ed, redraw); else if (st[ed].state === 'loading' && redraw) st[ed].cbs.push(redraw); var s = st[ed]; return s.state === 'ok' ? s.list : null; };
   API.find = function (ed, id) { var s = st[ed]; return s && s.list.filter(function (f) { return f.id === id; })[0] || null; };
   API.len = function (ed, id) { var f = API.find(ed, id); return f ? f.slots.length : 0; };
+  API.aheadHtml = function (ed, f, last) { return aheadHtml(f, last, ctx(ed)); };
   API.reload = function (ed) { delete st[ed]; };
   API.html = function (ed, id, hi) { var f = API.find(ed, id), s = st[ed]; return f ? (window.CardMaster && !CardMaster.peek(ed) ? '<div class="empty">カード情報を読み込み中…</div>' : '') + detailHtml(f, hi, ctx(ed), s ? dispMap(s.list) : null) : ''; };
   API.dispMapFor = function (ed) { var s = st[ed]; return s && s.state === 'ok' ? dispMap(s.list) : null; };

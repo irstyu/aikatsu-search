@@ -4,14 +4,14 @@ var $=function(i){return document.getElementById(i)};
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 var KEY='aikatsu_input_v1',adv={sig:'',map:{}};
 function sig(){return['left','right'].map(function(s){return histories[s].map(function(c){return c.id+':'+c.name}).join(',')}).join('|')}
-window.advOf=function(no){return(adv.sig===sig()&&adv.map[no]!==undefined)?adv.map[no]:null};
+window.advOf=function(no,side){var k=(side||currentSide)+':'+no;return(adv.sig===sig()&&adv.map[k]!==undefined)?adv.map[k]:null};
 function persist(){try{sessionStorage.setItem(KEY,JSON.stringify({left:histories.left,right:histories.right,side:currentSide,adv:adv,ed:($('editionSelect')||{}).value}))}catch(e){}}
 try{var s0=JSON.parse(sessionStorage.getItem(KEY));if(s0){
  histories.left.splice(0,histories.left.length,...(s0.left||[]));histories.right.splice(0,histories.right.length,...(s0.right||[]));
  if(s0.adv&&s0.adv.map)adv=s0.adv;if(s0.ed&&$('editionSelect'))$('editionSelect').value=s0.ed;switchSide(s0.side==='left'?'left':'right')}}catch(e){}
 var r0=window.render;window.render=function(){var v=r0.apply(this,arguments);persist();return v};
 ['goNextCard','goPrevCard'].forEach(function(n){var f=window[n];window[n]=function(){var v=f.apply(this,arguments);
- if(currentActiveArray){if(adv.sig!==sig()){adv={sig:sig(),map:{}}}adv.map[currentActiveArray]=currentActiveSlotIndex;persist()}return v}});
+ if(currentActiveArray){if(adv.sig!==sig()){adv={sig:sig(),map:{}}}adv.map[(window.viewSide||currentSide)+':'+currentActiveArray]=currentActiveSlotIndex;persist()}return v}});
 
 // ===== 見た目の追加設定 =====
 var st=document.createElement('style');st.textContent=

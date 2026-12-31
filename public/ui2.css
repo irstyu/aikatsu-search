@@ -745,3 +745,10 @@ html body #saveAllBtn{border:0!important;background:linear-gradient(#fea8cb,#fe7
 html body #saveAllBtn:active{transform:translateY(5px);box-shadow:0 1px 0 #e85b91!important}
 html body #pageTitle,html body h1:not(.hero h1){display:table;margin-left:auto;margin-right:auto;background:#e85b91!important;color:#fff!important;border:3px solid #fff!important;border-radius:999px!important;padding:8px 28px!important;box-shadow:0 0 0 3px #e85b91,0 8px 18px rgba(254,118,182,.35)!important;font-size:1.4rem!important}
 html body #pageTitle *,html body h1:not(.hero h1) *{color:#fff!important}
+
+/* 2026-12-31: 配列候補・断片を左右それぞれ出すときの目印(プレートと同じ色) */
+.sdot{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:.8rem;font-weight:800;line-height:1}
+.sdot-left{background:#0fb5e8}.sdot-right{background:#ff7355}
+.sidegrp{margin-bottom:18px}
+.sidehead{display:flex;align-items:center;gap:8px;margin:10px 2px 8px;color:#ee3f8e}
+.cardresult .rhead .sdot{margin-right:6px}

@@ -415,7 +415,7 @@ function dispNo1(no){return DISP1[no]||no}
 function toggleColl(b){const c=b.nextElementSibling;if(!c)return;const o=c.classList.toggle('open');b.classList.toggle('open',o);if(b.dataset.open)b.textContent=o?b.dataset.close:b.dataset.open}
 function rareLineHtml(r){const optHtml=r.slot.options.map(o=>{const img=getCardImagePath(o.id,o.star,'1');const imgTag=img?cbox(img,o,'thumb'):'';return `<div class="rare-opt">${imgTag}<span>${o.star?'PR★ ':''}${o.id}:${esc(o.name)}</span></div>`}).join('');return `<div class="rareline rarity-${r.slot.rarity}"><span class="distance">あと${r.distance}枚</span>${badge(r.slot.rarity)}<div class="optname-container">${optHtml||'カード名未記載'}</div></div>`}
 function jumpToParallel(){if(!currentActiveArray)return;const idx=[];if(arrEd!=='1'&&window.ArrEd){const f=ArrEd.find(arrEd,currentActiveArray);if(!f)return;f.slots.forEach((s,i)=>{if(s.some(o=>o[1]))idx.push(i)})}else{const sl=arrays[currentActiveArray];if(!sl)return;sl.forEach((s,i)=>{if(s.rarity==='PAR')idx.push(i)})}if(!idx.length)return;let t=idx.find(i=>i>currentActiveSlotIndex);if(t===undefined)t=idx[0];const el=document.getElementById('slot-'+t);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}}
-function jumpPar(no,last){viewArrayDetail(no,last);setTimeout(jumpToParallel,500)}
+function jumpPar(no,last,side){viewArrayDetail(no,last,side);setTimeout(jumpToParallel,500)}
 
 // ---- 部分一致: 入力と同じ長さの窓を、配列上で1枠ずつずらして(100枠→1枠の周回も含む)、位置ごとに一致した枚数で評価する ----
 // 入力は1つのシリンダーから連続で出たカードの並びなので、「連続した並びのなかの一部が登録外のカードに入れ替わっている」ものを拾う
@@ -458,11 +458,11 @@ function topCandidate(hist){
  const pi=parInfo(x.slots);
  return{no:x.no,last:x.match.last,passed:!!(pi&&pi.p<=x.match.last)}
 }
-function cardResultHtml(x,hist){
-  const m=Object.assign({},x.match), ov=window.advOf?advOf(x.no):null; if(ov!==null)m.last=ov; const rr=nextRare(x.slots,m.last), pi=parInfo(x.slots);
+function cardResultHtml(x,hist,side){
+  const m=Object.assign({},x.match), ov=window.advOf?advOf(x.no,side):null; if(ov!==null)m.last=ov; const rr=nextRare(x.slots,m.last), pi=parInfo(x.slots);
   let parHtml='';
   if(pi){const passed=pi.p<=m.last, d=pi.p-m.last;
-   parHtml=`<div class="parline"><div class="parrow"><span class="parbadge ${passed?'done':'todo'}">${passed?'パラレル通過済み('+pi.n+'枠目)':'パラレルまだ(あと'+d+'枚)'}</span><button type="button" class="parjump" onclick="event.stopPropagation();jumpPar('${x.no}',${m.last})">パラレルまでジャンプ</button></div><div class="parname">PR★${esc(pi.name)}${pi.more?` <button type="button" class="parmore" data-open="ほか${pi.more}種▾" data-close="ほか${pi.more}種▴" onclick="event.stopPropagation();toggleColl(this)">ほか${pi.more}種▾</button><div class="coll"><div class="colli"><div class="parnames">${pi.names.slice(1).map(n=>'PR★'+esc(n)).join('<br>')}</div></div></div>`:''}</div></div>`}
+   parHtml=`<div class="parline"><div class="parrow"><span class="parbadge ${passed?'done':'todo'}">${passed?'パラレル通過済み('+pi.n+'枠目)':'パラレルまだ(あと'+d+'枚)'}</span><button type="button" class="parjump" onclick="event.stopPropagation();jumpPar('${x.no}',${m.last},'${side}')">パラレルまでジャンプ</button></div><div class="parname">PR★${esc(pi.name)}${pi.more?` <button type="button" class="parmore" data-open="ほか${pi.more}種▾" data-close="ほか${pi.more}種▴" onclick="event.stopPropagation();toggleColl(this)">ほか${pi.more}種▾</button><div class="coll"><div class="colli"><div class="parnames">${pi.names.slice(1).map(n=>'PR★'+esc(n)).join('<br>')}</div></div></div>`:''}</div></div>`}
   const restHtml=rr.rest.length?`<button type="button" class="restbtn" data-open="続きを表示(${rr.rest.length}件)" data-close="たたむ" onclick="event.stopPropagation();toggleColl(this)">続きを表示(${rr.rest.length}件)</button><div class="coll"><div class="colli">${rr.rest.map(rareLineHtml).join('')}</div></div>`:'';
   let label,meta;
   if(x.kind==='part'){
@@ -474,8 +474,8 @@ function cardResultHtml(x,hist){
    label=x.kind==='cont'?' 連続一致':'順番一致・間に'+x.match.gaps+'枠';
    meta=`${hist.length}枚が一致 / 現在位置:${m.last+1}枠目`;
   }
-  return `<div role="button" tabindex="0" class="cardresult${x.kind==='cont'?' cont':''}" onclick="viewArrayDetail('${x.no}', ${m.last})"><div class="crin">
-    <div class="rhead"><strong>No.${dispNo1(x.no)}</strong><span class="matchtype ${x.kind==='cont'?'':'gap'}">${label}</span></div>
+  return `<div role="button" tabindex="0" class="cardresult${x.kind==='cont'?' cont':''}" onclick="viewArrayDetail('${x.no}', ${m.last}, '${side}')"><div class="crin">
+    <div class="rhead">${layout==='dual'?sideDot(side):''}<strong>No.${dispNo1(x.no)}</strong><span class="matchtype ${x.kind==='cont'?'':'gap'}">${label}</span></div>
     <div class="meta">${meta}</div>
     ${parHtml}
     <div class="tap-hint">タップでこの配列の現在位置&全カードを見る</div>
@@ -484,11 +484,11 @@ function cardResultHtml(x,hist){
 }
 // far=間が大きい候補(順番一致で間が20枠を超えるもの)。消さずに、初期状態では畳んでおく
 const ORD_FAR=20;
-function sectionHtml(cls,title,list,hist,extra,note,far){
+function sectionHtml(cls,title,list,hist,extra,note,far,side){
   far=far||[];
-  const farHtml=far.length?`<button type="button" class="restbtn farbtn" data-open="間が大きい候補(${far.length}件)を表示" data-close="間が大きい候補をたたむ" onclick="event.stopPropagation();toggleColl(this)">間が大きい候補(${far.length}件)を表示</button><div class="coll"><div class="colli">${far.map(x=>cardResultHtml(x,hist)).join('')}</div></div>`:'';
+  const farHtml=far.length?`<button type="button" class="restbtn farbtn" data-open="間が大きい候補(${far.length}件)を表示" data-close="間が大きい候補をたたむ" onclick="event.stopPropagation();toggleColl(this)">間が大きい候補(${far.length}件)を表示</button><div class="coll"><div class="colli">${far.map(x=>cardResultHtml(x,hist,side)).join('')}</div></div>`:'';
   const none=(!list.length&&!far.length)?'<div class="sectnone">該当なし</div>':(!list.length?'<div class="sectnone">間が近い候補はありません</div>':'');
-  return `<div class="sect sect-${cls}"><div class="secthead"><h3>${title}</h3><span class="sectcnt">${list.length+far.length}件</span>${extra||''}</div>${note?`<div class="sectnote">${note}</div>`:''}${list.map(x=>cardResultHtml(x,hist)).join('')}${none}${farHtml}</div>`;
+  return `<div class="sect sect-${cls}"><div class="secthead"><h3>${title}</h3><span class="sectcnt">${list.length+far.length}件</span>${extra||''}</div>${note?`<div class="sectnote">${note}</div>`:''}${list.map(x=>cardResultHtml(x,hist,side)).join('')}${none}${farHtml}</div>`;
 }
 
 const chipCache={};
@@ -507,18 +507,33 @@ function render(){
  $('searchView').classList.toggle('dualmode',layout==='dual');
  $('layoutSeg').querySelectorAll('.seg').forEach(function(b){b.classList.toggle('on',b.dataset.m===layout)});$('layoutSeg').classList.toggle('dual',layout==='dual');placeSearch();
  SIDES.forEach(function(s){var t=$('card-'+s).querySelector('.sideTitle');if(t)t.textContent=layout==='dual'?(s==='left'?'左':'右'):(s==='left'?'左シリンダー':'右シリンダー')});
- const hist=histories[currentSide];$('candSide').textContent=SIDE_NAME[currentSide]+'シリンダー';
- if(!hist.length){$('candidateCount').textContent='入力待ち';$('results').className='empty';$('results').textContent='カードを入力すると、候補配列と次の高レア枠を表示します。';return}
- if(!hasArrays($('editionSelect').value)){edCands($('editionSelect').value,hist);return}
+ renderCandidates();
+}
+// 同時表示は左右の両方、左右表示は選んでいる側だけ
+function viewSides(){return layout==='dual'?SIDES:[currentSide]}
+function sideDot(s){return `<span class="sdot sdot-${s}">${SIDE_NAME[s]}</span>`}
+function sideWrap(results){ // results=[{s, html|null}]
+ if(layout!=='dual')return results[0].html;
+ return results.map(x=>`<div class="sidegrp"><div class="sidehead">${sideDot(x.s)}<b>${SIDE_NAME[x.s]}シリンダー</b></div>${x.html===null?'<div class="empty">入力待ち</div>':x.html}</div>`).join('');
+}
+function countText(results){return layout==='dual'?results.map(x=>SIDE_NAME[x.s]+(x.html===null?'入力待ち':x.total+'件')).join('・'):results[0].total+'件'}
+function renderCandidates(){
+ const sides=viewSides(),R=$('results'),N=$('candidateCount');
+ $('candSide').textContent=layout==='dual'?'左右同時':SIDE_NAME[currentSide]+'シリンダー';
+ if(sides.every(s=>!histories[s].length)){N.textContent='入力待ち';R.className='empty';R.textContent='カードを入力すると、候補配列と次の高レア枠を表示します。';return}
+ const ed=$('editionSelect').value;
+ if(!hasArrays(ed)){edCands(ed,sides);return}
+ const res=sides.map(s=>histories[s].length?Object.assign({s:s},sideCands(s,histories[s])):{s:s,html:null});
+ N.textContent=countText(res);R.className='';R.innerHTML=sideWrap(res);
+}
+function sideCands(side,hist){
  const th=partTh(), c=classify(hist,th), total=c.cont.length+c.ord.length+c.part.length;
- $('candidateCount').textContent=total+'件';
- $('results').className='';
  const ctl=`<span class="thctl" onclick="event.stopPropagation()"><span>一致率</span><button type="button" onclick="event.stopPropagation();setPartTh(-10)" aria-label="しきい値を下げる">−</button><b>${th}%以上</b><button type="button" onclick="event.stopPropagation();setPartTh(10)" aria-label="しきい値を上げる">＋</button></span>`;
  const seekHtml=(!c.cont.length&&!c.part.length&&!c.ord.some(function(x){return x.match.gaps<=ORD_FAR})&&c.ord.length)?'<div class="seekinfo">この並びの情報は、まだほとんど集まっていません。<b>情報求めてます！</b> 実際にこの並びで出たなら、<a href="submit.html">データ投稿</a>から投稿してもらえると助かります。</div>':'';
- $('results').innerHTML=(total?'':'<div class="empty" style="margin-bottom:10px">一致する配列が見つかりません。カードの入力間違いがないか確認してね。</div>')+seekHtml+
-  sectionHtml('cont','連続一致の配列',c.cont,hist,'','入力した順番どおりに、間を空けずに並んでいる配列です。')+
-  sectionHtml('ord','順番一致の配列',c.ord.filter(x=>x.match.gaps<=ORD_FAR),hist,'','間を飛ばしていても、カードの順番が一致している配列です。間が'+ORD_FAR+'枠を超える候補は、現場では使いにくいため、畳んでおきます。',c.ord.filter(x=>x.match.gaps>ORD_FAR))+
-  sectionHtml('part','部分一致の配列',c.part,hist,ctl,'入力した並びを、配列の全ての場所と比べます（最後の次は先頭に戻って比べます）。一致した枚数が多い順に表示します。別のカードが混ざっていても大丈夫で、一致率がしきい値以上なら候補に出します。<br>一致しなかったその別のカードは、配列情報にまだ登録がされていない求めている情報です。見つけたら「データ投稿」から投稿してもらえると助かります。');
+ return {total:total,html:(total?'':'<div class="empty" style="margin-bottom:10px">一致する配列が見つかりません。カードの入力間違いがないか確認してね。</div>')+seekHtml+
+  sectionHtml('cont','連続一致の配列',c.cont,hist,'','入力した順番どおりに、間を空けずに並んでいる配列です。',[],side)+
+  sectionHtml('ord','順番一致の配列',c.ord.filter(x=>x.match.gaps<=ORD_FAR),hist,'','間を飛ばしていても、カードの順番が一致している配列です。間が'+ORD_FAR+'枠を超える候補は、現場では使いにくいため、畳んでおきます。',c.ord.filter(x=>x.match.gaps>ORD_FAR),side)+
+  sectionHtml('part','部分一致の配列',c.part,hist,ctl,'入力した並びを、配列の全ての場所と比べます（最後の次は先頭に戻って比べます）。一致した枚数が多い順に表示します。別のカードが混ざっていても大丈夫で、一致率がしきい値以上なら候補に出します。<br>一致しなかったその別のカードは、配列情報にまだ登録がされていない求めている情報です。見つけたら「データ投稿」から投稿してもらえると助かります。',[],side)};
 }
 
 
@@ -553,17 +568,21 @@ function itemSides(item){
 }
 // 左右それぞれ、候補リストの一番上の配列でパラレル枠を通過していれば「出た」。判定できる側がすべて「出た」のときだけ記録全体が「出た」
 // 確定配列が無い弾は、入力した中にパラレルがあるかで判定する(左右とも入力があれば、両方に必要)
-// 第2弾以降の配列候補: 100枠そろった配列を、入力の順番で探す(連続一致。無ければ順番一致)
-function edCands(ed,hist){
+// 第2弾以降の配列候補: 仮確定・確定などの配列を、入力の順番で探す(連続一致。無ければ順番一致)
+function edCands(ed,sides){
  const R=$('results'),N=$('candidateCount');R.className='empty';
- const list=window.ArrEd?ArrEd.list(ed,()=>{if($('editionSelect').value===ed)render()}):null;
+ if(!window.ArrEd){N.textContent='読み込み中';R.textContent='読み込み中…';return}
+ const list=ArrEd.list(ed,()=>{if($('editionSelect').value===ed)render()});
  if(!list){const m=ArrEd.body(ed,null,()=>{});N.textContent=m.includes('読み込み中')?'読み込み中':'-';R.className='';R.innerHTML=m;return}
+ const map=ArrEd.dispMapFor(ed);
+ const res=sides.map(s=>histories[s].length?Object.assign({s:s},edSideCands(ed,list,map,s,histories[s])):{s:s,html:null});
+ N.textContent=countText(res);R.className='';R.innerHTML=sideWrap(res);
+}
+function edSideCands(ed,list,map,side,hist){
  const hit=(o,c)=>o[0]===c.id&&!!o[1]===!!c.star,found=[];
  [true,false].forEach(cont=>{if(found.length)return;list.forEach((f,k)=>{const n=f.slots.length;for(let s=0;s<n;s++){let j=0,p=s,last=s;for(;j<hist.length&&p<(f.cyclic?s+n:n);p++){const q=f.cyclic?p%n:p;if(f.slots[q].some(o=>hit(o,hist[j]))){last=q;j++}else if(cont||!j)break}if(j===hist.length){found.push({f,k,last,cont});break}}})});
- N.textContent=found.length+'件';
- if(!found.length){R.textContent=list.length?'一致する配列が見つかりません。':'この弾の配列は、まだありません。';return}
- const map=ArrEd.dispMapFor(ed);R.className='';
- R.innerHTML=found.map(x=>`<div role="button" tabindex="0" class="cardresult${x.cont?' cont':''}" onclick="openEdArray('${ed}','${x.f.id}',${x.last})"><div class="crin"><div class="rhead"><strong>${ArrEd.label(x.f.no,map)}</strong><span class="matchtype ${x.cont?'':'gap'}">${x.cont?'連続一致':'順番一致'}</span></div><div class="meta">現在位置:${x.last+1}枠目${x.f.status==='provisional'?'・仮確定':''}${x.f.slots.length<100?'・'+x.f.slots.length+'枠':''}</div><div class="tap-hint">タップでこの配列の現在位置&全カードを見る</div></div></div>`).join('');
+ if(!found.length)return{total:0,html:`<div class="empty">${list.length?'一致する配列が見つかりません。':'この弾の配列は、まだありません。'}</div>`};
+ return{total:found.length,html:found.map(x=>`<div role="button" tabindex="0" class="cardresult${x.cont?' cont':''}" onclick="openEdArray('${ed}','${x.f.id}',${x.last})"><div class="crin"><div class="rhead">${layout==='dual'?sideDot(side):''}<strong>${ArrEd.label(x.f.no,map)}</strong><span class="matchtype ${x.cont?'':'gap'}">${x.cont?'連続一致':'順番一致'}</span></div><div class="meta">現在位置:${x.last+1}枠目${x.f.status==='provisional'?'・仮確定':''}${x.f.slots.length<100?'・'+x.f.slots.length+'枠':''}</div><div class="tap-hint">タップでこの配列の現在位置&全カードを見る</div>${ArrEd.aheadHtml(ed,x.f,x.last)}</div></div>`).join('')};
 }
 // 弾を指定して配列詳細(idが無ければ一覧)を開く。読み込みを待ってから表示する
 function openEdArray(ed,id,idx){
@@ -735,7 +754,8 @@ function toggleFab(show) {
   if (fab) fab.style.display = show ? 'flex' : 'none';
 }
 
-function viewArrayDetail(no, lastIndex) {
+function viewArrayDetail(no, lastIndex, side) {
+  window.viewSide=side||null; // どちらの側の候補から開いたか(現在位置の記憶用)
   arrEd='1'; // 検索結果からの配列表示は、第1弾の組み込み配列
   $('searchView').classList.remove('active');
   $('arraysView').classList.add('active');
@@ -758,6 +778,7 @@ function arrGridHtml(active){
  return `<div class="edsec">${sel}${body}</div>`;
 }
 function showAllArrays(){
+  window.viewSide=null;
   $('searchView').classList.remove('active');
   $('arraysView').classList.add('active');
   toggleFab(true);
@@ -840,14 +861,14 @@ var b=window.backToSearch;window.backToSearch=function(){var r=b.apply(this,argu
 <script src="nav.js"></script>
 <script src="fx.js"></script>
 <script src="cardmaster.js"></script>
+<script src="fragments.js"></script>
+<script src="arrays-ed.js"></script>
 <script src="app.js"></script>
 <script src="db.js"></script>
-<script src="fragments.js"></script>
 <script src="ui2.js"></script>
 <script src="session.js"></script>
 <script src="fragview.js"></script>
-<script src="arrays-ed.js"></script>
-<script>(function(){var s=document.getElementById('editionSelect'),K='aikatsu_view_ed';if(!s||!s.options.length)return;var v='';try{v=localStorage.getItem(K)||''}catch(e){}if(![].some.call(s.options,function(o){return o.value===v}))v=s.options[s.options.length-1].value;s.addEventListener('change',function(){try{localStorage.setItem(K,s.value)}catch(e){}});setEdition(v);setArrEd(v)})();</script>
+<script>(function(){var s=document.getElementById('editionSelect'),K='aikatsu_view_ed';if(!s||!s.options.length)return;var v='';try{v=localStorage.getItem(K)||''}catch(e){}if(![].some.call(s.options,function(o){return o.value===v}))v=s.options[s.options.length-1].value;s.addEventListener('change',function(){try{localStorage.setItem(K,s.value)}catch(e){}});setEdition(v);setArrEd(v);render()})();</script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
