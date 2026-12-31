@@ -139,6 +139,7 @@
       if (!total) body += '<div class="sectnone">' + (shown ? '一致する断片はありません' : minLen + '枚以上の断片は、まだありません') + '</div>';
       if (open) $('candidateCount').textContent = '復元中の候補 ' + total + '件';
     }
+    if (!hist.length) body = '<div class="sectnone">カードを入力すると、一致する断片がここに出ます</div>';
     var html = head + body;
     if (html !== lastHtml) box.innerHTML = lastHtml = html; // 中身が同じなら作り直さない(開いた一覧を保つ)
   }
