@@ -8,10 +8,10 @@ const ctx = { esc: s => String(s).replace(/</g, '&lt;'), badge: r => '<b class="
 const mk = (id, status, no, parAt) => ({ id, status, no, len: 100, cyclic: true, slots: Array.from({ length: 100 }, (_, i) => i === parAt ? [[42, 1, 3], [43, 1, 0]] : [[5, 0, 2]]) });
 const frs = [mk('b2', 'confirmed', 3, 95), mk('a1', 'provisional', 1, 21), mk('z9', 'confirmed', undefined, 10), { id: 'frag', status: 'fragment', len: 30, slots: [] }, { id: 'sh', status: 'confirmed', len: 60, slots: [] }];
 const list = A.pick(frs);
-T('pick: only confirmed/provisional with 100 slots, ordered by number, unnumbered last', list.map(f => f.id).join() === 'a1,b2,z9', list.map(f => f.id));
+T('pick: only confirmed/provisional with 100 slots, ordered by number, unnumbered last', list.map(f => f.id).join() === 'a1,b2,sh,z9', list.map(f => f.id));
 T('label: circled number / unset', A.label(1) === '配列①' && A.label(12) === '配列⑫' && A.label(undefined) === '配列(番号未設定)');
 const g = A.gridBody(list, 'b2', ctx);
-T('grid: one button per array, with label, parallel info, status', (g.match(/arrbtn/g) || []).length === 4 /* 3 buttons + 1 active class? */ || (g.match(/<button/g) || []).length === 3, g.slice(0, 200));
+T('grid: one button per array, with label, parallel info, status', (g.match(/arrbtn/g) || []).length === 4 /* 3 buttons + 1 active class? */ || (g.match(/<button/g) || []).length === 4, g.slice(0, 200));
 T('grid: calls showArray with the array id', g.includes("showArray('a1', -1)") && g.includes("showArray('b2', -1)"));
 T('grid: shows 配列① (状態は出さない) and the parallel slot (22枠目, ほか1種)', g.includes('配列①') && g.includes('配列①') && g.includes('22枠目') && g.includes('ほか1種') && g.includes('PR★ローズボンボントップス'), g);
 T('grid: active one highlighted with renumbered label', /arrbtn active[^>]*>.*?配列②/.test(g.replace(/\n/g, '')));

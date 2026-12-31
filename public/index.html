@@ -559,11 +559,11 @@ function edCands(ed,hist){
  const list=window.ArrEd?ArrEd.list(ed,()=>{if($('editionSelect').value===ed)render()}):null;
  if(!list){const m=ArrEd.body(ed,null,()=>{});N.textContent=m.includes('読み込み中')?'読み込み中':'-';R.className='';R.innerHTML=m;return}
  const hit=(o,c)=>o[0]===c.id&&!!o[1]===!!c.star,found=[];
- [true,false].forEach(cont=>{if(found.length)return;list.forEach((f,k)=>{const n=f.slots.length;for(let s=0;s<n;s++){let j=0,p=s,last=s;for(;j<hist.length&&p<s+n;p++){if(f.slots[p%n].some(o=>hit(o,hist[j]))){last=p%n;j++}else if(cont||!j)break}if(j===hist.length){found.push({f,k,last,cont});break}}})});
+ [true,false].forEach(cont=>{if(found.length)return;list.forEach((f,k)=>{const n=f.slots.length;for(let s=0;s<n;s++){let j=0,p=s,last=s;for(;j<hist.length&&p<(f.cyclic?s+n:n);p++){const q=f.cyclic?p%n:p;if(f.slots[q].some(o=>hit(o,hist[j]))){last=q;j++}else if(cont||!j)break}if(j===hist.length){found.push({f,k,last,cont});break}}})});
  N.textContent=found.length+'件';
- if(!found.length){R.textContent=list.length?'一致する配列が見つかりません。':'この弾の100枠そろった配列は、まだありません。';return}
+ if(!found.length){R.textContent=list.length?'一致する配列が見つかりません。':'この弾の配列は、まだありません。';return}
  const map=ArrEd.dispMapFor(ed);R.className='';
- R.innerHTML=found.map(x=>`<div role="button" tabindex="0" class="cardresult${x.cont?' cont':''}" onclick="openEdArray('${ed}','${x.f.id}',${x.last})"><div class="crin"><div class="rhead"><strong>${ArrEd.label(x.f.no,map)}</strong><span class="matchtype ${x.cont?'':'gap'}">${x.cont?'連続一致':'順番一致'}</span></div><div class="meta">現在位置:${x.last+1}枠目</div><div class="tap-hint">タップでこの配列の現在位置&全カードを見る</div></div></div>`).join('');
+ R.innerHTML=found.map(x=>`<div role="button" tabindex="0" class="cardresult${x.cont?' cont':''}" onclick="openEdArray('${ed}','${x.f.id}',${x.last})"><div class="crin"><div class="rhead"><strong>${ArrEd.label(x.f.no,map)}</strong><span class="matchtype ${x.cont?'':'gap'}">${x.cont?'連続一致':'順番一致'}</span></div><div class="meta">現在位置:${x.last+1}枠目${x.f.status==='provisional'?'・仮確定':''}${x.f.slots.length<100?'・'+x.f.slots.length+'枠':''}</div><div class="tap-hint">タップでこの配列の現在位置&全カードを見る</div></div></div>`).join('');
 }
 // 弾を指定して配列詳細(idが無ければ一覧)を開く。読み込みを待ってから表示する
 function openEdArray(ed,id,idx){

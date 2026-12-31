@@ -16,7 +16,7 @@
 
   // 一覧に出す配列: 確定・仮確定で100枠そろっているもの。番号のあるものを番号順、番号の無いものはあとに
   function pick(frs) {
-    var a = (frs || []).filter(function (f) { return f.status !== 'invalid' && f.len >= 100; });
+    var a = (frs || []).filter(function (f) { return f.status !== 'invalid' && (f.len >= 100 || f.status === 'provisional' || f.status === 'confirmed'); });
     a.sort(function (x, y) { return (x.no || 999) - (y.no || 999) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0); });
     return a;
   }
@@ -36,7 +36,7 @@
     var map = dispMap(list);
     var ordered = list.slice().sort(function (x, y) { return (map[x.no] || 999) - (map[y.no] || 999) || (x.no || 999) - (y.no || 999); });
     return '<div class="arrgrid">' + ordered.map(function (f) {
-      var p = parSlot(f), sub = '100枠';
+      var p = parSlot(f), sub = f.slots.length + '枠' + (f.status === 'provisional' ? '・仮確定' : '');
       if (p >= 0) {
         var os = f.slots[p].filter(function (o) { return o[1]; }), nm = ctx.info(os[0][0], 1).name || (os[0][0] + '');
         sub = 'PR★' + ctx.esc(nm) + (os.length > 1 ? 'ほか' + (os.length - 1) + '種' : '') + '・' + (p + 1) + '枠目';
