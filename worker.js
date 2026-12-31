@@ -402,7 +402,6 @@ async function adminRoutes(request, env, path, method, url) {
     const r = await env.DB.prepare("SELECT * FROM agg_pool_items WHERE id=? AND kind='asm'").bind(m[1]).first();
     if (!r) fail(404, 'not_found', '見つかりません');
     const a = rowToAsm(r); a.admin_state = v; evaluate(a, AGG);
-    if (v === 'confirmed' && !a.complete) fail(409, 'not_complete', '100枠そろっていない配列は、手動で確定にできません');
     await asmStmt(env, r.edition_id, r.gen, a).run();
     statsCache = { at: 0, data: null };
     return json({ ok: true, item: aggOut(await env.DB.prepare('SELECT * FROM agg_pool_items WHERE id=?').bind(m[1]).first()) });
@@ -417,7 +416,6 @@ async function adminRoutes(request, env, path, method, url) {
       const a = rowToAsm(r);
       if (v === null && a.admin_state !== 'confirmed') { skipped.push({ id, reason: 'not_manual' }); continue; } // 取り消しは手動確定だけ(仮確定・確認済みは触らない)
       a.admin_state = v; evaluate(a, AGG);
-      if (v === 'confirmed' && !a.complete) { skipped.push({ id, reason: 'not_complete' }); continue; }
       await asmStmt(env, r.edition_id, r.gen, a).run(); done.push(id);
     }
     statsCache = { at: 0, data: null };
