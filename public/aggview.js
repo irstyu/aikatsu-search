@@ -156,7 +156,7 @@
     h += '<div class="note2">報告が一番少ない枠: 投稿' + it.min_support + '件(自動確定には、どの枠も' + minSup + '件以上が必要) ・ もとになった並び ' + it.runs + '件 ・ 食い違いでつながなかった ' + it.contra + '回' +
       (it.confirmed_at ? ' ・ 自動確定 ' + E(jst(it.confirmed_at)) : '') + '</div>';
     var locked = (it.admin_state === 'confirmed' || it.status === 'confirmed') && !it.needs_review;
-    if (locked) h += '<div class="row2" style="flex-wrap:nowrap"><button type="button" class="btn" id="agEdit" style="white-space:nowrap">修正する</button><button type="button" class="btn fill" id="agDClose" style="white-space:nowrap">× 閉じる</button></div>';
+    if (locked) h += '<div class="row2" style="flex-wrap:nowrap"><button type="button" class="btn" id="agEdit" style="white-space:nowrap;min-width:132px">修正する</button><button type="button" class="btn fill" id="agDClose" style="white-space:nowrap">× 閉じる</button></div>';
     h += '<div class="ag-ops"' + (locked ? ' style="display:none"' : '') + '><div class="row2" style="flex-wrap:nowrap">' +
       (it.admin_state === 'confirmed' ? '<button type="button" class="btn red" data-st="null">確定を取り消す</button>' : '<button type="button" class="btn fill" data-st="confirmed"' + (it.cyclic || it.length >= 100 ? '' : ' disabled') + '>確定にする</button>') +
       (it.admin_state === 'provisional' ? '<button type="button" class="btn" data-st="null">仮確定を解除</button>' : '<button type="button" class="btn blue" data-st="provisional">仮確定にする</button>') +
