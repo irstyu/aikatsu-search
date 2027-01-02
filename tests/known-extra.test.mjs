@@ -84,5 +84,14 @@ import { applyExtras } from '../worker.js';
   let r = await call('POST', '/api/admin/users', { owner: O, body: { label: 'U' } });
   r = await call('GET', '/api/fragments?edition=2', { code: r.j.code }); T('no 0008: fragments still ok', r.s === 200 && r.j.fragments.length === 0, r);
 }
+// ---- 第1弾の追加分(管理画面から) ----
+{
+  const { env } = mkEnv(true, false, true), call = mkCall(env), body = { edition: '1', no: 7, slot: 3, card: 18, star: 0 };
+  let r = await call('POST', '/api/admin/known-extra', { body }); T('admin add needs owner key', r.s === 401 || r.s === 403, r);
+  r = await call('POST', '/api/admin/known-extra', { owner: O, body }); T('admin add', r.s === 200, r);
+  r = await call('GET', '/api/known-extra?edition=1', { owner: O }); T('added item served', r.j.items.length === 1 && r.j.items[0].card_id === 18, r.j);
+  r = await call('DELETE', '/api/admin/known-extra', { owner: O, body }); r = await call('GET', '/api/known-extra?edition=1', { owner: O }); T('undo removes it', r.j.items.length === 0, r.j);
+}
+
 console.log(fails ? 'FAILED ' + fails : 'ALL OK');
 process.exit(fails ? 1 : 0);

@@ -146,7 +146,6 @@
       return h.length ? Object.assign({ s: s }, sideFrags(ed, s, h, frags, minLen, shown, open)) : { s: s, html: null };
     });
     var body = any ? sideWrap(res) : '<div class="sectnone">カードを入力すると、一致する断片がここに出ます</div>';
-    if (open && any) $('candidateCount').textContent = '復元中の候補 ' + countText(res);
     var html = head + body;
     if (html !== lastHtml) box.innerHTML = lastHtml = html; // 中身が同じなら作り直さない(開いた一覧を保つ)
   }

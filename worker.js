@@ -224,14 +224,20 @@ async function fragmentRoute(env, url) {
   return json({ ok: true, edition: ed, params: { min_len: ml, frag_min: AGG.FRAG_MIN, part_th: AGG.FRAG_PART_TH }, fragments: frs });
 }
 
+// 第1弾の内蔵12配列に重ねる追加分
+async function knownExtraRoute(env, url) {
+  if (url.searchParams.get('edition') !== '1') fail(400, 'bad_edition', '第1弾だけです');
+  return json({ ok: true, items: await loadExtras(env, '1') });
+}
+
 // ---- 投稿者向け ----
 let statsCache = { at: 0, data: null };
 async function userRoutes(request, env, path, method, url) {
   // カード情報と断片の読み取りだけは、アクセスコードを持たない管理者の端末(オーナーキーのみ)からもできる
-  const readOnly = path === '/api/cards' || path === '/api/cards/all' || (path === '/api/fragments' && method === 'GET');
+  const readOnly = path === '/api/cards' || path === '/api/cards/all' || (path === '/api/fragments' && method === 'GET') || (path === '/api/known-extra' && method === 'GET');
   if (readOnly && !request.headers.get('X-Access-Code') && request.headers.get('X-Owner-Key')) {
     await authOwner(request, env);
-    return path === '/api/fragments' ? fragmentRoute(env, url) : cardRoutes(env, path, method, url);
+    return path === '/api/known-extra' ? knownExtraRoute(env, url) : path === '/api/fragments' ? fragmentRoute(env, url) : cardRoutes(env, path, method, url);
   }
   const user = await authUser(request, env);
 
@@ -259,6 +265,7 @@ async function userRoutes(request, env, path, method, url) {
     return json({ ok: true, stats: statsCache.data, editions: statsCache.editions, agg: statsCache.agg || {} });
   }
   if (path === '/api/fragments' && method === 'GET') return fragmentRoute(env, url);
+  if (path === '/api/known-extra' && method === 'GET') return knownExtraRoute(env, url);
   if (path === '/api/me/submissions' && method === 'GET') {
     const ed = url.searchParams.get('edition');
     const q = 'SELECT id,edition_id,side,status,parent_id,card_count,note,created_at,updated_at,submitted_at FROM submissions WHERE user_id=?' + (ed ? ' AND edition_id=?' : '') + ' ORDER BY updated_at DESC LIMIT 100';
@@ -353,6 +360,17 @@ async function adminRoutes(request, env, path, method, url) {
   if (path === '/api/admin/check' && method === 'POST') return json({ ok: true });
 
   // ---- 便C: 集計・自動復元の管理 ----
+  // 第1弾の追加分: 管理画面で確認して足す / 取り消す(取り消せるのは、ここから足した行だけ)
+  if (path === '/api/admin/known-extra' && (method === 'POST' || method === 'DELETE')) {
+    const b = await readJson(request), int = (v, max) => Number.isInteger(v) && v >= 1 && v <= max;
+    if (b.edition !== '1' || !int(b.no, 12) || !int(b.slot, 100) || !int(b.card, 999) || (b.star !== 0 && b.star !== 1)) fail(400, 'bad_extra', '追加する内容が正しくありません');
+    const q = method === 'POST'
+      ? "INSERT OR IGNORE INTO agg_known_extra (edition_id,array_no,slot_no,card_id,star,source) VALUES ('1',?,?,?,?,'admin')"
+      : "DELETE FROM agg_known_extra WHERE edition_id='1' AND array_no=? AND slot_no=? AND card_id=? AND star=? AND source='admin'";
+    try { await env.DB.prepare(q).bind(b.no, b.slot, b.card, b.star).run(); }
+    catch (e) { fail(503, 'migration_needed', 'migrations/0008_known_extra.sql をD1で実行してください'); }
+    return json({ ok: true });
+  }
   if (path === '/api/admin/agg' && method === 'GET') {
     if (!(await hasAgg(env))) return json({ ok: true, ready: false, message: 'migrations/0006_aggregation.sql と 0007_agg_pool.sql を、この順にD1で実行してください' });
     const states = (await env.DB.prepare('SELECT * FROM agg_pool_state ORDER BY CAST(edition_id AS INTEGER)').all()).results, wdOn = await hasWd(env);
@@ -366,6 +384,8 @@ async function adminRoutes(request, env, path, method, url) {
         stats, assemblies: asmRows.map(r => ({ ...aggOut(r), link: lab.get(r.id) || null })),
         known: items.filter(r => r.kind === 'known').map(r => { const d = JSON.parse(r.data); return { no: d.no, runs: d.runs, cont: d.cont, ord: d.ord, part: d.part, diffs: d.diffs }; }) });
     }
+    const one = out.find(s => String(s.edition) === '1');
+    if (one) { try { one.extras = (await env.DB.prepare("SELECT array_no,slot_no,card_id,star FROM agg_known_extra WHERE edition_id='1' AND source='admin' ORDER BY array_no,slot_no,card_id").all()).results; } catch (e) { one.extras = []; } }
     return json({ ok: true, ready: true, params: AGG, states: out });
   }
   m = path.match(/^\/api\/admin\/agg\/items\/([\w-]+)$/);

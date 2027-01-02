@@ -91,24 +91,32 @@
   // 既知配列への当てはめの証拠と、既知との差分(候補追加の手がかり)
   function knownHtml(st, ctx) {
     var ks = (st.known || []).slice().sort(function (a, b) { return dispNo(st.edition, keyN(a.no)) - dispNo(st.edition, keyN(b.no)); });
-    if (!ks.length) return '';
+    var ex = st.extras || [], can = String(st.edition) === '1';
+    if (!ks.length && !ex.length) return '';
+    var added = {};
+    ex.forEach(function (x) { added[x.array_no + ':' + x.slot_no + ':' + x.card_id + (x.star ? '*' : '')] = 1; });
+    var btn = function (act, no, slot, card, label) { return ' <button type="button" class="btn" data-kx="' + act + '" data-no="' + E(no) + '" data-slot="' + slot + '" data-card="' + E(card) + '">' + label + '</button>'; };
     var nDiff = 0;
     var body = ks.map(function (k) {
       var ds = Object.keys(k.diffs || {}).map(function (key) {
         var i = key.indexOf(':');
         return { slot: parseInt(key.slice(0, i), 10), card: key.slice(i + 1), c: k.diffs[key] };
-      }).sort(function (a, b) { return b.c - a.c || a.slot - b.slot; });
+      }).filter(function (d) { return !added[k.no + ':' + d.slot + ':' + d.card]; }).sort(function (a, b) { return b.c - a.c || a.slot - b.slot; });
       nDiff += ds.length;
       var dl = ds.slice(0, 10).map(function (d) {
-        return '<div class="ag-df' + (d.c >= 2 ? ' m' : '') + '">' + d.slot + '枠: ' + E(cardText(ctx, st.edition, d.card)) + ' ×' + d.c + (d.c >= 2 ? ' ★複数の報告' : '') + '</div>';
+        return '<div class="ag-df' + (d.c >= 2 ? ' m' : '') + '">' + d.slot + '枠: ' + E(cardText(ctx, st.edition, d.card)) + ' ×' + d.c + (d.c >= 2 ? ' ★複数の報告' : '') + (can ? btn('add', k.no, d.slot, d.card, '追加する') : '') + '</div>';
       }).join('');
       if (ds.length > 10) dl += '<div class="note2">ほか ' + (ds.length - 10) + '件</div>';
       return '<div class="ag-k"><b>' + E(arrLabel(st.edition, keyN(k.no))) + '</b> ・ 一致した並び ' + (k.runs || 0) + '件(連続一致 ' + (k.cont || 0) + ' ・ 順番一致 ' + (k.ord || 0) + ' ・ 部分一致 ' + (k.part || 0) + ')' +
         (ds.length ? '<div class="note2">登録に無いカードの報告:</div>' + dl : '') + '</div>';
     }).join('');
-    return '<details class="ag-det"><summary>登録済みの配列との照らし合わせ(' + ks.length + '配列' + (nDiff ? ' ・ 登録と違うカード ' + nDiff + '件' : '') + ')</summary>' +
+    var exl = ex.length ? '<div class="note2">追加済み(検索画面の候補に重ねて表示中)</div>' + ex.map(function (x) {
+      var card = x.card_id + (x.star ? '*' : '');
+      return '<div class="ag-df">' + E(arrLabel(st.edition, keyN(x.array_no))) + ' ' + x.slot_no + '枠: ' + E(cardText(ctx, st.edition, card)) + btn('del', x.array_no, x.slot_no, card, '取り消す') + '</div>';
+    }).join('') : '';
+    return '<details class="ag-det"' + (ctx.kxOpen ? ' open' : '') + '><summary>登録済みの配列との照らし合わせ(' + ks.length + '配列' + (nDiff ? ' ・ 登録と違うカード ' + nDiff + '件' : '') + ')</summary>' +
       '<div class="note2">登録済みの配列に一致した投稿を、枠ごとに数えたものです。「登録に無いカード」は、部分一致した投稿のうち、その枠に登録されている候補と合わなかったカードです。同じ報告が複数あれば候補追加の手がかりです(1件だけのものは入力ミスの可能性があります)。この結果で登録済みの配列が自動で書き換わることはありません。</div>' +
-      body + '</details>';
+      exl + body + '</details>';
   }
 
   function stateCard(st, ctx) {

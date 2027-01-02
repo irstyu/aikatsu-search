@@ -510,6 +510,16 @@ function render(){
  renderCandidates();
 }
 // 同時表示は左右の両方、左右表示は選んでいる側だけ
+let candLayout=(()=>{try{return localStorage.getItem('aikatsu_candlayout_v1')==='single'?'single':'dual'}catch(e){return 'dual'}})();
+function setCandLayout(m){candLayout=m;try{localStorage.setItem('aikatsu_candlayout_v1',m)}catch(e){}render()}
+function syncCandSeg(){
+ let seg=$('candSeg');
+ if(!seg){seg=document.createElement('span');seg.className='segctl';seg.id='candSeg';seg.innerHTML='<button type="button" class="seg" data-m="single">従来</button><button type="button" class="seg" data-m="dual">同時</button>';
+  seg.addEventListener('click',()=>setCandLayout(candLayout==='dual'?'single':'dual'));$('results').before(seg)}
+ seg.style.display=layout==='dual'?'':'none';seg.classList.toggle('dual',candLayout==='dual');
+ seg.querySelectorAll('.seg').forEach(b=>b.classList.toggle('on',b.dataset.m===candLayout));
+ $('results').classList.toggle('split',layout==='dual'&&candLayout==='dual');
+}
 function viewSides(){return layout==='dual'?SIDES:[currentSide]}
 function sideDot(s){return `<span class="sdot sdot-${s}">${SIDE_NAME[s]}</span>`}
 function sideWrap(results){ // results=[{s, html|null}]
@@ -518,6 +528,9 @@ function sideWrap(results){ // results=[{s, html|null}]
 }
 function countText(results){return layout==='dual'?results.map(x=>SIDE_NAME[x.s]+(x.html===null?'入力待ち':x.total+'件')).join('・'):results[0].total+'件'}
 function renderCandidates(){
+ try{drawCandidates()}finally{syncCandSeg()} // 描画でclassNameが変わるので、後から付け直す
+}
+function drawCandidates(){
  const sides=viewSides(),R=$('results'),N=$('candidateCount');
  $('candSide').textContent=layout==='dual'?'左右同時':SIDE_NAME[currentSide]+'シリンダー';
  if(sides.every(s=>!histories[s].length)){N.textContent='入力待ち';R.className='empty';R.textContent='カードを入力すると、候補配列と次の高レア枠を表示します。';return}
@@ -863,6 +876,7 @@ var b=window.backToSearch;window.backToSearch=function(){var r=b.apply(this,argu
 <script src="cardmaster.js"></script>
 <script src="fragments.js"></script>
 <script src="arrays-ed.js"></script>
+<script src="known-extra.js"></script>
 <script src="app.js"></script>
 <script src="db.js"></script>
 <script src="ui2.js"></script>

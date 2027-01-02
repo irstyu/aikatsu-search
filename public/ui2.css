@@ -752,3 +752,26 @@ html body #pageTitle *,html body h1:not(.hero h1) *{color:#fff!important}
 .sidegrp{margin-bottom:18px}
 .sidehead{display:flex;align-items:center;gap:8px;margin:10px 2px 8px;color:#ee3f8e}
 .cardresult .rhead .sdot{margin-right:6px}
+
+/* 配列候補の左右分割: あと何枚・レアリティ・画像だけ */
+#candSeg{margin:0 0 8px auto;width:max-content}
+#candSeg:not([style*="none"]){display:flex}
+#results.split:not(.empty){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:start}
+#results.split .sidegrp{min-width:0}
+#results.split .empty{padding:16px 6px;font-size:.8rem}
+#results.split .sidehead{font-size:.8rem;gap:4px}
+#results.split .cardresult{padding:3px;margin:0 0 8px}
+#results.split .crin{padding:6px 4px}
+#results.split .meta,#results.split .tap-hint,#results.split .matchtype,#results.split .rares>b,#results.split .sect p,#results.split .rhead .sdot{display:none}
+#results.split .rares>.meta{display:block}
+#results.split .rhead strong{font-size:.9rem}
+#results.split .rareline{display:grid;grid-template-columns:auto 1fr;gap:3px 4px;align-items:center;padding:5px 3px}
+#results.split .rareline .distance{font-size:.75rem;white-space:nowrap;min-width:0}
+#results.split .rareline .badge{justify-self:start}
+#results.split .optname-container{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-width:0}
+#results.split .rare-opt{padding:2px;margin:0;min-width:0}
+#results.split .rare-opt>span:not(.cbox){display:none}
+body:not(.hide-images) #results.split .rare-opt>.cbox{display:block;width:46px;flex:none}
+#results.split .parline{display:none}
+body.hide-images #results.split .rare-opt>span:not(.cbox){display:inline;font-size:.75rem}
+#results.split .restbtn{font-size:.75rem;padding:6px 2px}
